@@ -61,16 +61,15 @@
   .q-img-wrap { width: 100%; max-height: 240px; overflow: hidden; background: #f8fafc; border-radius: 8px; margin: 8px 0; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; }
   .q-img-wrap img { max-width: 100%; max-height: 240px; object-fit: contain; }
   .word-card-text { font-size: 1.5rem; font-weight: 800; text-align: center; padding: 18px 10px; border-radius: 8px; margin: 8px 0 4px; letter-spacing: 1px; cursor: pointer; }
-  .card-extension-badge { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 8px 12px; font-size: 0.88rem; color: #166534; margin: 6px 0 10px; line-height: 1.45; }
 
   /* 考场全屏视图 */
   #examView { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #0f172a; z-index: 500; flex-direction: column; }
-  .exam-header { background: #1e293b; color: white; padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; }
+  .exam-header { background: #1e293b; color: white; padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
   .exam-body { flex: 1; display: flex; overflow: hidden; }
-  .exam-left-paper { flex: 60; background: #334155; overflow: auto; padding: 15px; position: relative; touch-action: pan-x pan-y pinch-zoom; }
+  .exam-left-paper { flex: 1; background: #334155; overflow: auto; padding: 15px; position: relative; touch-action: pan-x pan-y pinch-zoom; }
   .paper-page-img { max-width: 100%; box-shadow: 0 4px 14px rgba(0,0,0,0.3); border-radius: 6px; background: white; display: block; user-select: none; }
-  .exam-right-sheet { flex: 40; background: white; overflow-y: auto; padding: 16px; border-left: 1px solid var(--border); }
-  @media (max-width: 768px) { .exam-body { flex-direction: column; } .exam-left-paper, .exam-right-sheet { flex: 50; max-height: 50vh; } }
+  .exam-right-sheet { width: 360px; background: white; overflow-y: auto; padding: 16px; border-left: 1px solid var(--border); transition: width 0.2s; }
+  @media (max-width: 768px) { .exam-body { flex-direction: column; } .exam-left-paper { flex: 1; max-height: 60vh; } .exam-right-sheet { width: 100%; max-height: 40vh; } }
   .zoom-floating-bar { position: sticky; bottom: 12px; margin: 0 auto; width: fit-content; background: rgba(15,23,42,0.85); backdrop-filter: blur(8px); padding: 6px 12px; border-radius: 24px; display: flex; align-items: center; gap: 8px; z-index: 30; }
   
   #snipTopBanner { display: none; background: #fef08a; color: #854d0e; padding: 8px 16px; font-size: 0.88rem; font-weight: bold; border-bottom: 2px solid #eab308; justify-content: space-between; align-items: center; z-index: 100; }
@@ -90,8 +89,6 @@
   .form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
   .form-group label { font-size: 0.85rem; font-weight: 600; color: #475569; }
   input[type="text"], input[type="number"], input[type="date"], select, textarea { padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit; font-size: 0.9rem; }
-  .ans-reveal { margin-top: 10px; padding: 10px; background: #f1f5f9; border-left: 4px solid var(--primary); border-radius: 4px; display: none; font-size: 0.85rem; }
-  .ans-reveal.show { display: block; }
 
   /* 排版框 */
   .analysis-output-box {
@@ -100,7 +97,6 @@
     overflow-y: auto; margin: 12px 0; color: #1e293b; word-break: break-word; white-space: normal;
   }
 
-  .ext-words-box { background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
   .modal-subtabs { display: flex; background: #e2e8f0; padding: 3px; border-radius: 8px; margin-bottom: 14px; }
   .modal-subtab { flex: 1; text-align: center; padding: 6px; font-size: 0.85rem; font-weight: 700; cursor: pointer; border-radius: 6px; color: #64748b; }
   .modal-subtab.active { background: white; color: var(--primary); }
@@ -110,7 +106,6 @@
   .review-top-bar { background: #1e293b; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
   .review-content-area { flex: 1; overflow-y: auto; padding: 20px; display: flex; justify-content: center; }
   .review-card-stage { background: white; color: var(--text); width: 100%; max-width: 760px; border-radius: 20px; padding: 24px; box-shadow: 0 10px 35px rgba(0,0,0,0.3); display: flex; flex-direction: column; justify-content: space-between; }
-  .subject-guide-tip { border-radius: 12px; padding: 12px 16px; font-size: 0.88rem; margin-bottom: 14px; display: flex; align-items: flex-start; gap: 8px; line-height: 1.5; }
 
   /* 每日一读模块专用样式 */
   #dailyReadingView { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #fdfbf7; z-index: 650; flex-direction: column; color: #292524; }
@@ -123,11 +118,6 @@
   .progress-slider-wrap input[type=range] { flex: 1; cursor: pointer; accent-color: #15803d; }
 
   .comprehension-box { background: #f5efe6; border-left: 4px solid #d97706; padding: 18px; border-radius: 10px; margin-top: 28px; font-size: 0.95rem; }
-  .english-keywords-panel { background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 12px; padding: 16px; margin-top: 22px; }
-  .vocab-chips-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
-  .vocab-chip-item { background: white; border: 1px solid #bbf7d0; border-radius: 8px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-
-  #quickCollectBubble { display: none; position: fixed; background: #0f172a; color: white; padding: 6px 14px; border-radius: 20px; box-shadow: 0 6px 20px rgba(0,0,0,0.35); z-index: 999; font-size: 0.82rem; font-weight: 700; cursor: pointer; border: 1px solid rgba(255,255,255,0.25); }
   #vocabFullView { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: var(--bg); z-index: 700; flex-direction: column; overflow-y: auto; }
 
   /* iPad 照片裁剪视窗 */
@@ -140,7 +130,7 @@
 <header>
   <div class="brand" onclick="switchNav('dashboard')">
     <span>🍎 智学多学科管家</span>
-    <span style="font-size:0.7rem; font-weight:bold; background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:12px;">v10.0 精炼真题版</span>
+    <span style="font-size:0.7rem; font-weight:bold; background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:12px;">v10.2 纯净真题考场版</span>
   </div>
   <div class="nav-tabs">
     <div class="nav-tab active" id="tabNavDashboard" onclick="switchNav('dashboard')">🏠 首页工作台</div>
@@ -283,8 +273,6 @@
   </div>
 </div>
 
-<div id="quickCollectBubble" onclick="quickCollectCurrentSelection()">⭐ 收藏此词句</div>
-
 <!-- 今日攻坚全屏卡片 -->
 <div id="smartReviewView">
   <div class="review-top-bar">
@@ -300,25 +288,36 @@
   <div class="review-content-area"><div class="review-card-stage" id="reviewStageCard"></div></div>
 </div>
 
-<!-- 考场全屏双屏视图 -->
+<!-- ================= 考场全屏双屏视图 (优化版：截图收录置顶、答题选项自适应显隐) ================= -->
 <div id="examView">
   <div class="exam-header">
-    <span style="font-size:1rem; font-weight:700;" id="runningExamTitle">试卷标题</span>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <span style="font-size:1rem; font-weight:700;" id="runningExamTitle">试卷标题</span>
+      <!-- 需求3：截图收录按钮放到最上面，随时点击框选题目 -->
+      <button class="btn" style="background:#f59e0b; color:white; font-size:0.85rem; font-weight:bold; padding:5px 12px;" onclick="triggerHeaderDirectSnip()">✂️ 截图收录错题</button>
+    </div>
     <span style="font-size:1.15rem; font-weight:800; color:#38bdf8;" id="runningTimer">90:00</span>
-    <div>
-      <button class="btn btn-outline" style="color:white; border-color:#64748b; background:transparent; margin-right:6px;" id="btnToggleExamAnsSheet" onclick="toggleExamAnswerDoc()">📄 对照答案解析</button>
+    <div style="display:flex; align-items:center; gap:6px;">
+      <!-- 需求2：有选择题时才展示点击填涂切换按钮 -->
+      <button class="btn btn-primary" id="btnToggleMcqSheet" style="display:none; font-size:0.82rem;" onclick="toggleMcqSheetVisibility()">📝 填写答题卡</button>
+      <button class="btn btn-outline" style="color:white; border-color:#64748b; background:transparent;" id="btnToggleExamAnsSheet" onclick="toggleExamAnswerDoc()">📄 对照答案解析</button>
       <button class="btn btn-outline" style="color:white; border-color:#64748b; background:transparent;" onclick="exitExam()">退出</button>
       <button class="btn btn-success" id="runningSubmitBtn" onclick="submitRunningExam()">交卷评分</button>
     </div>
   </div>
-  <div id="snipTopBanner"><span id="snipBannerText">请在试卷上拖拽画框圈出题目，若跨页可点击【＋ 跨页追加】</span><button class="btn btn-outline" style="padding:2px 8px; font-size:0.75rem; background:white;" onclick="exitSnippingMode()">取消截图</button></div>
+  
+  <div id="snipTopBanner">
+    <span id="snipBannerText">请在试卷上拖拽画框圈出题目，若跨页可点击【＋ 跨页追加】</span>
+    <button class="btn btn-outline" style="padding:2px 8px; font-size:0.75rem; background:white;" onclick="exitSnippingMode()">取消截图</button>
+  </div>
+  
   <div class="exam-body">
     <div class="exam-left-paper" id="paperGalleryContainer">
       <div id="paperContentWrapper" style="width:100%; margin:0 auto; display:flex; flex-direction:column; align-items:center; gap:16px;"></div>
       <div id="snipConfirmBar">
-        <span style="font-size:0.85rem;" id="snipPiecesLabel">已选好区域 (可拉伸四角)</span>
+        <span style="font-size:0.85rem;" id="snipPiecesLabel">已选好区域</span>
         <button class="btn btn-amber" id="btnAddNextPiece" style="padding:5px 12px;" onclick="addNextCropPiece()">＋ 跨页追加</button>
-        <button class="btn btn-success" style="padding:5px 14px;" onclick="confirmSaveSnip()">💾 保存该题</button>
+        <button class="btn btn-success" style="padding:5px 14px;" onclick="confirmSaveSnip()">💾 保存该题到错题库</button>
         <button class="btn btn-outline" style="padding:5px 12px; color:white; background:transparent; border-color:#64748b;" onclick="exitSnippingMode()">取消</button>
       </div>
       <div class="zoom-floating-bar" id="zoomFloatingBar">
@@ -328,24 +327,23 @@
         <button class="btn btn-outline" style="padding:3px 8px;" onclick="resetZoomPaper()">↺ 还原</button>
       </div>
     </div>
-    <div class="exam-right-sheet">
-      <!-- 选择题答题卡区域（有选择题时才展示） -->
+    
+    <!-- 需求2：如无选择题彻底隐藏；有选择题时点击按钮才展开右侧 -->
+    <div class="exam-right-sheet" id="examRightSheetPanel" style="display:none;">
       <div id="mcqSectionWrap">
-        <h4 style="font-size:0.9rem; margin-bottom:10px;">一、单选题答题卡 (<span id="txtMcqCountHint">16</span> 题)</h4>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h4 style="font-size:0.9rem;">一、单选题答题卡 (<span id="txtMcqCountHint">16</span> 题)</h4>
+          <button class="btn btn-outline" style="padding:2px 8px; font-size:0.75rem;" onclick="toggleMcqSheetVisibility(false)">收起</button>
+        </div>
         <div class="bubble-grid" id="bubbleSheet"></div>
-      </div>
-      
-      <div id="faqSectionWrap">
-        <h4 style="font-size:0.9rem; margin:15px 0 10px;">二、答题/填空草稿与截题收录</h4>
-        <div id="faqSheet"></div>
       </div>
 
       <div id="examResultPanel" style="display:none; margin-top:15px;">
         <div style="background:#f0fdf4; border:1px solid #bbf7d0; padding:12px; border-radius:8px; text-align:center;">
-          <h3 style="color:#15803d; font-size:1.2rem;" id="finalScoreText">答卷完成</h3>
+          <h3 style="color:#15803d; font-size:1.15rem;" id="finalScoreText">答卷完成</h3>
           <button class="btn btn-primary" id="btnAiGradeExam" style="margin-top:8px; background:#7c3aed; font-size:0.85rem;" onclick="aiGradeExamFull()">🤖 AI 试卷综合评分与深度诊断</button>
         </div>
-        <div id="aiExamGradeReport" style="display:none; margin-top:12px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:16px; font-size:0.92rem; line-height:1.75; max-height:65vh; overflow-y:auto; word-break:break-word; white-space:normal;"></div>
+        <div id="aiExamGradeReport" style="display:none; margin-top:12px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:14px; font-size:0.9rem; line-height:1.75; max-height:55vh; overflow-y:auto; word-break:break-word; white-space:normal;"></div>
         <div id="wrongItemsContainer" style="margin-top:12px;"></div>
       </div>
     </div>
@@ -354,7 +352,6 @@
 
 <!-- ================= 弹窗集合 ================= -->
 
-<!-- 1. 导入杂志/文章弹窗 -->
 <div class="modal-overlay" id="importArticleModal">
   <div class="modal" style="max-width:740px;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -392,7 +389,6 @@
   </div>
 </div>
 
-<!-- 2. 文库管理与重命名弹窗 -->
 <div class="modal-overlay" id="articleManageModal">
   <div class="modal" style="max-width:760px;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -404,7 +400,6 @@
   </div>
 </div>
 
-<!-- 3. 生词录入弹窗 -->
 <div class="modal-overlay" id="addVocabModal">
   <div class="modal" style="max-width:580px;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
@@ -432,7 +427,6 @@
   </div>
 </div>
 
-<!-- 4. 倒计时目标弹窗 -->
 <div class="modal-overlay" id="countdownManageModal">
   <div class="modal" style="max-width:520px;">
     <h3 style="font-size:1.15rem; margin-bottom:12px;">🏆 备考倒计时目标管理</h3>
@@ -446,7 +440,6 @@
   </div>
 </div>
 
-<!-- 5. 查看原题与编辑弹窗 -->
 <div class="modal-overlay" id="viewEditQuestionModal">
   <div class="modal" style="max-width:700px;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -465,7 +458,6 @@
     <div class="form-group"><label>掌握状态</label><select id="editQStatus"><option value="🔴 待攻克">🔴 待攻克</option><option value="🟡 巩固中">🟡 巩固中</option><option value="🟢 已斩杀">🟢 已斩杀</option></select></div>
     <div class="form-group"><label>题目备注 / 错字 / 标题</label><input type="text" id="editQNote"></div>
     <div class="form-group"><label>参考答案 / 纠错释义</label><input type="text" id="editQAns"></div>
-    <div class="form-group" id="groupEditQExt"><label>常用拓展（组词或例句）</label><input type="text" id="editQExt" placeholder="拓展内容..."></div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
       <button class="btn btn-danger" onclick="deleteCurrentEditingQuestion()">🗑️ 删除此题</button>
       <div style="display:flex; gap:8px;"><button class="btn btn-outline" onclick="closeAllModals()">关闭</button><button class="btn btn-primary" onclick="saveCurrentEditingQuestion()">💾 保存修改</button></div>
@@ -473,7 +465,6 @@
   </div>
 </div>
 
-<!-- 6. 错题录入弹窗 -->
 <div class="modal-overlay" id="errorEntryModal">
   <div class="modal">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -526,33 +517,32 @@
   </div>
 </div>
 
-<!-- 7. 录入新试卷弹窗（全新重构：支持上传答案解析、自适应单选数量、移除冗余解答题框） -->
 <div class="modal-overlay" id="uploadExamModal">
   <div class="modal">
     <h3 style="margin-bottom:12px;" id="modalExamTitleText">录入新试卷</h3>
-    <div class="form-group"><label>试卷名称</label><input type="text" id="newExamTitle" placeholder="如：第32届 WMO 地方省测、希望杯真题"></div>
+    <div class="form-group"><label>试卷名称</label><input type="text" id="newExamTitle" placeholder="如：2027希望杯训练4年级"></div>
     
     <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
       <div class="form-group"><label>考试限时（分钟）</label><input type="number" id="newExamDuration" value="90"></div>
       <div class="form-group">
-        <label>单选题目数（若无选择题填 0）</label>
-        <input type="number" id="newExamMcqCount" value="16" min="0" max="60" onchange="onMcqCountInputChange(this.value)">
+        <label>单选题目数（如无选择题填 0）</label>
+        <input type="number" id="newExamMcqCount" value="0" min="0" max="60" onchange="onMcqCountInputChange(this.value)">
       </div>
     </div>
 
     <div class="form-group">
-      <label>1. 上传原卷题目（🔥支持 PDF 文件或多张原卷照片）</label>
+      <label>1. 上传原卷题目（支持 PDF 文件或多张原卷照片）</label>
       <input type="file" id="newExamFiles" accept="image/*,.pdf,application/pdf" multiple onchange="handleExamFiles(this.files, 'paper')">
       <div id="newExamPreview" style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;"></div>
     </div>
 
     <div class="form-group">
-      <label>2. 上传参考答案 / 详细解析（🔥支持 PDF 文件或答案照片）</label>
+      <label>2. 上传参考答案 / 详细解析（支持 PDF 文件或答案照片）</label>
       <input type="file" id="newExamAnsFiles" accept="image/*,.pdf,application/pdf" multiple onchange="handleExamFiles(this.files, 'ans')">
       <div id="newExamAnsPreview" style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;"></div>
     </div>
 
-    <div class="form-group" id="grpNewExamKeys">
+    <div class="form-group" id="grpNewExamKeys" style="display:none;">
       <label>单选正确答案（连续填写大写字母，如：ABCD...）</label>
       <input type="text" id="newExamKeys" placeholder="BBADDCACBACABABC...">
     </div>
@@ -564,7 +554,6 @@
   </div>
 </div>
 
-<!-- 8. 思路分析与变式题弹窗 -->
 <div class="modal-overlay" id="analysisModal">
   <div class="modal" style="max-width:780px;">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -743,10 +732,10 @@ function renderRichContent(el, text) {
   });
 }
 
-// ================= 数据库（版本 22，清理历史重复试卷） =================
+// ================= 数据库（版本 23，强力清理所有 WMO 原始默认试卷） =================
 function initDB() {
   return new Promise(resolve => {
-    const req = indexedDB.open(DB_NAME, 22);
+    const req = indexedDB.open(DB_NAME, 23);
     req.onupgradeneeded = e => {
       const d = e.target.result;
       if (!d.objectStoreNames.contains(STORE_QUESTIONS)) d.createObjectStore(STORE_QUESTIONS, { keyPath: "id", autoIncrement: true });
@@ -756,18 +745,19 @@ function initDB() {
     };
     req.onsuccess = async e => {
       db = e.target.result;
-      // 彻底删除遗留的第31届WMO地方省测重复试卷
-      await cleanupDuplicateOldExams();
+      // 需求1：强力清扫所有包含 WMO 的系统默认试卷
+      await purgeAllWmoDefaultExams();
       resolve(db);
     };
     req.onerror = () => resolve(null);
   });
 }
 
-async function cleanupDuplicateOldExams() {
+async function purgeAllWmoDefaultExams() {
   const allExams = await dbGetAll(STORE_EXAMS);
   for (const ex of allExams) {
-    if (ex.title && ex.title.includes("第31届 WMO 地方省测")) {
+    // 匹配第31、32、33、34、35届等所有旧默认WMO试卷
+    if (ex.title && (/第\d+届\s*WMO/i.test(ex.title) || ex.title.includes("WMO 地方省测"))) {
       await dbDelete(STORE_EXAMS, ex.id);
     }
   }
@@ -874,7 +864,7 @@ function promptEditMinutes() {
 }
 
 function getCountdownGoals() {
-  try { const s = localStorage.getItem("COUNTDOWN_GOALS"); return s ? JSON.parse(s) : [{ id: 1, title: "竞赛与期末冲刺", date: "2026-11-29" }]; } catch(e) { return []; }
+  try { const s = localStorage.getItem("COUNTDOWN_GOALS"); return s ? JSON.parse(s) : [{ id: 1, title: "希望杯与期末冲刺", date: "2026-11-29" }]; } catch(e) { return []; }
 }
 function saveCountdownGoals(goals) { localStorage.setItem("COUNTDOWN_GOALS", JSON.stringify(goals)); renderCountdownBadges(); }
 function renderCountdownBadges() {
@@ -894,6 +884,7 @@ function openCountdownManageModal() {
       <button class="btn btn-danger" style="padding:4px 8px; font-size:0.75rem;" onclick="removeCountdownGoal(${idx})">删除</button>
     </div>
   `).join('');
+  document.getElementById("newGoalTitle").value = ""; document.getElementById("newGoalDate").value = "";
   document.getElementById("countdownManageModal").classList.add("active");
 }
 function closeCountdownManageModal() { document.getElementById("countdownManageModal").classList.remove("active"); renderCountdownBadges(); }
@@ -901,8 +892,7 @@ function removeCountdownGoal(idx) { const g = getCountdownGoals(); g.splice(idx,
 function addNewCountdownGoal() {
   const t = document.getElementById("newGoalTitle").value.trim(), d = document.getElementById("newGoalDate").value;
   if (!t || !d) { alert("请输入目标名称与日期！"); return; }
-  const g = getCountdownGoals(); g.push({ id: Date.now(), title: t, date: d }); saveCountdownGoals(g); openCountdownManageModal();
-}
+  const g = getCountdownGoals(); g.push({ id: Date.now(), title: t, date: d }); saveCountdownGoals(g); openCountdownManageModal(); }
 
 async function renderDashboard() {
   await renderCheckinStatus();
@@ -950,9 +940,9 @@ function openUploadExamModal() {
   document.getElementById("modalExamTitleText").textContent = "录入新试卷";
   document.getElementById("newExamTitle").value = "";
   document.getElementById("newExamDuration").value = 90;
-  document.getElementById("newExamMcqCount").value = 16;
+  document.getElementById("newExamMcqCount").value = 0;
   document.getElementById("newExamKeys").value = "";
-  document.getElementById("grpNewExamKeys").style.display = "block";
+  document.getElementById("grpNewExamKeys").style.display = "none";
   tempNewExamPages = []; tempNewExamAnsPages = [];
   document.getElementById("newExamPreview").innerHTML = "";
   document.getElementById("newExamAnsPreview").innerHTML = "";
@@ -965,7 +955,7 @@ async function editExam(id) {
   document.getElementById("modalExamTitleText").textContent = "编辑试卷";
   document.getElementById("newExamTitle").value = ex.title || "";
   document.getElementById("newExamDuration").value = ex.duration || 90;
-  const mcqCount = typeof ex.mcqCount !== "undefined" ? ex.mcqCount : (ex.keysFull ? ex.keysFull.length : 16);
+  const mcqCount = typeof ex.mcqCount !== "undefined" ? ex.mcqCount : 0;
   document.getElementById("newExamMcqCount").value = mcqCount;
   onMcqCountInputChange(mcqCount);
   document.getElementById("newExamKeys").value = ex.keys || (ex.keysFull ? ex.keysFull.join('') : '');
@@ -1048,7 +1038,7 @@ async function renderSubjectPortal() {
   const container = document.getElementById("portalExamList");
   if (currentPortalSubject === "math") {
     container.innerHTML = exams.length ? exams.map(ex => {
-      const mcqN = typeof ex.mcqCount !== "undefined" ? ex.mcqCount : (ex.keysFull ? ex.keysFull.length : 16);
+      const mcqN = typeof ex.mcqCount !== "undefined" ? ex.mcqCount : 0;
       return `
         <div class="exam-card" style="background:white; border:1px solid #e2e8f0; border-radius:12px; padding:16px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
           <div>
@@ -1057,7 +1047,7 @@ async function renderSubjectPortal() {
               <span>⏱ ${ex.duration}分钟</span>
               <span>📄 原卷: ${(ex.pages || []).length}页</span>
               <span>📑 答案解析: ${(ex.ansPages || []).length}页</span>
-              <span>🔘 单选: ${mcqN}题</span>
+              <span>🔘 单选: ${mcqN ? mcqN + '题' : '无选择题'}</span>
             </div>
           </div>
           <div style="display:flex; gap:6px;">
@@ -1074,7 +1064,7 @@ async function renderSubjectPortal() {
   }
 }
 
-// ================= 全屏考场交互 =================
+// ================= 全屏考场交互 (纯净改造) =================
 let examTimer = null, examSecondsRemaining = 0, userExamAnswers = {};
 let currentZoom = 1.0;
 
@@ -1098,7 +1088,7 @@ function renderPaperViewPages(pages) {
     `).join('');
     document.querySelectorAll(".crop-overlay-canvas").forEach(c => initOverlayCanvasListeners(c));
   } else {
-    wrapper.innerHTML = `<div style="background:white; padding:30px; border-radius:8px; text-align:center; color:#64748b;"><h4>未上传该图片文件</h4></div>`;
+    wrapper.innerHTML = `<div style="background:white; padding:30px; border-radius:8px; text-align:center; color:#64748b;"><h4>未上传图片文件</h4></div>`;
   }
 }
 
@@ -1114,6 +1104,16 @@ function toggleExamAnswerDoc() {
     btn.textContent = "📄 对照答案解析";
     btn.style.color = "white";
     renderPaperViewPages(activeExam.pages || []);
+  }
+}
+
+// 需求2：控制右侧答题选项卡的显隐
+function toggleMcqSheetVisibility(forceState) {
+  const panel = document.getElementById("examRightSheetPanel");
+  if (typeof forceState === "boolean") {
+    panel.style.display = forceState ? "block" : "none";
+  } else {
+    panel.style.display = panel.style.display === "none" ? "block" : "none";
   }
 }
 
@@ -1133,12 +1133,17 @@ async function startExam(examId) {
 
   renderPaperViewPages(activeExam.pages || []);
 
-  const mcqCount = typeof activeExam.mcqCount !== "undefined" ? activeExam.mcqCount : (activeExam.keysFull ? activeExam.keysFull.length : 16);
-  const mcqWrap = document.getElementById("mcqSectionWrap");
+  const mcqCount = typeof activeExam.mcqCount !== "undefined" ? activeExam.mcqCount : 0;
+  const btnToggleMcq = document.getElementById("btnToggleMcqSheet");
+  const panel = document.getElementById("examRightSheetPanel");
   userExamAnswers = {};
 
+  // 需求2：没有选择题彻底隐藏右侧，有选择题时才提供答题按钮
   if (mcqCount > 0) {
-    mcqWrap.style.display = "block";
+    btnToggleMcq.style.display = "inline-flex";
+    btnToggleMcq.textContent = `📝 填写答题卡 (${mcqCount}题)`;
+    panel.style.display = "none"; // 默认不挡屏幕，点击按钮展开
+    document.getElementById("mcqSectionWrap").style.display = "block";
     document.getElementById("txtMcqCountHint").textContent = mcqCount;
     document.getElementById("bubbleSheet").innerHTML = Array.from({length: mcqCount}, (_, i) => i + 1).map(num => `
       <div class="bubble-item"><span style="font-weight:700; font-size:0.8rem;">第${num}题</span><div style="display:flex; justify-content:center; gap:4px; margin-top:4px;">
@@ -1146,19 +1151,10 @@ async function startExam(examId) {
       </div></div>
     `).join('');
   } else {
-    mcqWrap.style.display = "none";
+    btnToggleMcq.style.display = "none";
+    document.getElementById("mcqSectionWrap").style.display = "none";
+    panel.style.display = "none"; // 保持右侧干净空白
   }
-
-  // 解答题草稿
-  document.getElementById("faqSheet").innerHTML = [1, 2, 3, 4].map(idx => `
-    <div style="margin-bottom:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px;">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <label style="font-size:0.82rem; font-weight:700;">解答题/填空草稿 ${idx}：</label>
-        <button class="btn btn-outline" style="color:#2563eb; border-color:#93c5fd; padding:2px 8px; font-size:0.75rem;" onclick="startSnipping(${mcqCount + idx}, '解答题', '')">✂️ 截图收录</button>
-      </div>
-      <input type="text" id="faq-input-${idx}" style="width:100%; margin-top:4px;" placeholder="记录关键算式或结果...">
-    </div>
-  `).join('');
 
   examSecondsRemaining = activeExam.duration * 60; clearInterval(examTimer);
   examTimer = setInterval(() => {
@@ -1178,10 +1174,13 @@ let lastWrongQuestionsToSync = [];
 function submitRunningExam() {
   clearInterval(examTimer);
   document.getElementById("runningSubmitBtn").style.display = "none";
-  const mcqCount = typeof activeExam.mcqCount !== "undefined" ? activeExam.mcqCount : (activeExam.keysFull ? activeExam.keysFull.length : 16);
+  const mcqCount = typeof activeExam.mcqCount !== "undefined" ? activeExam.mcqCount : 0;
   
   let mcqScore = 0; lastWrongQuestionsToSync = [];
   const keys = activeExam.keysFull || (activeExam.keys ? activeExam.keys.replace(/[^A-D]/g, '').split('') : []);
+
+  // 交卷后展开面板呈现结果
+  document.getElementById("examRightSheetPanel").style.display = "block";
 
   if (mcqCount > 0) {
     for (let i = 1; i <= mcqCount; i++) {
@@ -1196,9 +1195,9 @@ function submitRunningExam() {
         lastWrongQuestionsToSync.push({ num: i, userOpt: uOpt || "未填", correctOpt: cOpt });
       }
     }
-    document.getElementById("finalScoreText").textContent = `单选得分：${mcqScore} / ${mcqCount * 5}`;
+    document.getElementById("finalScoreText").textContent = `选择题得分：${mcqScore} / ${mcqCount * 5}`;
   } else {
-    document.getElementById("finalScoreText").textContent = `交卷成功！请对照答案解析自主复盘`;
+    document.getElementById("finalScoreText").textContent = `答卷结束！请对照答案解析复盘`;
   }
 
   document.getElementById("examResultPanel").style.display = "block";
@@ -1210,11 +1209,11 @@ function submitRunningExam() {
 
   const container = document.getElementById("wrongItemsContainer");
   container.innerHTML = lastWrongQuestionsToSync.length ? `
-    <div style="font-weight:bold; font-size:0.85rem; color:#b91c1c; margin-bottom:6px;">选择题错题截题收录：</div>
+    <div style="font-weight:bold; font-size:0.85rem; color:#b91c1c; margin-bottom:6px;">做错的选择题：</div>
     ${lastWrongQuestionsToSync.map(item => `
       <div style="display:flex; justify-content:space-between; align-items:center; background:#fff; border:1px solid #e2e8f0; border-radius:6px; padding:6px 10px; margin-bottom:5px;">
-        <span style="font-size:0.82rem;"><b>第 ${item.num} 题</b> (错选: <span style="color:#dc2626;">${item.userOpt}</span> / 正解: <span style="color:#16a34a;">${item.correctOpt}</span>)</span>
-        <button class="btn btn-primary" id="snip-btn-${item.num}" style="padding:4px 10px; font-size:0.75rem;" onclick="startSnipping(${item.num}, '${item.userOpt}', '${item.correctOpt}')">✂️ 框选保存</button>
+        <span style="font-size:0.82rem;"><b>第 ${item.num} 题</b> (选: <span style="color:#dc2626;">${item.userOpt}</span> / 答: <span style="color:#16a34a;">${item.correctOpt}</span>)</span>
+        <button class="btn btn-primary" style="padding:4px 8px; font-size:0.75rem;" onclick="startSnipping(${item.num}, '${item.userOpt}', '${item.correctOpt}')">✂️ 截图收录</button>
       </div>
     `).join('')}
   ` : '';
@@ -1226,9 +1225,8 @@ async function aiGradeExamFull() {
   reportBox.innerHTML = `⏳ 正在请求 Gemini 对试卷进行综合诊断...`;
   reportBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
-  const prompt = `你是一位小学竞赛特级教师。试卷【${activeExam.title}】：
-做错的选择题统计：${JSON.stringify(lastWrongQuestionsToSync)}
-学生部分草稿：${[1,2,3,4].map(i => document.getElementById(`faq-input-${i}`).value).filter(Boolean).join('; ') || '无'}
+  const prompt = `你是一位小学数学名师。试卷【${activeExam.title}】：
+学生选择题情况：${JSON.stringify(lastWrongQuestionsToSync)}。
 请给出 200 字以内的薄弱点突破建议与备考指引。`;
 
   try {
@@ -1246,7 +1244,14 @@ function exitExam() {
   }
 }
 
-// ================= 试卷画框截图系统 =================
+// ================= 需求3：顶栏直接触发截图收录 =================
+function triggerHeaderDirectSnip() {
+  const defaultNum = prompt("请输入要截图收录的题号（如：12 或 填空1）：", "错题");
+  if (defaultNum !== null) {
+    startSnipping(defaultNum || "错题", "", "");
+  }
+}
+
 let isSnippingMode = false, currentSnipTarget = null, currentSnipRect = null, snipPageIdx = 0, snipDragState = null;
 let tempCropPiecesBase64 = [];
 
@@ -1257,7 +1262,7 @@ function startSnipping(num, uOpt, cOpt) {
   tempCropPiecesBase64 = [];
 
   document.getElementById("snipTopBanner").style.display = "flex";
-  document.getElementById("snipBannerText").textContent = `✂️ 正在框选【第 ${num} 题】：画框后可拖拉四角，跨页点【＋ 跨页追加】`;
+  document.getElementById("snipBannerText").textContent = `✂️ 正在框选【第 ${num} 题】：直接在试卷上画框，支持跨页追加`;
   document.getElementById("snipConfirmBar").style.display = "none";
   document.getElementById("zoomFloatingBar").style.display = "none";
 
@@ -1344,7 +1349,6 @@ async function confirmSaveSnip() {
       const p = await extractSingleRectBase64(pages[currentSnipRect.pageIdx], currentSnipRect);
       tempCropPiecesBase64.push(p);
     }
-    // 垂直拼接多段
     const imgs = await Promise.all(tempCropPiecesBase64.map(s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = s; })));
     const maxW = Math.max(...imgs.map(i => i.width)), totalH = imgs.reduce((sum, i) => sum + i.height, 0);
     const off = document.createElement("canvas"); off.width = maxW; off.height = totalH;
@@ -1366,7 +1370,7 @@ async function confirmSaveSnip() {
   });
 
   playKilledVictorySound();
-  alert(`🎉 第 ${currentSnipTarget.num} 题已保存到错题库！`);
+  alert(`🎉 第 ${currentSnipTarget.num} 题已直接存入错题总库！`);
   exitSnippingMode();
 }
 
@@ -1692,7 +1696,6 @@ async function startImportWholeDocument() {
       pageImagesBase64.push(imgData);
     }
     if (extractedPagesText.length) rawText = extractedPagesText.join("\n\n");
-    // 保护采样
     if (pageImagesBase64.length <= 12) visionAiImages = [...pageImagesBase64];
     else {
       const step = (pageImagesBase64.length - 1) / 11;
@@ -1917,10 +1920,10 @@ async function saveNewVocabItem() {
   closeAllModals(); playConsolidatingSound(); renderVocabGrid();
 }
 
-// ================= 数据导入导出与设置 =================
+// ================= 数据备份与恢复 =================
 async function exportData() {
   const blob = new Blob([JSON.stringify({
-    version: 10.0,
+    version: 10.2,
     questions: await dbGetAll(STORE_QUESTIONS),
     exams: await dbGetAll(STORE_EXAMS),
     vocab: await dbGetAll(STORE_VOCAB),
