@@ -61,16 +61,20 @@
   .q-img-wrap { width: 100%; max-height: 240px; overflow: hidden; background: #f8fafc; border-radius: 8px; margin: 8px 0; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; }
   .q-img-wrap img { max-width: 100%; max-height: 240px; object-fit: contain; }
   .word-card-text { font-size: 1.5rem; font-weight: 800; text-align: center; padding: 18px 10px; border-radius: 8px; margin: 8px 0 4px; letter-spacing: 1px; cursor: pointer; }
-  .card-extension-badge { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 8px 12px; font-size: 0.88rem; color: #166534; margin: 6px 0 10px; line-height: 1.45; }
 
-  /* 考场全屏视图 */
+  /* 考场全屏视图 (支持全屏自适应与纯净切换) */
   #examView { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #0f172a; z-index: 500; flex-direction: column; }
-  .exam-header { background: #1e293b; color: white; padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; }
+  .exam-header { background: #1e293b; color: white; padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
   .exam-body { flex: 1; display: flex; overflow: hidden; }
-  .exam-left-paper { flex: 60; background: #334155; overflow: auto; padding: 15px; position: relative; touch-action: pan-x pan-y pinch-zoom; }
+  .exam-left-paper { flex: 1; background: #334155; overflow: auto; padding: 15px; position: relative; touch-action: pan-x pan-y pinch-zoom; transition: flex 0.2s; }
   .paper-page-img { max-width: 100%; box-shadow: 0 4px 14px rgba(0,0,0,0.3); border-radius: 6px; background: white; display: block; user-select: none; }
-  .exam-right-sheet { flex: 40; background: white; overflow-y: auto; padding: 16px; border-left: 1px solid var(--border); }
-  @media (max-width: 768px) { .exam-body { flex-direction: column; } .exam-left-paper, .exam-right-sheet { flex: 50; max-height: 50vh; } }
+  .exam-right-sheet { width: 380px; max-width: 45vw; background: white; overflow-y: auto; padding: 16px; border-left: 1px solid var(--border); display: none; }
+  
+  @media (max-width: 768px) {
+    .exam-body { flex-direction: column; }
+    .exam-right-sheet { width: 100%; max-width: 100%; max-height: 45vh; border-left: none; border-top: 1px solid var(--border); }
+  }
+  
   .zoom-floating-bar { position: sticky; bottom: 12px; margin: 0 auto; width: fit-content; background: rgba(15,23,42,0.85); backdrop-filter: blur(8px); padding: 6px 12px; border-radius: 24px; display: flex; align-items: center; gap: 8px; z-index: 30; }
   
   #snipTopBanner { display: none; background: #fef08a; color: #854d0e; padding: 8px 16px; font-size: 0.88rem; font-weight: bold; border-bottom: 2px solid #eab308; justify-content: space-between; align-items: center; z-index: 100; }
@@ -90,8 +94,6 @@
   .form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
   .form-group label { font-size: 0.85rem; font-weight: 600; color: #475569; }
   input[type="text"], input[type="number"], input[type="date"], select, textarea { padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit; font-size: 0.9rem; }
-  .ans-reveal { margin-top: 10px; padding: 10px; background: #f1f5f9; border-left: 4px solid var(--primary); border-radius: 4px; display: none; font-size: 0.85rem; }
-  .ans-reveal.show { display: block; }
 
   /* 排版框 */
   .analysis-output-box {
@@ -100,7 +102,6 @@
     overflow-y: auto; margin: 12px 0; color: #1e293b; word-break: break-word; white-space: normal;
   }
 
-  .ext-words-box { background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
   .modal-subtabs { display: flex; background: #e2e8f0; padding: 3px; border-radius: 8px; margin-bottom: 14px; }
   .modal-subtab { flex: 1; text-align: center; padding: 6px; font-size: 0.85rem; font-weight: 700; cursor: pointer; border-radius: 6px; color: #64748b; }
   .modal-subtab.active { background: white; color: var(--primary); }
@@ -110,7 +111,6 @@
   .review-top-bar { background: #1e293b; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
   .review-content-area { flex: 1; overflow-y: auto; padding: 20px; display: flex; justify-content: center; }
   .review-card-stage { background: white; color: var(--text); width: 100%; max-width: 760px; border-radius: 20px; padding: 24px; box-shadow: 0 10px 35px rgba(0,0,0,0.3); display: flex; flex-direction: column; justify-content: space-between; }
-  .subject-guide-tip { border-radius: 12px; padding: 12px 16px; font-size: 0.88rem; margin-bottom: 14px; display: flex; align-items: flex-start; gap: 8px; line-height: 1.5; }
 
   /* 每日一读模块专用样式 */
   #dailyReadingView { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #fdfbf7; z-index: 650; flex-direction: column; color: #292524; }
@@ -123,14 +123,8 @@
   .progress-slider-wrap input[type=range] { flex: 1; cursor: pointer; accent-color: #15803d; }
 
   .comprehension-box { background: #f5efe6; border-left: 4px solid #d97706; padding: 18px; border-radius: 10px; margin-top: 28px; font-size: 0.95rem; }
-  .english-keywords-panel { background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 12px; padding: 16px; margin-top: 22px; }
-  .vocab-chips-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
-  .vocab-chip-item { background: white; border: 1px solid #bbf7d0; border-radius: 8px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-
-  #quickCollectBubble { display: none; position: fixed; background: #0f172a; color: white; padding: 6px 14px; border-radius: 20px; box-shadow: 0 6px 20px rgba(0,0,0,0.35); z-index: 999; font-size: 0.82rem; font-weight: 700; cursor: pointer; border: 1px solid rgba(255,255,255,0.25); }
   #vocabFullView { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: var(--bg); z-index: 700; flex-direction: column; overflow-y: auto; }
 
-  /* iPad 照片裁剪视窗 */
   #cropWorkspace { display: none; position: relative; background: #1e293b; border-radius: 10px; max-height: 52vh; min-height: 240px; overflow: auto; text-align: center; border: 2px solid #3b82f6; user-select: none; touch-action: none; }
   .crop-zoom-bar { display: flex; justify-content: center; align-items: center; gap: 8px; background: #0f172a; padding: 6px 12px; border-radius: 8px; margin-bottom: 8px; }
 </style>
@@ -140,7 +134,7 @@
 <header>
   <div class="brand" onclick="switchNav('dashboard')">
     <span>🍎 智学多学科管家</span>
-    <span style="font-size:0.7rem; font-weight:bold; background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:12px;">v10.0 精炼真题版</span>
+    <span style="font-size:0.7rem; font-weight:bold; background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:12px;">v10.2 纯净考场版</span>
   </div>
   <div class="nav-tabs">
     <div class="nav-tab active" id="tabNavDashboard" onclick="switchNav('dashboard')">🏠 首页工作台</div>
@@ -200,7 +194,7 @@
       <button class="btn btn-outline" style="margin-bottom:8px;" onclick="switchNav('dashboard')">← 返回首页工作台</button>
       <h2 style="font-size:1.35rem;" id="portalSubjectTitle">学科空间</h2>
     </div>
-    <div id="portalActionBtnContainer"></div>
+    <div id="portalActionBtnContainer" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
   </div>
   <div class="exam-grid" id="portalExamList"></div>
 </div>
@@ -210,7 +204,7 @@
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
     <div>
       <h2 style="font-size:1.3rem;">🎯 错题复习总库</h2>
-      <p style="font-size:0.85rem; color:#64748b;">按勾选次序精准复习；支持按文件夹分类筛查（如：善思单词）</p>
+      <p style="font-size:0.85rem; color:#64748b;">按勾选次序精准复习；支持按文件夹分类筛查</p>
     </div>
     <div style="display:flex; gap:6px; flex-wrap:wrap;">
       <button class="btn btn-primary" id="btnVaultReviewSelected" style="background:#7c3aed;" onclick="startSelectedVaultReview()">⚡ 复习所选题 (0)</button>
@@ -241,17 +235,12 @@
   <div class="q-grid" id="qList"></div>
 </div>
 
-<!-- 页面 4：生词好句本独立空间 -->
+<!-- 页面 4：生词好句本 -->
 <div id="vocabFullView">
   <div style="background:white; border-bottom:1px solid var(--border); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:50; flex-wrap:wrap; gap:8px;">
     <div style="display:flex; align-items:center; gap:12px;">
       <button class="btn btn-outline" onclick="closeVocabFullScreenView()">← 返回主页</button>
       <h2 style="font-size:1.2rem; color:#b45309;">📖 我的生词好句本</h2>
-      <div style="display:flex; gap:6px;">
-        <span class="filter-chip active" id="vfAll" onclick="filterVocabList('')">全部</span>
-        <span class="filter-chip" id="vfChi" onclick="filterVocabList('chinese')">📖 语文好词句</span>
-        <span class="filter-chip" id="vfEng" onclick="filterVocabList('english')">🔤 英语生词</span>
-      </div>
     </div>
     <button class="btn btn-primary" style="background:#b45309;" onclick="openAddVocabModal()">＋ 添加生词好句</button>
   </div>
@@ -263,27 +252,18 @@
   <div class="reader-top-bar">
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
       <span style="font-size:1.05rem; font-weight:800; color:#065f46;">📖 每日一读</span>
-      <div style="display:flex; background:#e7dfd5; padding:2px; border-radius:8px;">
-        <span class="modal-subtab active" id="tabReaderChinese" onclick="switchReaderLanguage('chinese')" style="padding:4px 10px;">🇨🇳 中文原篇沉浸精读</span>
-        <span class="modal-subtab" id="tabReaderEnglish" onclick="switchReaderLanguage('english')" style="padding:4px 10px;">🇬🇧 英文分级探险</span>
-      </div>
       <select id="readerModeSelect" onchange="onReaderModeChanged()" style="padding:5px 10px; border-radius:6px; font-size:0.85rem; background:white; border:1px solid #d6cebf; font-weight:bold; color:#0f172a; max-width:240px;"></select>
     </div>
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
       <button class="btn btn-primary" style="background:#059669;" onclick="openImportArticleModal()">📥 导入长篇杂志(支持50+页)</button>
       <button class="btn btn-outline" style="background:white;" onclick="openArticleManageModal()">🗂️ 文库管理与重命名</button>
-      <button class="btn btn-outline" id="btnSpeechRead" style="background:white;" onclick="toggleSpeechReading()">🔊 朗读本文</button>
       <button class="btn btn-outline" style="background:white;" onclick="closeDailyReadingModal()">退出阅读</button>
     </div>
   </div>
   <div class="reader-content-body">
-    <div class="reader-paper" id="readingArticleContainer">
-      <div style="text-align:center; padding:60px 0; color:#78716c;">正在载入精选篇目...</div>
-    </div>
+    <div class="reader-paper" id="readingArticleContainer"></div>
   </div>
 </div>
-
-<div id="quickCollectBubble" onclick="quickCollectCurrentSelection()">⭐ 收藏此词句</div>
 
 <!-- 今日攻坚全屏卡片 -->
 <div id="smartReviewView">
@@ -300,25 +280,35 @@
   <div class="review-content-area"><div class="review-card-stage" id="reviewStageCard"></div></div>
 </div>
 
-<!-- 考场全屏双屏视图 -->
+<!-- ================= 考场全屏双屏视图 (优化版：顶置截图，纯净原卷) ================= -->
 <div id="examView">
   <div class="exam-header">
-    <span style="font-size:1rem; font-weight:700;" id="runningExamTitle">试卷标题</span>
-    <span style="font-size:1.15rem; font-weight:800; color:#38bdf8;" id="runningTimer">90:00</span>
-    <div>
-      <button class="btn btn-outline" style="color:white; border-color:#64748b; background:transparent; margin-right:6px;" id="btnToggleExamAnsSheet" onclick="toggleExamAnswerDoc()">📄 对照答案解析</button>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <span style="font-size:1rem; font-weight:700;" id="runningExamTitle">试卷标题</span>
+      <button class="btn btn-amber" style="padding:4px 12px; font-weight:bold; font-size:0.85rem;" onclick="triggerGlobalSnip()">✂️ 截图收录错题</button>
+    </div>
+    
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span style="font-size:1.15rem; font-weight:800; color:#38bdf8;" id="runningTimer">90:00</span>
+      <button class="btn btn-outline" style="color:white; border-color:#64748b; background:transparent;" id="btnToggleExamAnsSheet" onclick="toggleExamAnswerDoc()">📄 对照答案解析</button>
+      <button class="btn btn-outline" style="color:#38bdf8; border-color:#38bdf8; background:transparent; display:none;" id="btnToggleMcqSheet" onclick="toggleMcqSheetDrawer()">📝 答题卡</button>
       <button class="btn btn-outline" style="color:white; border-color:#64748b; background:transparent;" onclick="exitExam()">退出</button>
       <button class="btn btn-success" id="runningSubmitBtn" onclick="submitRunningExam()">交卷评分</button>
     </div>
   </div>
-  <div id="snipTopBanner"><span id="snipBannerText">请在试卷上拖拽画框圈出题目，若跨页可点击【＋ 跨页追加】</span><button class="btn btn-outline" style="padding:2px 8px; font-size:0.75rem; background:white;" onclick="exitSnippingMode()">取消截图</button></div>
+
+  <div id="snipTopBanner">
+    <span id="snipBannerText">✂️ 请在试卷上画框圈出题目，跨页可点击【＋ 跨页追加】</span>
+    <button class="btn btn-outline" style="padding:2px 8px; font-size:0.75rem; background:white;" onclick="exitSnippingMode()">取消截图</button>
+  </div>
+
   <div class="exam-body">
     <div class="exam-left-paper" id="paperGalleryContainer">
       <div id="paperContentWrapper" style="width:100%; margin:0 auto; display:flex; flex-direction:column; align-items:center; gap:16px;"></div>
       <div id="snipConfirmBar">
-        <span style="font-size:0.85rem;" id="snipPiecesLabel">已选好区域 (可拉伸四角)</span>
-        <button class="btn btn-amber" id="btnAddNextPiece" style="padding:5px 12px;" onclick="addNextCropPiece()">＋ 跨页追加</button>
-        <button class="btn btn-success" style="padding:5px 14px;" onclick="confirmSaveSnip()">💾 保存该题</button>
+        <span style="font-size:0.85rem;">已选好区域</span>
+        <button class="btn btn-amber" style="padding:5px 12px;" onclick="addNextCropPiece()">＋ 跨页追加</button>
+        <button class="btn btn-success" style="padding:5px 14px;" onclick="confirmSaveSnip()">💾 保存到错题本</button>
         <button class="btn btn-outline" style="padding:5px 12px; color:white; background:transparent; border-color:#64748b;" onclick="exitSnippingMode()">取消</button>
       </div>
       <div class="zoom-floating-bar" id="zoomFloatingBar">
@@ -328,24 +318,21 @@
         <button class="btn btn-outline" style="padding:3px 8px;" onclick="resetZoomPaper()">↺ 还原</button>
       </div>
     </div>
-    <div class="exam-right-sheet">
-      <!-- 选择题答题卡区域（有选择题时才展示） -->
+
+    <!-- 右侧面板：仅当有单选题时作为答题卡滑出，若无单选保持隐藏 -->
+    <div class="exam-right-sheet" id="examRightSheet">
       <div id="mcqSectionWrap">
-        <h4 style="font-size:0.9rem; margin-bottom:10px;">一、单选题答题卡 (<span id="txtMcqCountHint">16</span> 题)</h4>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h4 style="font-size:0.9rem;">一、单选题答题卡 (<span id="txtMcqCountHint">16</span> 题)</h4>
+          <button class="btn btn-outline" style="padding:2px 6px; font-size:0.75rem;" onclick="toggleMcqSheetDrawer()">收起 ✕</button>
+        </div>
         <div class="bubble-grid" id="bubbleSheet"></div>
-      </div>
-      
-      <div id="faqSectionWrap">
-        <h4 style="font-size:0.9rem; margin:15px 0 10px;">二、答题/填空草稿与截题收录</h4>
-        <div id="faqSheet"></div>
       </div>
 
       <div id="examResultPanel" style="display:none; margin-top:15px;">
         <div style="background:#f0fdf4; border:1px solid #bbf7d0; padding:12px; border-radius:8px; text-align:center;">
-          <h3 style="color:#15803d; font-size:1.2rem;" id="finalScoreText">答卷完成</h3>
-          <button class="btn btn-primary" id="btnAiGradeExam" style="margin-top:8px; background:#7c3aed; font-size:0.85rem;" onclick="aiGradeExamFull()">🤖 AI 试卷综合评分与深度诊断</button>
+          <h3 style="color:#15803d; font-size:1.15rem;" id="finalScoreText">得分情况</h3>
         </div>
-        <div id="aiExamGradeReport" style="display:none; margin-top:12px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:16px; font-size:0.92rem; line-height:1.75; max-height:65vh; overflow-y:auto; word-break:break-word; white-space:normal;"></div>
         <div id="wrongItemsContainer" style="margin-top:12px;"></div>
       </div>
     </div>
@@ -354,207 +341,35 @@
 
 <!-- ================= 弹窗集合 ================= -->
 
-<!-- 1. 导入杂志/文章弹窗 -->
-<div class="modal-overlay" id="importArticleModal">
-  <div class="modal" style="max-width:740px;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <h3 style="font-size:1.15rem; color:#059669;">📥 导入长篇杂志/优秀文萃（支持 50+ 页超长篇）</h3>
-      <span style="font-size:0.75rem; color:#64748b;">支持 iPad 截图、PDF 选页与文字直接粘贴</span>
-    </div>
-    <div style="display:grid; grid-template-columns: 2fr 1fr; gap:10px; margin-bottom:10px;">
-      <div class="form-group"><label>文章/期刊名称</label><input type="text" id="inpImportDocTitle" placeholder="如：《博物》2025年1月·蛇有多厉害就有多萌"></div>
-      <div class="form-group"><label>来源标签</label><input type="text" id="inpImportDocSource" placeholder="如：《博物》杂志特辑"></div>
-    </div>
-    <div class="form-group">
-      <label>选择文件（支持大 PDF 杂志、相册截图、或直接下方粘贴长文）：</label>
-      <input type="file" id="inpImportDocFile" accept="image/*,.pdf,.txt" onchange="handleImportDocFile(this.files[0])">
-    </div>
-    <div id="pdfRangeWrap" style="display:none; background:#ecfdf5; border:1px solid #a7f3d0; padding:10px; border-radius:8px; margin-bottom:10px;">
-      <div style="font-size:0.85rem; font-weight:bold; color:#065f46; margin-bottom:4px;">📑 提取跨页范围（支持 50~60 页）：</div>
-      <div style="display:flex; align-items:center; gap:8px; font-size:0.85rem;">
-        <span>从第</span><input type="number" id="inpPdfStartPage" value="1" min="1" style="width:70px; padding:4px 8px;">
-        <span>页，到第</span><input type="number" id="inpPdfEndPage" value="20" min="1" style="width:70px; padding:4px 8px;">
-        <span>页</span><span id="pdfTotalPageHint" style="color:#64748b; font-size:0.78rem;"></span>
-      </div>
-    </div>
-    <div id="importDocPreviewWrap" style="display:none; text-align:center; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px; margin-bottom:10px;">
-      <img id="importDocPreviewImg" style="max-height:160px; max-width:100%; border-radius:6px;">
-    </div>
-    <div class="form-group">
-      <label>正文内容（可直接粘贴网文，或上传文件由 AI 自动扫描）：</label>
-      <textarea id="inpImportDocText" style="height:140px;" placeholder="在此处粘贴网上的优秀长文/散文..."></textarea>
-    </div>
-    <div id="importDocNotice" style="display:none; color:#059669; font-size:0.85rem; font-weight:bold; margin-bottom:10px;">⏳ 正在调用 Gemini 视觉与文本大模型...</div>
-    <div style="display:flex; justify-content:flex-end; gap:8px;">
-      <button class="btn btn-outline" onclick="closeAllModals()">取消</button>
-      <button class="btn btn-primary" id="btnConfirmImportDoc" style="background:#059669;" onclick="startImportWholeDocument()">🚀 开始完整扫描并收录</button>
-    </div>
-  </div>
-</div>
-
-<!-- 2. 文库管理与重命名弹窗 -->
-<div class="modal-overlay" id="articleManageModal">
-  <div class="modal" style="max-width:760px;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <h3 style="font-size:1.15rem; color:#0f172a;">🗂️ 我的每日一读文库（重命名与进度管理）</h3>
-      <button class="btn btn-primary" style="background:#059669; padding:4px 10px; font-size:0.78rem;" onclick="openImportArticleModal()">＋ 导入新文章</button>
-    </div>
-    <div id="articleManageList" style="max-height:60vh; overflow-y:auto; display:flex; flex-direction:column; gap:8px;"></div>
-    <div style="display:flex; justify-content:flex-end; margin-top:14px;"><button class="btn btn-outline" onclick="closeAllModals()">关闭</button></div>
-  </div>
-</div>
-
-<!-- 3. 生词录入弹窗 -->
-<div class="modal-overlay" id="addVocabModal">
-  <div class="modal" style="max-width:580px;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-      <h3 style="font-size:1.15rem; color:#b45309;">＋ 添加新词到生词好句本</h3>
-      <span style="font-size:0.75rem; color:#64748b;">支持手动输入或 AI 一键解析</span>
-    </div>
-    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:12px;">
-      <div class="form-group"><label>所属学科</label><select id="newVocabType"><option value="chinese">📖 语文生词好句</option><option value="english">🔤 英语生词</option></select></div>
-      <div class="form-group"><label>所属年级</label><select id="newVocabGrade"><option value="四上">四年级上册</option><option value="四下">四年级下册</option><option value="五上">五年级上册</option><option value="五下">五年级下册</option><option value="六上">六年级上册</option><option value="六下">六年级下册</option></select></div>
-    </div>
-    <div class="form-group">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-        <label>生词 / 成语 / 好句</label>
-        <button type="button" class="btn btn-outline" style="color:#0284c7; border-color:#0284c7; padding:2px 8px; font-size:0.75rem;" onclick="fetchAiDefinitionForNewVocab()">🤖 AI 自动生成释义与造句</button>
-      </div>
-      <input type="text" id="newVocabText" placeholder="在此输入词语或生字..." style="font-size:1.1rem; font-weight:bold;">
-    </div>
-    <div class="form-group"><label>拼音 / 音标</label><input type="text" id="newVocabPhonetic" placeholder="如：[təˈmɒrəʊ] 或 qíng bù zì jìn"></div>
-    <div class="form-group"><label>释义</label><textarea id="newVocabMeaning" style="height:60px;" placeholder="通俗解释..."></textarea></div>
-    <div class="form-group"><label>造句 / 练笔指引</label><textarea id="newVocabSentence" style="height:60px;" placeholder="课标例句或生活造句..."></textarea></div>
-    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
-      <button class="btn btn-outline" onclick="closeAllModals()">取消</button>
-      <button class="btn btn-primary" style="background:#b45309;" onclick="saveNewVocabItem()">💾 确认添加</button>
-    </div>
-  </div>
-</div>
-
-<!-- 4. 倒计时目标弹窗 -->
-<div class="modal-overlay" id="countdownManageModal">
-  <div class="modal" style="max-width:520px;">
-    <h3 style="font-size:1.15rem; margin-bottom:12px;">🏆 备考倒计时目标管理</h3>
-    <div id="countdownGoalsEditorList" style="margin-bottom:14px; max-height:240px; overflow-y:auto;"></div>
-    <div style="border-top:1px dashed #cbd5e1; padding-top:12px;">
-      <h4 style="font-size:0.9rem; color:#475569; margin-bottom:8px;">＋ 添加新目标</h4>
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;"><input type="text" id="newGoalTitle" placeholder="如：期末冲刺"><input type="date" id="newGoalDate"></div>
-      <button class="btn btn-outline" style="width:100%; margin-top:8px; justify-content:center;" onclick="addNewCountdownGoal()">＋ 确认添加该目标</button>
-    </div>
-    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;"><button class="btn btn-primary" onclick="closeCountdownManageModal()">完成并关闭</button></div>
-  </div>
-</div>
-
-<!-- 5. 查看原题与编辑弹窗 -->
-<div class="modal-overlay" id="viewEditQuestionModal">
-  <div class="modal" style="max-width:700px;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <h3 style="font-size:1.15rem; color:#0f172a;">🔍 查看原题与编辑</h3>
-      <span id="viewModalSubjectBadge" style="font-size:0.75rem; padding:2px 8px; border-radius:10px; font-weight:bold;"></span>
-    </div>
-    <div id="viewModalPreviewContainer" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px; text-align:center; margin-bottom:14px; max-height:300px; overflow:auto;"></div>
-    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:12px;">
-      <div class="form-group"><label>所属学科</label><select id="editQSubject" onchange="updateEditModalModules()"></select></div>
-      <div class="form-group"><label>所属年级</label><select id="editQGrade"><option value="四上">四年级上册</option><option value="四下">四年级下册</option><option value="五上">五年级上册</option><option value="五下">五年级下册</option><option value="六上">六年级上册</option><option value="六下">六年级下册</option></select></div>
-    </div>
-    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:12px;">
-      <div class="form-group"><label>分类文件夹</label><input type="text" id="editQFolder" placeholder="如：善思单词"></div>
-      <div class="form-group"><label>考点模块</label><select id="editQModule"></select></div>
-    </div>
-    <div class="form-group"><label>掌握状态</label><select id="editQStatus"><option value="🔴 待攻克">🔴 待攻克</option><option value="🟡 巩固中">🟡 巩固中</option><option value="🟢 已斩杀">🟢 已斩杀</option></select></div>
-    <div class="form-group"><label>题目备注 / 错字 / 标题</label><input type="text" id="editQNote"></div>
-    <div class="form-group"><label>参考答案 / 纠错释义</label><input type="text" id="editQAns"></div>
-    <div class="form-group" id="groupEditQExt"><label>常用拓展（组词或例句）</label><input type="text" id="editQExt" placeholder="拓展内容..."></div>
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
-      <button class="btn btn-danger" onclick="deleteCurrentEditingQuestion()">🗑️ 删除此题</button>
-      <div style="display:flex; gap:8px;"><button class="btn btn-outline" onclick="closeAllModals()">关闭</button><button class="btn btn-primary" onclick="saveCurrentEditingQuestion()">💾 保存修改</button></div>
-    </div>
-  </div>
-</div>
-
-<!-- 6. 错题录入弹窗 -->
-<div class="modal-overlay" id="errorEntryModal">
-  <div class="modal">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3 id="errorEntryModalTitle">录入错题</h3>
-      <span style="font-size:0.75rem; color:#16a34a; font-weight:bold;" id="entrySuccessNotice"></span>
-    </div>
-    <div class="modal-subtabs" id="errorEntryModalSubtabs">
-      <div class="modal-subtab active" id="tabEntryWord" onclick="switchErrorEntryTab('word')">✍️ 1. 错字/词语录入</div>
-      <div class="modal-subtab" id="tabEntryPhoto" onclick="switchErrorEntryTab('photo')">📸 2. 试卷拍照裁剪</div>
-    </div>
-    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:12px;">
-      <div class="form-group"><label>所属年级</label><select id="inpEntryGrade"><option value="四上">四年级上册</option><option value="四下">四年级下册</option><option value="五上">五年级上册</option><option value="五下">五年级下册</option><option value="六上">六年级上册</option><option value="六下">六年级下册</option></select></div>
-      <div class="form-group">
-        <label>📁 分类文件夹</label>
-        <div style="display:flex; gap:4px;">
-          <select id="inpEntryFolder" style="flex:1;"></select>
-          <button type="button" class="btn btn-outline" style="padding:2px 8px;" onclick="promptNewFolder()">＋新建</button>
-        </div>
-      </div>
-    </div>
-    <div class="form-group"><label>考点标签</label><select id="inpEntryModule"></select></div>
-    
-    <div id="panelEntryWord">
-      <div class="form-group"><label id="lblWordTitle">输入错字 / 听写词语 / 拼音</label><input type="text" id="inpWordText" style="font-size:1.1rem; font-weight:bold;"></div>
-    </div>
-    
-    <div id="panelEntryPhoto" style="display:none;">
-      <div style="border:2px dashed #93c5fd; padding:15px; text-align:center; border-radius:8px; margin-bottom:10px; cursor:pointer;" onclick="document.getElementById('cameraPhotoFile').click()">
-        <div id="cameraPhotoText">📸 点击拍照 / 从相册选择</div>
-        <input type="file" id="cameraPhotoFile" accept="image/*" capture="environment" style="display:none;" onchange="handleCameraCropFile(this.files[0])">
-      </div>
-      <div class="crop-zoom-bar" id="cropZoomControls" style="display:none;">
-        <button type="button" class="btn btn-outline" style="color:white; border-color:#64748b; background:transparent;" onclick="zoomCropPhoto(-0.2)">🔍−</button>
-        <span id="cropZoomText" style="color:white; font-size:0.8rem; font-weight:bold; min-width:48px; text-align:center;">100%</span>
-        <button type="button" class="btn btn-outline" style="color:white; border-color:#64748b; background:transparent;" onclick="zoomCropPhoto(0.2)">🔍＋</button>
-        <button type="button" class="btn btn-amber" style="padding:3px 8px; font-size:0.75rem;" onclick="fitCropPhotoToContainer()">🖼️ 适配全图</button>
-      </div>
-      <div id="cropWorkspace">
-        <div id="cropImgWrapper" style="position:relative; display:inline-block;">
-          <img id="cropTargetImg" style="display:block; user-select:none; max-width:none;">
-          <canvas id="cropModalCanvas" style="position:absolute; top:0; left:0; width:100%; height:100%; touch-action:none; cursor:crosshair;"></canvas>
-        </div>
-      </div>
-    </div>
-
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
-      <span style="font-size:0.75rem; color:#64748b;">保存后窗口保留，方便连续录入</span>
-      <div style="display:flex; gap:8px;"><button class="btn btn-outline" onclick="closeAllModals()">完成/关闭</button><button class="btn btn-primary" onclick="saveSubjectErrorEntry()">💾 保存此题(继续录入)</button></div>
-    </div>
-  </div>
-</div>
-
-<!-- 7. 录入新试卷弹窗（全新重构：支持上传答案解析、自适应单选数量、移除冗余解答题框） -->
+<!-- 1. 录入新试卷弹窗 -->
 <div class="modal-overlay" id="uploadExamModal">
   <div class="modal">
     <h3 style="margin-bottom:12px;" id="modalExamTitleText">录入新试卷</h3>
-    <div class="form-group"><label>试卷名称</label><input type="text" id="newExamTitle" placeholder="如：第32届 WMO 地方省测、希望杯真题"></div>
+    <div class="form-group"><label>试卷名称</label><input type="text" id="newExamTitle" placeholder="如：2027 希望杯训练 4年级"></div>
     
     <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
       <div class="form-group"><label>考试限时（分钟）</label><input type="number" id="newExamDuration" value="90"></div>
       <div class="form-group">
-        <label>单选题目数（若无选择题填 0）</label>
-        <input type="number" id="newExamMcqCount" value="16" min="0" max="60" onchange="onMcqCountInputChange(this.value)">
+        <label>单选题题目数（若无选择题填 0）</label>
+        <input type="number" id="newExamMcqCount" value="0" min="0" max="60" onchange="onMcqCountInputChange(this.value)">
       </div>
     </div>
 
     <div class="form-group">
-      <label>1. 上传原卷题目（🔥支持 PDF 文件或多张原卷照片）</label>
+      <label>1. 上传原卷题目（支持 PDF 文件或照片）</label>
       <input type="file" id="newExamFiles" accept="image/*,.pdf,application/pdf" multiple onchange="handleExamFiles(this.files, 'paper')">
       <div id="newExamPreview" style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;"></div>
     </div>
 
     <div class="form-group">
-      <label>2. 上传参考答案 / 详细解析（🔥支持 PDF 文件或答案照片）</label>
+      <label>2. 上传参考答案 / 详细解析（支持 PDF 文件或照片）</label>
       <input type="file" id="newExamAnsFiles" accept="image/*,.pdf,application/pdf" multiple onchange="handleExamFiles(this.files, 'ans')">
       <div id="newExamAnsPreview" style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;"></div>
     </div>
 
-    <div class="form-group" id="grpNewExamKeys">
-      <label>单选正确答案（连续填写大写字母，如：ABCD...）</label>
-      <input type="text" id="newExamKeys" placeholder="BBADDCACBACABABC...">
+    <div class="form-group" id="grpNewExamKeys" style="display:none;">
+      <label>单选题正确答案（连续大写字母，如：BBADDC...）</label>
+      <input type="text" id="newExamKeys" placeholder="如：ABCD...">
     </div>
 
     <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
@@ -564,23 +379,69 @@
   </div>
 </div>
 
-<!-- 8. 思路分析与变式题弹窗 -->
-<div class="modal-overlay" id="analysisModal">
-  <div class="modal" style="max-width:780px;">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-      <div style="display:flex; align-items:center; gap:8px;"><h3 style="color:#0369a1;">💡 极简核心思路与导图</h3><span id="analysisSourceBadge" style="font-size:0.75rem; background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:10px; font-weight:bold;"></span></div>
-      <div style="display:flex; gap:6px;"><button class="btn btn-outline" id="btnReAnalyze" onclick="reAnalyzeCurrentWithGemini()">🔄 重新分析</button><button class="btn btn-outline" onclick="copyAnalysisText()">📋 复制</button></div>
+<!-- 2. 查看原题与编辑弹窗 -->
+<div class="modal-overlay" id="viewEditQuestionModal">
+  <div class="modal" style="max-width:700px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 style="font-size:1.15rem; color:#0f172a;">🔍 错题查看与编辑</h3>
+      <span id="viewModalSubjectBadge" style="font-size:0.75rem; padding:2px 8px; border-radius:10px; font-weight:bold;"></span>
     </div>
-    <div class="analysis-output-box" id="analysisOutput">正在加载分析结果...</div>
-    <div style="display:flex; justify-content:flex-end;"><button class="btn btn-outline" onclick="closeAllModals()">关闭</button></div>
+    <div id="viewModalPreviewContainer" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px; text-align:center; margin-bottom:14px; max-height:300px; overflow:auto;"></div>
+    <div class="form-group"><label>题目名称 / 题号考点</label><input type="text" id="editQNote"></div>
+    <div class="form-group"><label>参考答案 / 答案释义</label><input type="text" id="editQAns"></div>
+    <div class="form-group"><label>掌握状态</label><select id="editQStatus"><option value="🔴 待攻克">🔴 待攻克</option><option value="🟡 巩固中">🟡 巩固中</option><option value="🟢 已斩杀">🟢 已斩杀</option></select></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
+      <button class="btn btn-danger" onclick="deleteCurrentEditingQuestion()">🗑️ 删除此题</button>
+      <div style="display:flex; gap:8px;"><button class="btn btn-outline" onclick="closeAllModals()">关闭</button><button class="btn btn-primary" onclick="saveCurrentEditingQuestion()">💾 保存修改</button></div>
+    </div>
   </div>
 </div>
 
-<div class="modal-overlay" id="similarModal">
-  <div class="modal" style="max-width:780px;">
-    <div style="display:flex; justify-content:space-between; align-items:center;"><h3 style="color:#15803d;">🎯 举一反三 · 高质量变式题</h3><button class="btn btn-outline" onclick="copySimilarText()">📋 复制</button></div>
-    <div class="analysis-output-box" id="similarOutput">生成中...</div>
-    <div style="display:flex; justify-content:flex-end;"><button class="btn btn-outline" onclick="closeAllModals()">关闭</button></div>
+<!-- 3. 错题录入弹窗 -->
+<div class="modal-overlay" id="errorEntryModal">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 id="errorEntryModalTitle">录入错题</h3>
+      <span style="font-size:0.75rem; color:#16a34a; font-weight:bold;" id="entrySuccessNotice"></span>
+    </div>
+    <div class="modal-subtabs" id="errorEntryModalSubtabs">
+      <div class="modal-subtab active" id="tabEntryWord" onclick="switchErrorEntryTab('word')">✍️ 1. 词语/文本录入</div>
+      <div class="modal-subtab" id="tabEntryPhoto" onclick="switchErrorEntryTab('photo')">📸 2. 照片裁剪</div>
+    </div>
+    <div id="panelEntryWord">
+      <div class="form-group"><label id="lblWordTitle">输入错字 / 词语</label><input type="text" id="inpWordText" style="font-size:1.1rem; font-weight:bold;"></div>
+    </div>
+    <div id="panelEntryPhoto" style="display:none;">
+      <div style="border:2px dashed #93c5fd; padding:15px; text-align:center; border-radius:8px; margin-bottom:10px; cursor:pointer;" onclick="document.getElementById('cameraPhotoFile').click()">
+        📸 点击拍照 / 从相册选择
+        <input type="file" id="cameraPhotoFile" accept="image/*" capture="environment" style="display:none;" onchange="handleCameraCropFile(this.files[0])">
+      </div>
+      <div id="cropWorkspace">
+        <div id="cropImgWrapper" style="position:relative; display:inline-block;">
+          <img id="cropTargetImg" style="display:block; user-select:none; max-width:none;">
+          <canvas id="cropModalCanvas" style="position:absolute; top:0; left:0; width:100%; height:100%; touch-action:none; cursor:crosshair;"></canvas>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+      <button class="btn btn-outline" onclick="closeAllModals()">关闭</button>
+      <button class="btn btn-primary" onclick="saveSubjectErrorEntry()">💾 保存此题</button>
+    </div>
+  </div>
+</div>
+
+<!-- 4. 每日一读导入弹窗 -->
+<div class="modal-overlay" id="importArticleModal">
+  <div class="modal" style="max-width:740px;">
+    <h3 style="font-size:1.15rem; color:#059669; margin-bottom:12px;">📥 导入杂志 / 课外名篇（支持 50+ 页）</h3>
+    <div class="form-group"><label>文章名称</label><input type="text" id="inpImportDocTitle" placeholder="如：《博物》2025年特辑"></div>
+    <div class="form-group"><label>选择文件（PDF 或截图）</label><input type="file" id="inpImportDocFile" accept="image/*,.pdf,.txt" onchange="handleImportDocFile(this.files[0])"></div>
+    <div class="form-group"><label>正文内容（可留空由 AI 自动扫描）</label><textarea id="inpImportDocText" style="height:100px;"></textarea></div>
+    <div id="importDocNotice" style="display:none; color:#059669; font-weight:bold; margin-bottom:10px;">⏳ 正在调用大模型扫描...</div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn btn-outline" onclick="closeAllModals()">取消</button>
+      <button class="btn btn-primary" style="background:#059669;" onclick="startImportWholeDocument()">🚀 开始扫描收录</button>
+    </div>
   </div>
 </div>
 
@@ -593,25 +454,11 @@
 </div>
 
 <script>
-const GEMINI_MODELS = [
-  "gemini-2.5-flash",
-  "gemini-2.0-flash",
-  "gemini-1.5-flash",
-  "gemini-3.8-flash",
-  "gemini-3.5-flash-lite"
-];
-
-const ENGLISH_MODES = [
-  { id: "adventure", name: "🧭 趣味探险 (Fun Adventure)", promptDesc: "A fun and simple outdoor adventure for primary kids" },
-  { id: "science", name: "🔬 百科奇趣 (Science & Nature)", promptDesc: "An easy-to-read natural wonder for grade 4" },
-  { id: "animals", name: "🐾 萌宠伙伴 (Animal Pals)", promptDesc: "A warm story about friendly animals" },
-  { id: "detective", name: "🔍 校园神探 (School Mystery)", promptDesc: "Detective Jason solving a mini mystery at school" }
-];
-
+const GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
 const SUBJECTS = {
-  math: { id: "math", name: "数学思维", icon: "📐", desc: "真题模考、高频几何模型、行程工程与错题攻坚", color: "#2563eb", bg: "#eff6ff", modules: ["几何模型", "行程问题", "数论整除", "计数组合", "计算与数列", "典型应用题", "填空解答"] },
-  chinese: { id: "chinese", name: "语文素养", icon: "📖", desc: "优秀杂志长文沉浸精读、易错生字词打卡、佳词好句本积累", color: "#be123c", bg: "#fff1f2", modules: ["字词拼音", "修改病句", "文言诗词", "阅读理解", "表达应用", "其它错题"] },
-  english: { id: "english", name: "英语进阶", icon: "🔤", desc: "善思单词本、分级阅读探险、语法短语与错题归档", color: "#059669", bg: "#ecfdf5", modules: ["词汇短语", "语法时态", "完形填空", "阅读理解", "句型转换", "其它错题"] }
+  math: { id: "math", name: "数学思维", icon: "📐", desc: "真题模考、高频几何模型、行程工程与错题攻坚", color: "#2563eb", bg: "#eff6ff", modules: ["基础几何", "行程问题", "数论整除", "计数组合", "真题错题"] },
+  chinese: { id: "chinese", name: "语文素养", icon: "📖", desc: "优秀杂志长文沉浸精读、易错生字词打卡、佳词好句本积累", color: "#be123c", bg: "#fff1f2", modules: ["字词拼音", "修改病句", "文言诗词", "阅读理解"] },
+  english: { id: "english", name: "英语进阶", icon: "🔤", desc: "善思单词本、分级阅读探险、语法短语与错题归档", color: "#059669", bg: "#ecfdf5", modules: ["词汇短语", "语法时态", "完形填空"] }
 };
 
 let currentPortalSubject = "math", filterSubject = "", filterModule = "", filterGrade = "", filterStatus = "", filterFolder = "";
@@ -620,7 +467,7 @@ let db = null;
 const DB_NAME = "MathVaultDB", STORE_QUESTIONS = "questions", STORE_EXAMS = "exams", STORE_VOCAB = "vocab", STORE_ARTICLES = "articles";
 let vaultSelectedIdsInOrder = [];
 
-// ================= 音效系统 =================
+// ================= 音效引擎 =================
 let audioCtx = null;
 function getAudioContext() {
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -668,29 +515,22 @@ function playMissionCompleteCelebration() {
   try {
     const ctx = getAudioContext(); if (!ctx) return;
     const now = ctx.currentTime;
-    const fanfares = [
-      { f: 523.25, t: 0.00, d: 0.12 }, { f: 659.25, t: 0.12, d: 0.12 },
-      { f: 783.99, t: 0.24, d: 0.15 }, { f: 1046.50, t: 0.40, d: 0.35 },
-      { f: 880.00, t: 0.78, d: 0.14 }, { f: 1046.50, t: 0.93, d: 0.14 },
-      { f: 1318.51, t: 1.08, d: 0.55 }
-    ];
-    fanfares.forEach(item => {
+    [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((f, i) => {
       const osc = ctx.createOscillator(), gain = ctx.createGain();
-      osc.type = 'triangle'; osc.frequency.setValueAtTime(item.f, now + item.t);
-      gain.gain.setValueAtTime(0, now + item.t);
-      gain.gain.linearRampToValueAtTime(0.28, now + item.t + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + item.t + item.d);
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(f, now + i * 0.12);
+      gain.gain.setValueAtTime(0, now + i * 0.12);
+      gain.gain.linearRampToValueAtTime(0.28, now + i * 0.12 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.4);
       osc.connect(gain); gain.connect(ctx.destination);
-      osc.start(now + item.t); osc.stop(now + item.t + item.d + 0.05);
+      osc.start(now + i * 0.12); osc.stop(now + i * 0.12 + 0.45);
     });
   } catch(e) {}
 }
 
 // ================= 大模型轮询 =================
-async function queryGemini(prompt, images = [], maxTokens = 3500, temperature = 0.25) {
+async function queryGemini(prompt, images = [], maxTokens = 3500) {
   const apiKey = localStorage.getItem("GEMINI_API_KEY");
   if (!apiKey) throw new Error("请先点击右上角【🔑 Key】配置 Gemini API Key！");
-  
   const parts = [{ text: prompt }];
   images.forEach(img => {
     if (img && img.startsWith("data:image")) {
@@ -698,55 +538,31 @@ async function queryGemini(prompt, images = [], maxTokens = 3500, temperature = 
       parts.push({ inline_data: { mime_type: mime, data: img.split(",")[1] } });
     }
   });
-
-  const cachedModel = localStorage.getItem("WORKING_GEMINI_MODEL");
-  const modelQueue = cachedModel ? [cachedModel, ...GEMINI_MODELS.filter(m => m !== cachedModel)] : [...GEMINI_MODELS];
-
-  let lastErr = "";
-  for (const model of modelQueue) {
+  for (const model of GEMINI_MODELS) {
     try {
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contents: [{ parts }], generationConfig: { maxOutputTokens: maxTokens, temperature } })
+        body: JSON.stringify({ contents: [{ parts }], generationConfig: { maxOutputTokens: maxTokens, temperature: 0.25 } })
       });
-      if (!res.ok) { lastErr = `HTTP ${res.status}`; continue; }
-      const data = await res.json();
-      const txt = data.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (txt) { localStorage.setItem("WORKING_GEMINI_MODEL", model); return txt; }
-    } catch(e) { lastErr = e.message; }
+      if (res.ok) {
+        const data = await res.json();
+        const txt = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (txt) return txt;
+      }
+    } catch(e) {}
   }
-  throw new Error(lastErr || "AI 接口无响应，请核对 API Key 是否正确");
+  throw new Error("AI 接口无响应，请核对 API Key 是否正确");
 }
 
 function renderRichContent(el, text) {
-  if (!el) return;
-  if (!text) { el.innerHTML = ""; return; }
-  let cleanText = text.replace(/×/g, " \\times ").replace(/÷/g, " \\div ").replace(/·/g, " \\cdot ");
-  const formulas = [];
-  cleanText = cleanText.replace(/(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\])/g, match => {
-    const id = formulas.length; formulas.push({ latex: match.slice(2, -2).trim(), display: true });
-    return `<katex-token data-idx="${id}"></katex-token>`;
-  });
-  cleanText = cleanText.replace(/(\$[^\$\n\r]+?\$|\\\([\s\S]*?\\\))/g, match => {
-    const isParen = match.startsWith("\\(");
-    const id = formulas.length; formulas.push({ latex: isParen ? match.slice(2, -2).trim() : match.slice(1, -1).trim(), display: false });
-    return `<katex-token data-idx="${id}"></katex-token>`;
-  });
-
-  try { el.innerHTML = marked.parse(cleanText, { breaks: true, gfm: true }); } catch(e) { el.innerHTML = cleanText.replace(/\n/g, "<br>"); }
-  el.querySelectorAll("katex-token").forEach(token => {
-    const item = formulas[parseInt(token.getAttribute("data-idx"), 10)];
-    if (!item) return;
-    const span = document.createElement("span");
-    try { katex.render(item.latex, span, { displayMode: item.display, throwOnError: false }); } catch(err) { span.textContent = item.latex; }
-    token.replaceWith(span);
-  });
+  if (!el || !text) return;
+  try { el.innerHTML = marked.parse(text, { breaks: true, gfm: true }); } catch(e) { el.innerHTML = text; }
 }
 
-// ================= 数据库（版本 22，清理历史重复试卷） =================
+// ================= 数据库（版本 23，支持一键清空） =================
 function initDB() {
   return new Promise(resolve => {
-    const req = indexedDB.open(DB_NAME, 22);
+    const req = indexedDB.open(DB_NAME, 23);
     req.onupgradeneeded = e => {
       const d = e.target.result;
       if (!d.objectStoreNames.contains(STORE_QUESTIONS)) d.createObjectStore(STORE_QUESTIONS, { keyPath: "id", autoIncrement: true });
@@ -754,28 +570,15 @@ function initDB() {
       if (!d.objectStoreNames.contains(STORE_VOCAB)) d.createObjectStore(STORE_VOCAB, { keyPath: "id", autoIncrement: true });
       if (!d.objectStoreNames.contains(STORE_ARTICLES)) d.createObjectStore(STORE_ARTICLES, { keyPath: "id", autoIncrement: true });
     };
-    req.onsuccess = async e => {
-      db = e.target.result;
-      // 彻底删除遗留的第31届WMO地方省测重复试卷
-      await cleanupDuplicateOldExams();
-      resolve(db);
-    };
+    req.onsuccess = e => { db = e.target.result; resolve(db); };
     req.onerror = () => resolve(null);
   });
-}
-
-async function cleanupDuplicateOldExams() {
-  const allExams = await dbGetAll(STORE_EXAMS);
-  for (const ex of allExams) {
-    if (ex.title && ex.title.includes("第31届 WMO 地方省测")) {
-      await dbDelete(STORE_EXAMS, ex.id);
-    }
-  }
 }
 
 function dbAdd(s, item) { return new Promise(res => { if(!db) return res(); const tx = db.transaction(s, "readwrite"); tx.objectStore(s).put(item).onsuccess = e => res(e.target.result); }); }
 function dbGetAll(s) { return new Promise(res => { if(!db) return res([]); const tx = db.transaction(s, "readonly"); tx.objectStore(s).getAll().onsuccess = e => res(e.target.result || []); }); }
 function dbDelete(s, id) { return new Promise(res => { if(!db) return res(); const tx = db.transaction(s, "readwrite"); tx.objectStore(s).delete(id).onsuccess = () => res(); }); }
+function dbClear(s) { return new Promise(res => { if(!db) return res(); const tx = db.transaction(s, "readwrite"); tx.objectStore(s).clear().onsuccess = () => res(); }); }
 
 function switchNav(v) {
   document.getElementById("viewDashboard").style.display = v === "dashboard" ? "block" : "none";
@@ -854,12 +657,10 @@ async function renderCheckinStatus() {
   const qList = await dbGetAll(STORE_QUESTIONS);
   const pending = qList.filter(q => q.status !== '🟢 已斩杀').length;
 
-  const badge = document.getElementById("checkinBadge");
-  badge.style.display = (last === today || pending === 0) ? "none" : "inline-block";
+  document.getElementById("checkinBadge").style.display = (last === today || pending === 0) ? "none" : "inline-block";
   document.getElementById("streakDaysText").textContent = streak;
   document.getElementById("todayStudyMinutesText").textContent = minutes;
-  const weekEl = document.getElementById("weekStudyMinutesText");
-  if (weekEl) weekEl.textContent = weekMinutes;
+  document.getElementById("weekStudyMinutesText").textContent = weekMinutes;
 }
 
 function promptEditMinutes() {
@@ -873,40 +674,8 @@ function promptEditMinutes() {
   }
 }
 
-function getCountdownGoals() {
-  try { const s = localStorage.getItem("COUNTDOWN_GOALS"); return s ? JSON.parse(s) : [{ id: 1, title: "竞赛与期末冲刺", date: "2026-11-29" }]; } catch(e) { return []; }
-}
-function saveCountdownGoals(goals) { localStorage.setItem("COUNTDOWN_GOALS", JSON.stringify(goals)); renderCountdownBadges(); }
-function renderCountdownBadges() {
-  const goals = getCountdownGoals(), box = document.getElementById("countdownBadgesList");
-  if (!goals.length) { box.innerHTML = `<span class="countdown-badge" style="background:#f1f5f9; color:#64748b;">暂无目标</span>`; return; }
-  const now = new Date();
-  box.innerHTML = goals.map(g => {
-    const diff = Math.ceil((new Date(g.date + "T09:00:00") - now) / 86400000);
-    return `<span class="countdown-badge">${diff > 0 ? `🏆 距 ${g.title} 还有 ${diff} 天` : (diff === 0 ? `🏆 今天是 ${g.title} 比赛日！` : `🏆 ${g.title} 已结束`)}</span>`;
-  }).join('');
-}
-function openCountdownManageModal() {
-  const goals = getCountdownGoals();
-  document.getElementById("countdownGoalsEditorList").innerHTML = goals.map((g, idx) => `
-    <div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 12px; margin-bottom:8px;">
-      <div><b>${g.title}</b><div style="font-size:0.8rem; color:#64748b;">${g.date}</div></div>
-      <button class="btn btn-danger" style="padding:4px 8px; font-size:0.75rem;" onclick="removeCountdownGoal(${idx})">删除</button>
-    </div>
-  `).join('');
-  document.getElementById("countdownManageModal").classList.add("active");
-}
-function closeCountdownManageModal() { document.getElementById("countdownManageModal").classList.remove("active"); renderCountdownBadges(); }
-function removeCountdownGoal(idx) { const g = getCountdownGoals(); g.splice(idx, 1); saveCountdownGoals(g); openCountdownManageModal(); }
-function addNewCountdownGoal() {
-  const t = document.getElementById("newGoalTitle").value.trim(), d = document.getElementById("newGoalDate").value;
-  if (!t || !d) { alert("请输入目标名称与日期！"); return; }
-  const g = getCountdownGoals(); g.push({ id: Date.now(), title: t, date: d }); saveCountdownGoals(g); openCountdownManageModal();
-}
-
 async function renderDashboard() {
   await renderCheckinStatus();
-  renderCountdownBadges();
   const qList = await dbGetAll(STORE_QUESTIONS);
   const mathC = qList.filter(q => (q.subject || 'math') === 'math' && q.status !== '🟢 已斩杀').length;
   const chiC = qList.filter(q => q.subject === 'chinese' && q.status !== '🟢 已斩杀').length;
@@ -928,7 +697,7 @@ async function renderDashboard() {
         <p style="font-size:0.82rem; color:#64748b; line-height:1.4;">${sub.desc}</p>
       </div>
       <div style="margin-top:16px; border-top:1px solid #f1f5f9; padding-top:10px;">
-        <span style="font-size:0.82rem; font-weight:700; color:${sub.color};">${sub.id==='math'?'进入试卷与专属题库 →':'进入日常错题与文件夹 →'}</span>
+        <span style="font-size:0.82rem; font-weight:700; color:${sub.color};">进入专属空间 →</span>
       </div>
     </div>
   `).join('');
@@ -940,6 +709,15 @@ function openSubjectPortal(sId) { currentPortalSubject = sId; switchNav("portal"
 let editingExamId = null, tempNewExamPages = [], tempNewExamAnsPages = [];
 let activeExam = null, isShowingExamAnsDoc = false;
 
+// 一键清空所有试卷（彻底删除历史旧题）
+async function clearAllSubjectExams() {
+  if (confirm("⚠️ 确定要清空当前所有试卷吗？此操作将彻底删除所有旧版试卷。")) {
+    await dbClear(STORE_EXAMS);
+    renderSubjectPortal();
+    alert("🎉 试卷库已全部清空！现在可以录入崭新的试卷。");
+  }
+}
+
 function onMcqCountInputChange(val) {
   const n = parseInt(val, 10) || 0;
   document.getElementById("grpNewExamKeys").style.display = n > 0 ? "block" : "none";
@@ -950,28 +728,12 @@ function openUploadExamModal() {
   document.getElementById("modalExamTitleText").textContent = "录入新试卷";
   document.getElementById("newExamTitle").value = "";
   document.getElementById("newExamDuration").value = 90;
-  document.getElementById("newExamMcqCount").value = 16;
+  document.getElementById("newExamMcqCount").value = 0; // 默认无选择题
   document.getElementById("newExamKeys").value = "";
-  document.getElementById("grpNewExamKeys").style.display = "block";
+  document.getElementById("grpNewExamKeys").style.display = "none";
   tempNewExamPages = []; tempNewExamAnsPages = [];
   document.getElementById("newExamPreview").innerHTML = "";
   document.getElementById("newExamAnsPreview").innerHTML = "";
-  document.getElementById("uploadExamModal").classList.add("active");
-}
-
-async function editExam(id) {
-  const ex = (await dbGetAll(STORE_EXAMS)).find(x => x.id === id); if (!ex) return;
-  editingExamId = id;
-  document.getElementById("modalExamTitleText").textContent = "编辑试卷";
-  document.getElementById("newExamTitle").value = ex.title || "";
-  document.getElementById("newExamDuration").value = ex.duration || 90;
-  const mcqCount = typeof ex.mcqCount !== "undefined" ? ex.mcqCount : (ex.keysFull ? ex.keysFull.length : 16);
-  document.getElementById("newExamMcqCount").value = mcqCount;
-  onMcqCountInputChange(mcqCount);
-  document.getElementById("newExamKeys").value = ex.keys || (ex.keysFull ? ex.keysFull.join('') : '');
-  tempNewExamPages = [...(ex.pages || [])];
-  tempNewExamAnsPages = [...(ex.ansPages || [])];
-  renderExamPreviewThumbnails();
   document.getElementById("uploadExamModal").classList.add("active");
 }
 
@@ -1017,14 +779,10 @@ async function saveNewExam() {
   if (!title) { alert("请输入试卷名称！"); return; }
   
   const item = {
-    title,
-    subject: currentPortalSubject,
+    title, subject: currentPortalSubject,
     duration: Number(document.getElementById("newExamDuration").value) || 90,
-    mcqCount: mcqCount,
-    keys: keysStr,
-    keysFull: keysStr.split(''),
-    pages: tempNewExamPages,
-    ansPages: tempNewExamAnsPages
+    mcqCount: mcqCount, keys: keysStr, keysFull: keysStr.split(''),
+    pages: tempNewExamPages, ansPages: tempNewExamAnsPages
   };
   if (editingExamId) item.id = editingExamId;
   await dbAdd(STORE_EXAMS, item);
@@ -1033,48 +791,45 @@ async function saveNewExam() {
   alert("试卷保存成功！");
 }
 
+async function renderSubjectPortal() {
+  const sub = SUBJECTS[currentPortalSubject] || SUBJECTS.math;
+  document.getElementById("portalSubjectTitle").textContent = `${sub.icon} ${sub.name} · 真题模考空间`;
+  document.getElementById("portalActionBtnContainer").innerHTML = (currentPortalSubject === "math")
+    ? `
+      <button class="btn btn-primary" onclick="openUploadExamModal()">＋ 录入新试卷</button>
+      <button class="btn btn-outline" onclick="openSubjectErrorEntryModal('math')">＋ 录入错题</button>
+      <button class="btn btn-danger" style="padding:4px 8px; font-size:0.75rem;" onclick="clearAllSubjectExams()">🗑️ 清空所有试卷</button>
+    ` : `<button class="btn btn-primary" style="background:${sub.color};" onclick="openSubjectErrorEntryModal('${currentPortalSubject}')">＋ 录入错题</button>`;
+
+  const exams = (await dbGetAll(STORE_EXAMS)).filter(e => (e.subject || 'math') === currentPortalSubject);
+  const container = document.getElementById("portalExamList");
+  container.innerHTML = exams.length ? exams.map(ex => {
+    const mcqN = typeof ex.mcqCount !== "undefined" ? ex.mcqCount : (ex.keysFull ? ex.keysFull.length : 0);
+    return `
+      <div class="exam-card" style="background:white; border:1px solid #e2e8f0; border-radius:12px; padding:16px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <h4 style="font-size:1.05rem; margin-bottom:4px;">${ex.title}</h4>
+          <div style="font-size:0.8rem; color:#64748b; display:flex; gap:10px;">
+            <span>⏱ ${ex.duration}分钟</span>
+            <span>📄 原卷: ${(ex.pages || []).length}页</span>
+            <span>📑 答案解析: ${(ex.ansPages || []).length}页</span>
+            <span>🔘 单选: ${mcqN}题</span>
+          </div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-primary" onclick="startExam(${ex.id})">🚀 开始做题</button>
+          <button class="btn btn-danger" onclick="deleteExam(${ex.id})">🗑️</button>
+        </div>
+      </div>
+    `;
+  }).join('') : `<div style="grid-column:1/-1; text-align:center; padding:40px; color:#94a3b8;">暂无试卷。点击右上角【＋ 录入新试卷】上传真题与答案！</div>`;
+}
+
 async function deleteExam(id) {
   if (confirm("确定要删除这套试卷吗？")) { await dbDelete(STORE_EXAMS, id); renderSubjectPortal(); }
 }
 
-async function renderSubjectPortal() {
-  const sub = SUBJECTS[currentPortalSubject] || SUBJECTS.math;
-  document.getElementById("portalSubjectTitle").textContent = `${sub.icon} ${sub.name} · ${currentPortalSubject==='math'?'真题模考与错题空间':'日常错题空间'}`;
-  document.getElementById("portalActionBtnContainer").innerHTML = (currentPortalSubject === "math")
-    ? `<div style="display:flex; gap:6px;"><button class="btn btn-primary" onclick="openUploadExamModal()">＋ 录入新试卷</button><button class="btn btn-outline" onclick="openSubjectErrorEntryModal('math')">＋ 录入错题(拍照裁剪)</button></div>`
-    : `<button class="btn btn-primary" style="background:${sub.color};" onclick="openSubjectErrorEntryModal('${currentPortalSubject}')">＋ 录入错题</button>`;
-
-  const exams = (await dbGetAll(STORE_EXAMS)).filter(e => (e.subject || 'math') === currentPortalSubject);
-  const container = document.getElementById("portalExamList");
-  if (currentPortalSubject === "math") {
-    container.innerHTML = exams.length ? exams.map(ex => {
-      const mcqN = typeof ex.mcqCount !== "undefined" ? ex.mcqCount : (ex.keysFull ? ex.keysFull.length : 16);
-      return `
-        <div class="exam-card" style="background:white; border:1px solid #e2e8f0; border-radius:12px; padding:16px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <h4 style="font-size:1.05rem; margin-bottom:4px;">${ex.title}</h4>
-            <div style="font-size:0.8rem; color:#64748b; display:flex; gap:10px;">
-              <span>⏱ ${ex.duration}分钟</span>
-              <span>📄 原卷: ${(ex.pages || []).length}页</span>
-              <span>📑 答案解析: ${(ex.ansPages || []).length}页</span>
-              <span>🔘 单选: ${mcqN}题</span>
-            </div>
-          </div>
-          <div style="display:flex; gap:6px;">
-            <button class="btn btn-primary" onclick="startExam(${ex.id})">🚀 开始做题</button>
-            <button class="btn btn-outline" onclick="editExam(${ex.id})">✏️ 编辑</button>
-            <button class="btn btn-danger" onclick="deleteExam(${ex.id})">🗑️</button>
-          </div>
-        </div>
-      `;
-    }).join('') : `<div style="grid-column:1/-1; text-align:center; padding:40px; color:#94a3b8;">暂无试卷。点击右上角【＋ 录入新试卷】上传真题与答案！</div>`;
-  } else {
-    const list = (await dbGetAll(STORE_QUESTIONS)).filter(q => q.subject === currentPortalSubject);
-    container.innerHTML = list.length ? list.map(q => renderQuestionCardHtml(q)).join('') : `<div style="grid-column:1/-1; text-align:center; padding:40px; color:#94a3b8;">暂无错题。</div>`;
-  }
-}
-
-// ================= 全屏考场交互 =================
+// ================= 全屏考场交互 (纯净无缝) =================
 let examTimer = null, examSecondsRemaining = 0, userExamAnswers = {};
 let currentZoom = 1.0;
 
@@ -1117,12 +872,17 @@ function toggleExamAnswerDoc() {
   }
 }
 
+// 点击顶部答题卡开关
+function toggleMcqSheetDrawer() {
+  const sheet = document.getElementById("examRightSheet");
+  sheet.style.display = (sheet.style.display === "block") ? "none" : "block";
+}
+
 async function startExam(examId) {
   activeExam = (await dbGetAll(STORE_EXAMS)).find(x => x.id === examId); if (!activeExam) return;
   document.getElementById("runningExamTitle").textContent = activeExam.title;
   document.getElementById("examView").style.display = "flex";
   document.getElementById("examResultPanel").style.display = "none";
-  document.getElementById("aiExamGradeReport").style.display = "none";
   document.getElementById("runningSubmitBtn").style.display = "inline-flex";
   
   isShowingExamAnsDoc = false;
@@ -1133,12 +893,15 @@ async function startExam(examId) {
 
   renderPaperViewPages(activeExam.pages || []);
 
-  const mcqCount = typeof activeExam.mcqCount !== "undefined" ? activeExam.mcqCount : (activeExam.keysFull ? activeExam.keysFull.length : 16);
-  const mcqWrap = document.getElementById("mcqSectionWrap");
+  const mcqCount = typeof activeExam.mcqCount !== "undefined" ? activeExam.mcqCount : (activeExam.keysFull ? activeExam.keysFull.length : 0);
+  const btnMcq = document.getElementById("btnToggleMcqSheet");
+  const sheet = document.getElementById("examRightSheet");
   userExamAnswers = {};
 
   if (mcqCount > 0) {
-    mcqWrap.style.display = "block";
+    btnMcq.style.display = "inline-flex";
+    btnMcq.textContent = `📝 答题卡(${mcqCount}题)`;
+    sheet.style.display = "none"; // 默认纯净不遮挡，点击顶部按钮再滑出
     document.getElementById("txtMcqCountHint").textContent = mcqCount;
     document.getElementById("bubbleSheet").innerHTML = Array.from({length: mcqCount}, (_, i) => i + 1).map(num => `
       <div class="bubble-item"><span style="font-weight:700; font-size:0.8rem;">第${num}题</span><div style="display:flex; justify-content:center; gap:4px; margin-top:4px;">
@@ -1146,19 +909,9 @@ async function startExam(examId) {
       </div></div>
     `).join('');
   } else {
-    mcqWrap.style.display = "none";
+    btnMcq.style.display = "none";
+    sheet.style.display = "none"; // 彻底保持右侧空白大视野！
   }
-
-  // 解答题草稿
-  document.getElementById("faqSheet").innerHTML = [1, 2, 3, 4].map(idx => `
-    <div style="margin-bottom:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px;">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <label style="font-size:0.82rem; font-weight:700;">解答题/填空草稿 ${idx}：</label>
-        <button class="btn btn-outline" style="color:#2563eb; border-color:#93c5fd; padding:2px 8px; font-size:0.75rem;" onclick="startSnipping(${mcqCount + idx}, '解答题', '')">✂️ 截图收录</button>
-      </div>
-      <input type="text" id="faq-input-${idx}" style="width:100%; margin-top:4px;" placeholder="记录关键算式或结果...">
-    </div>
-  `).join('');
 
   examSecondsRemaining = activeExam.duration * 60; clearInterval(examTimer);
   examTimer = setInterval(() => {
@@ -1178,12 +931,13 @@ let lastWrongQuestionsToSync = [];
 function submitRunningExam() {
   clearInterval(examTimer);
   document.getElementById("runningSubmitBtn").style.display = "none";
-  const mcqCount = typeof activeExam.mcqCount !== "undefined" ? activeExam.mcqCount : (activeExam.keysFull ? activeExam.keysFull.length : 16);
+  const mcqCount = typeof activeExam.mcqCount !== "undefined" ? activeExam.mcqCount : (activeExam.keysFull ? activeExam.keysFull.length : 0);
   
   let mcqScore = 0; lastWrongQuestionsToSync = [];
   const keys = activeExam.keysFull || (activeExam.keys ? activeExam.keys.replace(/[^A-D]/g, '').split('') : []);
 
   if (mcqCount > 0) {
+    document.getElementById("examRightSheet").style.display = "block";
     for (let i = 1; i <= mcqCount; i++) {
       const uOpt = userExamAnswers[i], cOpt = keys[i - 1] || "";
       ['A','B','C','D'].forEach(o => document.getElementById(`b-${i}-${o}`).classList.remove("selected"));
@@ -1199,6 +953,7 @@ function submitRunningExam() {
     document.getElementById("finalScoreText").textContent = `单选得分：${mcqScore} / ${mcqCount * 5}`;
   } else {
     document.getElementById("finalScoreText").textContent = `交卷成功！请对照答案解析自主复盘`;
+    alert("🎉 答题打卡完成！请点击顶部【📄 对照答案解析】进行复盘对照。");
   }
 
   document.getElementById("examResultPanel").style.display = "block";
@@ -1207,36 +962,6 @@ function submitRunningExam() {
 
   if (mcqCount > 0 && mcqScore === mcqCount * 5) playMissionCompleteCelebration();
   else playConsolidatingSound();
-
-  const container = document.getElementById("wrongItemsContainer");
-  container.innerHTML = lastWrongQuestionsToSync.length ? `
-    <div style="font-weight:bold; font-size:0.85rem; color:#b91c1c; margin-bottom:6px;">选择题错题截题收录：</div>
-    ${lastWrongQuestionsToSync.map(item => `
-      <div style="display:flex; justify-content:space-between; align-items:center; background:#fff; border:1px solid #e2e8f0; border-radius:6px; padding:6px 10px; margin-bottom:5px;">
-        <span style="font-size:0.82rem;"><b>第 ${item.num} 题</b> (错选: <span style="color:#dc2626;">${item.userOpt}</span> / 正解: <span style="color:#16a34a;">${item.correctOpt}</span>)</span>
-        <button class="btn btn-primary" id="snip-btn-${item.num}" style="padding:4px 10px; font-size:0.75rem;" onclick="startSnipping(${item.num}, '${item.userOpt}', '${item.correctOpt}')">✂️ 框选保存</button>
-      </div>
-    `).join('')}
-  ` : '';
-}
-
-async function aiGradeExamFull() {
-  const reportBox = document.getElementById("aiExamGradeReport");
-  reportBox.style.display = "block";
-  reportBox.innerHTML = `⏳ 正在请求 Gemini 对试卷进行综合诊断...`;
-  reportBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-
-  const prompt = `你是一位小学竞赛特级教师。试卷【${activeExam.title}】：
-做错的选择题统计：${JSON.stringify(lastWrongQuestionsToSync)}
-学生部分草稿：${[1,2,3,4].map(i => document.getElementById(`faq-input-${i}`).value).filter(Boolean).join('; ') || '无'}
-请给出 200 字以内的薄弱点突破建议与备考指引。`;
-
-  try {
-    const res = await queryGemini(prompt, [], 1000);
-    renderRichContent(reportBox, res);
-  } catch(e) {
-    reportBox.innerHTML = `<span style="color:#dc2626;">诊断失败：${e.message}</span>`;
-  }
 }
 
 function exitExam() {
@@ -1246,18 +971,17 @@ function exitExam() {
   }
 }
 
-// ================= 试卷画框截图系统 =================
-let isSnippingMode = false, currentSnipTarget = null, currentSnipRect = null, snipPageIdx = 0, snipDragState = null;
+// ================= 顶置全局截图错题 =================
+let isSnippingMode = false, currentSnipRect = null, snipPageIdx = 0, snipDragState = null;
 let tempCropPiecesBase64 = [];
 
-function startSnipping(num, uOpt, cOpt) {
+function triggerGlobalSnip() {
   const pages = isShowingExamAnsDoc ? (activeExam.ansPages || []) : (activeExam.pages || []);
-  if (!pages.length) { alert("当前没有可截图的页面！"); return; }
-  isSnippingMode = true; currentSnipTarget = { num, userOpt: uOpt, correctOpt: cOpt }; currentSnipRect = null;
-  tempCropPiecesBase64 = [];
+  if (!pages.length) { alert("当前页面没有可以截图的原卷或答案！"); return; }
+  isSnippingMode = true; currentSnipRect = null; tempCropPiecesBase64 = [];
 
   document.getElementById("snipTopBanner").style.display = "flex";
-  document.getElementById("snipBannerText").textContent = `✂️ 正在框选【第 ${num} 题】：画框后可拖拉四角，跨页点【＋ 跨页追加】`;
+  document.getElementById("snipBannerText").textContent = `✂️ 请在试卷上拖拉画框圈出错题，跨页可点击【＋ 跨页追加】`;
   document.getElementById("snipConfirmBar").style.display = "none";
   document.getElementById("zoomFloatingBar").style.display = "none";
 
@@ -1301,7 +1025,7 @@ function initOverlayCanvasListeners(canvas) {
 }
 
 function exitSnippingMode() {
-  isSnippingMode = false; currentSnipTarget = null; currentSnipRect = null; tempCropPiecesBase64 = [];
+  isSnippingMode = false; currentSnipRect = null; tempCropPiecesBase64 = [];
   document.getElementById("snipTopBanner").style.display = "none";
   document.getElementById("snipConfirmBar").style.display = "none";
   document.getElementById("zoomFloatingBar").style.display = "flex";
@@ -1324,18 +1048,17 @@ function extractSingleRectBase64(pageImgSrc, rect) {
 }
 
 async function addNextCropPiece() {
-  if (!currentSnipRect || !currentSnipTarget) return;
+  if (!currentSnipRect) return;
   const pages = isShowingExamAnsDoc ? (activeExam.ansPages || []) : (activeExam.pages || []);
   const pieceBase64 = await extractSingleRectBase64(pages[currentSnipRect.pageIdx], currentSnipRect);
   tempCropPiecesBase64.push(pieceBase64);
   currentSnipRect = null;
   document.querySelectorAll(".crop-overlay-canvas").forEach(c => c.getContext("2d").clearRect(0,0,c.width,c.height));
   document.getElementById("snipConfirmBar").style.display = "none";
-  alert(`✅ 已暂存第 ${tempCropPiecesBase64.length} 段！请滑动到下一页框选下半部分，最后点击【保存该题】。`);
+  alert(`✅ 已暂存第 ${tempCropPiecesBase64.length} 段！请滑动到下一页圈选剩余部分，最后点【保存】。`);
 }
 
 async function confirmSaveSnip() {
-  if (!currentSnipTarget) return;
   const pages = isShowingExamAnsDoc ? (activeExam.ansPages || []) : (activeExam.pages || []);
   let finalBase64 = "";
 
@@ -1344,7 +1067,6 @@ async function confirmSaveSnip() {
       const p = await extractSingleRectBase64(pages[currentSnipRect.pageIdx], currentSnipRect);
       tempCropPiecesBase64.push(p);
     }
-    // 垂直拼接多段
     const imgs = await Promise.all(tempCropPiecesBase64.map(s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = s; })));
     const maxW = Math.max(...imgs.map(i => i.width)), totalH = imgs.reduce((sum, i) => sum + i.height, 0);
     const off = document.createElement("canvas"); off.width = maxW; off.height = totalH;
@@ -1354,23 +1076,24 @@ async function confirmSaveSnip() {
   } else if (currentSnipRect) {
     finalBase64 = await extractSingleRectBase64(pages[currentSnipRect.pageIdx], currentSnipRect);
   } else {
-    alert("请先画框！"); return;
+    alert("请先画框圈选题目！"); return;
   }
+
+  const defaultNote = `${activeExam.title} 截题错题`;
+  const note = prompt("请输入此题的题号或考点备注：", defaultNote) || defaultNote;
 
   await dbAdd(STORE_QUESTIONS, {
     subject: activeExam.subject || 'math', grade: "四上",
     module: "真题错题", folder: "历年真题集", status: "🔴 待攻克",
-    note: `${activeExam.title} 第${currentSnipTarget.num}题`,
-    ans: currentSnipTarget.correctOpt || "",
-    img: finalBase64, updatedAt: new Date().toISOString()
+    note: note, ans: "", img: finalBase64, updatedAt: new Date().toISOString()
   });
 
   playKilledVictorySound();
-  alert(`🎉 第 ${currentSnipTarget.num} 题已保存到错题库！`);
+  alert(`🎉 错题已成功收录到错题库！`);
   exitSnippingMode();
 }
 
-// ================= 错题总库与智能复习 =================
+// ================= 错题总库与复习 =================
 function handleVaultCheckboxChange(id, isChecked) {
   id = Number(id);
   if (isChecked) { if (!vaultSelectedIdsInOrder.includes(id)) vaultSelectedIdsInOrder.push(id); }
@@ -1417,17 +1140,10 @@ function renderCurrentReviewCard() {
   document.getElementById("reviewStageCard").innerHTML = `
     <div>
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <span style="font-size:0.85rem; background:${subInfo.bg}; color:${subInfo.color}; padding:3px 10px; border-radius:12px; font-weight:800;">${subInfo.name} · ${q.grade || '四上'}</span>
+        <span style="font-size:0.85rem; background:${subInfo.bg}; color:${subInfo.color}; padding:3px 10px; border-radius:12px; font-weight:800;">${subInfo.name}</span>
         <span style="font-size:0.82rem; font-weight:bold; color:#d97706;">状态: ${q.status || '🔴 待攻克'}</span>
       </div>
       ${visual}
-      <div style="margin-top:14px;">
-        <button class="btn btn-outline" style="width:100%; justify-content:center; padding:8px;" onclick="document.getElementById('reviewAnsWrap').style.display = document.getElementById('reviewAnsWrap').style.display==='none'?'block':'none'">👁️ 查看答案与思路</button>
-        <div id="reviewAnsWrap" style="display:none; margin-top:10px; padding:12px; background:#f1f5f9; border-left:4px solid var(--primary); border-radius:6px;">
-          <div style="font-weight:bold; color:#16a34a;">参考答案：${q.ans || '见原题解析'}</div>
-          <div style="margin-top:4px; font-size:0.9rem;">${q.savedAnalysis || ''}</div>
-        </div>
-      </div>
     </div>
     <div style="margin-top:20px; border-top:1px solid #e2e8f0; padding-top:16px;">
       <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:8px;">
@@ -1445,11 +1161,9 @@ async function stepReviewQuestion(st) {
     q.status = st;
     if (st === "🟡 巩固中") playConsolidatingSound();
     if (st === "🟢 已斩杀") { playKilledVictorySound(); reviewKilledCount++; }
-    await dbAdd(STORE_QUESTIONS, q);
-    performCheckin(1, true);
+    await dbAdd(STORE_QUESTIONS, q); performCheckin(1, true);
   }
-  reviewCurrentIdx++;
-  renderCurrentReviewCard();
+  reviewCurrentIdx++; renderCurrentReviewCard();
 }
 
 function finishSmartReview() {
@@ -1472,16 +1186,13 @@ function exitSmartReview() {
   renderDashboard(); renderVault();
 }
 
-// ================= 错题列表与批量功能 =================
+// ================= 错题列表 =================
 async function renderVault() {
   await renderFilterChips();
   const all = await dbGetAll(STORE_QUESTIONS);
   const filtered = all.filter(q => {
     if (!showKilledInVault && q.status === '🟢 已斩杀' && filterStatus !== '🟢 已斩杀') return false;
     if (filterSubject && (q.subject || 'math') !== filterSubject) return false;
-    if (filterFolder && (q.folder || '默认分类') !== filterFolder) return false;
-    if (filterModule && q.module !== filterModule) return false;
-    if (filterGrade && q.grade !== filterGrade) return false;
     if (filterStatus && q.status !== filterStatus) return false;
     return true;
   });
@@ -1508,12 +1219,8 @@ function renderQuestionCardHtml(q) {
       </div>
       ${q.isWord ? `<div class="word-card-text" style="background:${sub.bg}; color:${sub.color};" onclick="openViewEditModal(${q.id})">${q.note}</div>` : `<div class="q-img-wrap" onclick="openViewEditModal(${q.id})"><img src="${q.img}"></div>`}
       <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:#64748b; margin-bottom:8px;">
-        <span>${q.folder ? `📁${q.folder} · ` : ''}${q.grade || '四上'} · <b>${q.module || '基础考点'}</b></span>
+        <span>${q.folder || '错题库'}</span>
         <span style="cursor:pointer;" onclick="cycleQuestionStatus(${q.id}, '${q.status}')">${q.status || '🔴 待攻克'} ⟳</span>
-      </div>
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-top:auto; padding-top:8px; border-top:1px solid #e2e8f0;">
-        <button class="btn btn-amber" style="justify-content:center; font-size:0.78rem;" onclick="openViewEditModal(${q.id})">🔍 原题与编辑</button>
-        <button class="btn" style="justify-content:center; background:#e0f2fe; color:#0369a1; font-size:0.78rem;" onclick="analyzeSingleQuestionById(${q.id})">💡 AI思路</button>
       </div>
     </div>
   `;
@@ -1521,17 +1228,8 @@ function renderQuestionCardHtml(q) {
 
 async function renderFilterChips() {
   document.getElementById("filterSubjectChips").innerHTML = `<span class="filter-chip ${filterSubject===''?'active':''}" onclick="setFilterSubject('')">全部学科</span>` + Object.values(SUBJECTS).map(s => `<span class="filter-chip ${filterSubject===s.id?'active':''}" onclick="setFilterSubject('${s.id}')">${s.icon} ${s.name}</span>`).join('');
-  const allQ = await dbGetAll(STORE_QUESTIONS);
-  const folders = Array.from(new Set(allQ.map(q => q.folder || '默认分类').filter(Boolean)));
-  document.getElementById("filterFolderChips").innerHTML = `<span class="filter-chip ${filterFolder===''?'active':''}" onclick="setFilterFolder('')">全部文件夹</span>` + folders.map(f => `<span class="filter-chip ${filterFolder===f?'active':''}" onclick="setFilterFolder('${f}')">📁 ${f}</span>`).join('');
-  let mods = filterSubject && SUBJECTS[filterSubject] ? SUBJECTS[filterSubject].modules : Array.from(new Set(Object.values(SUBJECTS).flatMap(s => s.modules)));
-  document.getElementById("filterModuleChips").innerHTML = `<span class="filter-chip ${filterModule===''?'active':''}" onclick="setFilterModule('')">全部模块</span>` + mods.map(m => `<span class="filter-chip ${filterModule===m?'active':''}" onclick="setFilterModule('${m}')">${m}</span>`).join('');
-  document.getElementById("filterGradeChips").innerHTML = `<span class="filter-chip ${filterGrade===''?'active':''}" onclick="setFilterGrade('')">全部年级</span>` + ["四上","四下","五上","五下","六上","六下"].map(g => `<span class="filter-chip ${filterGrade===g?'active':''}" onclick="setFilterGrade('${g}')">${g}</span>`).join('');
 }
-function setFilterSubject(s) { filterSubject = s; filterModule = ""; renderVault(); }
-function setFilterFolder(f) { filterFolder = f; renderVault(); }
-function setFilterModule(m) { filterModule = m; renderVault(); }
-function setFilterGrade(g) { filterGrade = g; renderVault(); }
+function setFilterSubject(s) { filterSubject = s; renderVault(); }
 function setFilterStatus(st) {
   filterStatus = st;
   if (st === '🟢 已斩杀') { showKilledInVault = true; document.getElementById("chkShowKilledVault").checked = true; }
@@ -1561,366 +1259,112 @@ async function deleteSingleQuestion(id) {
   }
 }
 
-// ================= AI 思路与变式题 =================
-async function analyzeSingleQuestionById(id) {
+// ================= 查看原题与录入 =================
+let viewingQuestionId = null;
+async function openViewEditModal(id) {
   const q = (await dbGetAll(STORE_QUESTIONS)).find(x => x.id === id); if (!q) return;
-  const box = document.getElementById("analysisOutput");
-  document.getElementById("analysisModal").classList.add("active");
-  box.innerHTML = `⏳ 正在请求 Gemini 名师思路导图...`;
-  try {
-    const prompt = `你是一位小学竞赛特级名师，针对以下错题给出直击要害的破题思路、关键算式（用标准 LaTeX）与避坑指南：\n${q.note || ''}\n答案：${q.ans || '暂无'}`;
-    const imgs = q.img ? [q.img] : [];
-    const text = await queryGemini(prompt, imgs, 2500, 0.25);
-    q.savedAnalysis = text; await dbAdd(STORE_QUESTIONS, q);
-    renderRichContent(box, text);
-  } catch(e) { box.innerHTML = `<span style="color:#dc2626;">分析失败：${e.message}</span>`; }
+  viewingQuestionId = id;
+  document.getElementById("viewModalSubjectBadge").textContent = q.subject || 'math';
+  document.getElementById("viewModalPreviewContainer").innerHTML = q.isWord ? `<div style="font-size:2rem; font-weight:800; padding:20px 0;">${q.note}</div>` : (q.img ? `<img src="${q.img}" style="max-width:100%; max-height:260px;">` : `无原题图`);
+  document.getElementById("editQNote").value = q.note || "";
+  document.getElementById("editQAns").value = q.ans || "";
+  document.getElementById("editQStatus").value = q.status || "🔴 待攻克";
+  document.getElementById("viewEditQuestionModal").classList.add("active");
 }
 
-async function analyzeThinkingWithGemini() {
-  if (!vaultSelectedIdsInOrder.length) { alert("请先勾选需要分析的错题！"); return; }
-  const all = await dbGetAll(STORE_QUESTIONS);
-  const qMap = new Map(all.map(q => [q.id, q]));
-  const list = vaultSelectedIdsInOrder.map(id => qMap.get(id)).filter(Boolean);
-  const box = document.getElementById("analysisOutput");
-  document.getElementById("analysisModal").classList.add("active");
-  box.innerHTML = `⏳ 正在批量分析 ${list.length} 道错题...`;
-  try {
-    const prompt = `你是一位小学四年级数学竞赛特级名师。请为以下 ${list.length} 道错题分别给出极简破题第一步和避坑指南（涉及数学算式严格用 LaTeX）：\n` +
-      list.map((q, i) => `【题${i+1}】${q.note || ''} (答案: ${q.ans || ''})`).join('\n');
-    const imgs = list.map(q => q.img).filter(Boolean).slice(0, 5);
-    const text = await queryGemini(prompt, imgs, 3500, 0.25);
-    renderRichContent(box, text);
-  } catch(e) { box.innerHTML = `<span style="color:#dc2626;">批量分析失败：${e.message}</span>`; }
+async function saveCurrentEditingQuestion() {
+  if (!viewingQuestionId) return;
+  const q = (await dbGetAll(STORE_QUESTIONS)).find(x => x.id === viewingQuestionId); if (!q) return;
+  q.note = document.getElementById("editQNote").value.trim();
+  q.ans = document.getElementById("editQAns").value.trim();
+  q.status = document.getElementById("editQStatus").value;
+  await dbAdd(STORE_QUESTIONS, q); closeAllModals(); renderVault();
 }
 
-async function generateSimilarWithGemini() {
-  if (!vaultSelectedIdsInOrder.length) { alert("请先勾选需要生成变式题的错题！"); return; }
-  const all = await dbGetAll(STORE_QUESTIONS);
-  const qMap = new Map(all.map(q => [q.id, q]));
-  const list = vaultSelectedIdsInOrder.map(id => qMap.get(id)).filter(Boolean);
-  const box = document.getElementById("similarOutput");
-  document.getElementById("similarModal").classList.add("active");
-  box.innerHTML = `⏳ 正在举一反三生成变式题...`;
-  try {
-    const prompt = `你是一位小学竞赛命题专家。针对以下原题分别出 1 道高质量举一反三变式题（包含原理解析与参考步骤，标准 LaTeX 格式）：\n` +
-      list.map((q, i) => `【原题${i+1}】${q.note || ''}`).join('\n');
-    const text = await queryGemini(prompt, [], 3500, 0.3);
-    renderRichContent(box, text);
-  } catch(e) { box.innerHTML = `<span style="color:#dc2626;">变式题生成失败：${e.message}</span>`; }
+async function deleteCurrentEditingQuestion() {
+  if (viewingQuestionId && confirm("确定删除？")) {
+    await dbDelete(STORE_QUESTIONS, viewingQuestionId);
+    closeAllModals(); renderVault();
+  }
 }
 
-function copyAnalysisText() { navigator.clipboard.writeText(document.getElementById("analysisOutput").innerText).then(() => alert("已复制！")); }
-function copySimilarText() { navigator.clipboard.writeText(document.getElementById("similarOutput").innerText).then(() => alert("已复制！")); }
-
-// ================= 每日一读模块 =================
-let activeReaderLang = "chinese", currentReadingArticleId = null;
-let pendingImportCoverImgBase64 = [], loadedPdfDocument = null;
-
-function openImportArticleModal() {
-  document.getElementById("inpImportDocTitle").value = "";
-  document.getElementById("inpImportDocSource").value = "";
-  document.getElementById("inpImportDocText").value = "";
-  document.getElementById("inpImportDocFile").value = "";
-  document.getElementById("pdfRangeWrap").style.display = "none";
-  document.getElementById("importDocPreviewWrap").style.display = "none";
-  document.getElementById("importDocNotice").style.display = "none";
-  pendingImportCoverImgBase64 = []; loadedPdfDocument = null;
-  document.getElementById("importArticleModal").classList.add("active");
+let activeEntryTab = "word", activeCameraCropBase64 = "";
+function openSubjectErrorEntryModal(sKey) {
+  currentPortalSubject = sKey;
+  document.getElementById("errorEntryModalTitle").textContent = "录入错题";
+  document.getElementById("inpWordText").value = "";
+  activeCameraCropBase64 = "";
+  document.getElementById("cropWorkspace").style.display = "none";
+  document.getElementById("errorEntryModal").classList.add("active");
+}
+function switchErrorEntryTab(tab) {
+  activeEntryTab = tab;
+  document.getElementById("tabEntryWord").classList.toggle("active", tab === 'word');
+  document.getElementById("tabEntryPhoto").classList.toggle("active", tab === 'photo');
+  document.getElementById("panelEntryWord").style.display = tab === 'word' ? 'block' : 'none';
+  document.getElementById("panelEntryPhoto").style.display = tab === 'photo' ? 'block' : 'none';
 }
 
-async function handleImportDocFile(file) {
+function handleCameraCropFile(file) {
   if (!file) return;
-  const isPdf = file.name.toLowerCase().endsWith(".pdf"), isImg = file.type.startsWith("image/");
-  const cleanName = file.name.replace(/\.[^/.]+$/, "");
-  if (!document.getElementById("inpImportDocTitle").value) document.getElementById("inpImportDocTitle").value = cleanName;
-  if (!document.getElementById("inpImportDocSource").value) document.getElementById("inpImportDocSource").value = isPdf ? "《博物》精读" : "课外文萃";
-
-  if (isImg) {
-    document.getElementById("pdfRangeWrap").style.display = "none";
-    const r = new FileReader();
-    r.onload = e => {
-      pendingImportCoverImgBase64 = [e.target.result];
-      document.getElementById("importDocPreviewImg").src = e.target.result;
-      document.getElementById("importDocPreviewWrap").style.display = "block";
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = document.getElementById("cropTargetImg");
+    img.src = e.target.result;
+    img.onload = () => {
+      document.getElementById("cropWorkspace").style.display = "block";
+      initInteractiveCropCanvas(document.getElementById("cropModalCanvas"), img);
     };
-    r.readAsDataURL(file);
-  } else if (isPdf) {
-    const notice = document.getElementById("importDocNotice");
-    notice.style.display = "block"; notice.textContent = "⏳ 分析 PDF 目录...";
-    try {
-      loadedPdfDocument = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
-      const numPages = loadedPdfDocument.numPages;
-      document.getElementById("pdfRangeWrap").style.display = "block";
-      document.getElementById("pdfTotalPageHint").textContent = `(全刊共 ${numPages} 页)`;
-      document.getElementById("inpPdfStartPage").max = numPages; document.getElementById("inpPdfEndPage").max = numPages;
-      document.getElementById("inpPdfStartPage").value = 1; document.getElementById("inpPdfEndPage").value = Math.min(20, numPages);
-      notice.textContent = "✅ PDF 载入成功！请输入提取页码范围。";
-    } catch(err) { alert("PDF 解析失败：" + err.message); notice.style.display = "none"; }
+  };
+  reader.readAsDataURL(file);
+}
+
+function initInteractiveCropCanvas(canvas, img) {
+  const ctx = canvas.getContext("2d");
+  canvas.width = img.clientWidth || 300; canvas.height = img.clientHeight || 200;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  let isD = false, sX = 0, sY = 0;
+  canvas.onpointerdown = e => { isD = true; sX = e.offsetX; sY = e.offsetY; };
+  canvas.onpointermove = e => {
+    if (!isD) return;
+    const rX = Math.min(sX, e.offsetX), rY = Math.min(sY, e.offsetY);
+    const rW = Math.abs(e.offsetX - sX), rH = Math.abs(e.offsetY - sY);
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = "rgba(37,99,235,0.25)"; ctx.fillRect(rX, rY, rW, rH);
+    ctx.strokeStyle = "#2563eb"; ctx.strokeRect(rX, rY, rW, rH);
+  };
+  canvas.onpointerup = e => {
+    if (!isD) return; isD = false;
+    const rX = Math.min(sX, e.offsetX), rY = Math.min(sY, e.offsetY);
+    const rW = Math.abs(e.offsetX - sX), rH = Math.abs(e.offsetY - sY);
+    if (rW > 20 && rH > 20) {
+      const scaleX = img.naturalWidth / canvas.width, scaleY = img.naturalHeight / canvas.height;
+      const off = document.createElement("canvas");
+      off.width = Math.round(rW * scaleX); off.height = Math.round(rH * scaleY);
+      off.getContext("2d").drawImage(img, rX * scaleX, rY * scaleY, off.width, off.height, 0, 0, off.width, off.height);
+      activeCameraCropBase64 = off.toDataURL("image/jpeg", 0.92);
+    }
+  };
+}
+
+async function saveSubjectErrorEntry() {
+  let item = { subject: currentPortalSubject, grade: "四上", status: "🔴 待攻克", updatedAt: new Date().toISOString() };
+  if (activeEntryTab === "word") {
+    const text = document.getElementById("inpWordText").value.trim();
+    if (!text) { alert("请输入内容！"); return; }
+    item.isWord = true; item.note = text; item.img = "";
   } else {
-    document.getElementById("pdfRangeWrap").style.display = "none";
-    const r = new FileReader(); r.onload = e => document.getElementById("inpImportDocText").value = e.target.result;
-    r.readAsText(file);
+    if (!activeCameraCropBase64) { alert("请画框选定区域！"); return; }
+    item.isWord = false; item.note = "照片错题"; item.img = activeCameraCropBase64;
   }
-}
-
-async function startImportWholeDocument() {
-  const title = document.getElementById("inpImportDocTitle").value.trim() || "未命名精读名篇";
-  const source = document.getElementById("inpImportDocSource").value.trim() || "精选名刊";
-  let rawText = document.getElementById("inpImportDocText").value.trim();
-  const notice = document.getElementById("importDocNotice");
-
-  let pageImagesBase64 = [], visionAiImages = [];
-  if (loadedPdfDocument) {
-    const sPage = Math.max(1, parseInt(document.getElementById("inpPdfStartPage").value, 10) || 1);
-    const ePage = Math.min(loadedPdfDocument.numPages, parseInt(document.getElementById("inpPdfEndPage").value, 10) || sPage);
-    notice.style.display = "block";
-    let extractedPagesText = [];
-
-    for (let p = sPage; p <= ePage; p++) {
-      notice.textContent = `⏳ 正在深度扫描：第 ${p} / ${ePage} 页...`;
-      const page = await loadedPdfDocument.getPage(p);
-      try {
-        const tc = await page.getTextContent();
-        const pStr = tc.items.map(it => it.str).join(" ").trim();
-        if (pStr.length > 20) extractedPagesText.push(`--- 第 ${p} 页 ---\n` + pStr);
-      } catch(e) {}
-
-      const viewport = page.getViewport({ scale: 1.1 });
-      const canvas = document.createElement("canvas"); canvas.width = viewport.width; canvas.height = viewport.height;
-      await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
-      const imgData = canvas.toDataURL("image/jpeg", 0.72);
-      pageImagesBase64.push(imgData);
-    }
-    if (extractedPagesText.length) rawText = extractedPagesText.join("\n\n");
-    // 保护采样
-    if (pageImagesBase64.length <= 12) visionAiImages = [...pageImagesBase64];
-    else {
-      const step = (pageImagesBase64.length - 1) / 11;
-      for (let i = 0; i < 12; i++) visionAiImages.push(pageImagesBase64[Math.round(i * step)]);
-    }
-  } else if (pendingImportCoverImgBase64.length) {
-    pageImagesBase64 = pendingImportCoverImgBase64; visionAiImages = pendingImportCoverImgBase64;
-  }
-
-  if (!rawText && !pageImagesBase64.length) { alert("请粘贴内容或选择 PDF 文件！"); return; }
-  notice.textContent = `⏳ Gemini 正在整篇多模态扫描与好词好句提炼...`;
-
-  const prompt = `你是一位小学四年级特级语文名师。请将这连续 ${pageImagesBase64.length} 页长文还原为适合精读的长文：
-1. 过滤条形码、价格与无关广告，完整串联各段落。
-2. 提炼 3~5 个四字雅词，给出通俗释义与四年级写作小练笔指引。
-3. 返回纯 JSON（严禁 Markdown 反引号）：
-{"title":"${title}","paragraphs":["段落1..."],"gems":[{"word":"成语","meaning":"释义","usage":"小练笔指南"}],"question":"主旨思考题","answer":"参考答案"}`;
-
-  try {
-    const resText = await queryGemini(prompt, visionAiImages, 4000, 0.2);
-    const cleaned = resText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '');
-    const match = cleaned.match(/\{[\s\S]*\}/);
-    if (!match) throw new Error("解析异常");
-    const parsed = JSON.parse(match[0]);
-
-    const newId = await dbAdd(STORE_ARTICLES, {
-      title: parsed.title || title, source,
-      galleryImages: pageImagesBase64, coverImg: pageImagesBase64[0] || "",
-      paragraphs: parsed.paragraphs || [rawText], gems: parsed.gems || [],
-      question: parsed.question || "阅读感悟？", answer: parsed.answer || "结合实际理解。",
-      progressPct: 0, createdAt: new Date().toISOString()
-    });
-
-    closeAllModals();
-    alert(`🎉 成功收录《${title}》！`);
-    currentReadingArticleId = newId;
-    updateReaderModeSelectUI();
-    renderCustomChineseArticle();
-  } catch(e) { alert("识别失败：" + e.message); } finally { notice.style.display = "none"; }
-}
-
-async function updateReaderModeSelectUI() {
-  const select = document.getElementById("readerModeSelect");
-  if (activeReaderLang === "chinese") {
-    const list = await dbGetAll(STORE_ARTICLES);
-    if (!list.length) { select.innerHTML = `<option value="">📭 暂无文章 (请导入)</option>`; currentReadingArticleId = null; }
-    else {
-      select.innerHTML = list.map(a => `<option value="${a.id}" ${a.id===currentReadingArticleId?'selected':''}>${a.progressPct>=100?'✅':'📖'} ${a.title.slice(0, 16)}</option>`).join('');
-      if (!currentReadingArticleId || !list.find(a => a.id === currentReadingArticleId)) currentReadingArticleId = list[0].id;
-    }
-  } else {
-    select.innerHTML = ENGLISH_MODES.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
-  }
-}
-
-function onReaderModeChanged() {
-  const val = document.getElementById("readerModeSelect").value;
-  if (activeReaderLang === "chinese") { currentReadingArticleId = Number(val); renderCustomChineseArticle(); }
-}
-
-function openDailyReadingModal() {
-  document.getElementById("dailyReadingView").style.display = "flex";
-  updateReaderModeSelectUI().then(() => renderCustomChineseArticle());
-  performCheckin(1, true);
-}
-function closeDailyReadingModal() { document.getElementById("dailyReadingView").style.display = "none"; }
-
-async function renderCustomChineseArticle() {
-  const container = document.getElementById("readingArticleContainer");
-  const list = await dbGetAll(STORE_ARTICLES);
-  if (!list.length) {
-    container.innerHTML = `<div style="text-align:center; padding:80px 20px; color:#78716c;"><h2>🌿 暂无精读文章</h2><p style="margin:10px 0 20px;">点击右上角【📥 导入长篇杂志】即可添加！</p><button class="btn btn-primary" style="background:#059669;" onclick="openImportArticleModal()">📥 导入第一篇文章</button></div>`;
-    return;
-  }
-  let art = list.find(a => a.id === currentReadingArticleId) || list[0];
-  currentReadingArticleId = art.id;
-  const curPct = art.progressPct || 0;
-  const images = art.galleryImages || (art.coverImg ? [art.coverImg] : []);
-
-  container.innerHTML = `
-    <div class="reading-progress-card">
-      <div class="progress-slider-wrap">
-        <span style="font-size:0.85rem; font-weight:bold; color:#166534;">📖 阅读进度：</span>
-        <input type="range" min="0" max="100" value="${curPct}" onchange="saveArticleProgress(${art.id}, this.value)">
-        <span style="font-size:0.88rem; font-weight:800; color:#15803d; min-width:45px;">${curPct}%</span>
-      </div>
-      <div style="display:flex; gap:6px;">
-        <button class="btn btn-outline" style="background:white; font-size:0.78rem;" onclick="promptRenameArticle(${art.id})">✏️ 重命名</button>
-        <button class="btn btn-success" style="padding:4px 10px; font-size:0.78rem;" onclick="saveArticleProgress(${art.id}, 100); renderCustomChineseArticle();">🎯 标记读完(100%)</button>
-      </div>
-    </div>
-
-    <h1 style="font-size:1.65rem; color:#0f172a; margin-bottom:10px; font-weight:800;">${art.title}</h1>
-    <div style="font-size:0.82rem; color:#78716c; margin-bottom:16px;">来源: <b>${art.source}</b></div>
-
-    ${images.length ? `
-      <div style="background:#f1f5f9; border-radius:12px; padding:12px; margin-bottom:18px;">
-        <div style="font-size:0.8rem; font-weight:bold; color:#475569; margin-bottom:8px;">📸 原版图文对照（共 ${images.length} 页，横向滑动）：</div>
-        <div style="display:flex; gap:10px; overflow-x:auto; padding-bottom:6px;">
-          ${images.map((imgSrc, i) => `
-            <div style="flex:0 0 auto; text-align:center;">
-              <img src="${imgSrc}" style="height:190px; border-radius:6px; border:1px solid #cbd5e1; cursor:zoom-in;" onclick="window.open('${imgSrc}')">
-              <div style="font-size:0.75rem; color:#64748b; margin-top:2px;">第 ${i+1} 页</div>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-    ` : ''}
-
-    <div style="font-size:1.15rem; line-height:2.0; color:#292524;">
-      ${art.paragraphs.map(p => `<p style="margin-bottom:16px; text-indent:2em;">${p}</p>`).join('')}
-    </div>
-
-    <div class="comprehension-box">
-      <div style="font-size:1.05rem; font-weight:bold; color:#b45309; margin-bottom:12px;">💎 佳词好句深度赏析与练笔指引</div>
-      <div style="display:flex; flex-direction:column; gap:12px;">
-        ${(art.gems || []).map((g, idx) => `
-          <div style="background:white; border-radius:8px; padding:12px 14px; border:1px solid #fed7aa; display:flex; justify-content:space-between; align-items:flex-start;">
-            <div>
-              <div style="font-weight:bold; font-size:1.05rem; color:#9a3412;">【${g.word}】</div>
-              <div style="font-size:0.88rem; color:#475569; margin:4px 0;"><b>释义：</b>${g.meaning}</div>
-              <div style="font-size:0.88rem; color:#15803d;">✍️ <b>小练笔：</b>${g.usage}</div>
-            </div>
-            <button class="btn btn-outline" style="border-color:#f97316; color:#c2410c; padding:3px 8px; font-size:0.75rem;" onclick="collectGemToVocabBook(${art.id}, ${idx}, this)">＋ 存入好词本</button>
-          </div>
-        `).join('')}
-      </div>
-    </div>
-  `;
-}
-
-async function saveArticleProgress(id, val) {
-  const art = (await dbGetAll(STORE_ARTICLES)).find(x => x.id === id);
-  if (art) {
-    art.progressPct = Number(val);
-    await dbAdd(STORE_ARTICLES, art);
-    if (art.progressPct >= 100) { playKilledVictorySound(); performCheckin(1, true); }
-  }
-}
-
-async function collectGemToVocabBook(artId, gemIdx, btn) {
-  const art = (await dbGetAll(STORE_ARTICLES)).find(x => x.id === artId);
-  if (!art || !art.gems || !art.gems[gemIdx]) return;
-  const gem = art.gems[gemIdx];
-  await dbAdd(STORE_VOCAB, {
-    text: gem.word, type: "chinese", folder: "课外好句",
-    meaning: gem.meaning || "来自精读", sentence: `✍️【小练笔】：${gem.usage || ''}`,
-    grade: "四上", status: "🔴 待记住", createdAt: new Date().toISOString()
-  });
-  playConsolidatingSound(); performCheckin(1, true);
-  if (btn) { btn.textContent = "✅ 已入生词本"; btn.disabled = true; }
-}
-
-async function openArticleManageModal() {
-  const list = await dbGetAll(STORE_ARTICLES);
-  document.getElementById("articleManageList").innerHTML = list.length ? list.map(art => `
-    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center;">
-      <div><b>${art.title}</b><div style="font-size:0.8rem; color:#64748b;">进度: ${art.progressPct || 0}%</div></div>
-      <div style="display:flex; gap:6px;">
-        <button class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="promptRenameArticle(${art.id})">✏️ 改名</button>
-        <button class="btn btn-danger" style="padding:3px 8px; font-size:0.75rem;" onclick="deleteCustomArticle(${art.id})">删除</button>
-      </div>
-    </div>
-  `).join('') : `<div style="text-align:center; padding:30px; color:#94a3b8;">暂无文章</div>`;
-  document.getElementById("articleManageModal").classList.add("active");
-}
-
-async function promptRenameArticle(id) {
-  const art = (await dbGetAll(STORE_ARTICLES)).find(x => x.id === id); if (!art) return;
-  const n = prompt("输入新名称：", art.title);
-  if (n && n.trim()) { art.title = n.trim(); await dbAdd(STORE_ARTICLES, art); openArticleManageModal(); updateReaderModeSelectUI(); renderCustomChineseArticle(); }
-}
-
-async function deleteCustomArticle(id) {
-  if (confirm("确定删除这篇文章吗？")) {
-    await dbDelete(STORE_ARTICLES, id);
-    openArticleManageModal();
-    const rest = await dbGetAll(STORE_ARTICLES);
-    currentReadingArticleId = rest.length ? rest[0].id : null;
-    updateReaderModeSelectUI(); renderCustomChineseArticle();
-  }
-}
-
-// ================= 生词好句本 =================
-function openVocabFullScreenView() {
-  document.getElementById("vocabFullView").style.display = "flex";
-  document.getElementById("tabNavVocab").classList.add("active");
-  renderVocabGrid();
-}
-function closeVocabFullScreenView() {
-  document.getElementById("vocabFullView").style.display = "none";
-  document.getElementById("tabNavVocab").classList.remove("active");
-}
-async function renderVocabGrid() {
-  const all = await dbGetAll(STORE_VOCAB);
-  document.getElementById("vocabCardGrid").innerHTML = all.length ? all.map(v => `
-    <div class="q-card" style="border-top:4px solid var(--chinese);">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-size:1.35rem; font-weight:800; color:var(--chinese);">${v.text}</span>
-        <button class="btn btn-danger" style="padding:2px 6px; font-size:0.75rem;" onclick="deleteVocabItem(${v.id})">删</button>
-      </div>
-      <div style="margin:10px 0; font-size:0.88rem;"><b>释义：</b>${v.meaning || ''}</div>
-      ${v.sentence ? `<div style="font-size:0.85rem; color:#15803d;">${v.sentence}</div>` : ''}
-    </div>
-  `).join('') : `<div style="grid-column:1/-1; text-align:center; padding:60px 0; color:#94a3b8;">暂无生词。</div>`;
-}
-async function deleteVocabItem(id) { if(confirm("删除该词句？")) { await dbDelete(STORE_VOCAB, id); renderVocabGrid(); } }
-
-function openAddVocabModal() {
-  document.getElementById("newVocabText").value = "";
-  document.getElementById("newVocabMeaning").value = "";
-  document.getElementById("newVocabSentence").value = "";
-  document.getElementById("addVocabModal").classList.add("active");
-}
-async function saveNewVocabItem() {
-  const t = document.getElementById("newVocabText").value.trim(); if (!t) return;
-  await dbAdd(STORE_VOCAB, {
-    text: t, type: document.getElementById("newVocabType").value, grade: document.getElementById("newVocabGrade").value,
-    folder: "日常生词", meaning: document.getElementById("newVocabMeaning").value.trim(),
-    sentence: document.getElementById("newVocabSentence").value.trim(), status: "🔴 待记住", createdAt: new Date().toISOString()
-  });
-  closeAllModals(); playConsolidatingSound(); renderVocabGrid();
+  await dbAdd(STORE_QUESTIONS, item); performCheckin(1, true);
+  closeAllModals(); renderVault();
 }
 
 // ================= 数据导入导出与设置 =================
 async function exportData() {
   const blob = new Blob([JSON.stringify({
-    version: 10.0,
+    version: 10.2,
     questions: await dbGetAll(STORE_QUESTIONS),
     exams: await dbGetAll(STORE_EXAMS),
     vocab: await dbGetAll(STORE_VOCAB),
@@ -1953,6 +1397,9 @@ function importData() {
 function openKeyModal() { document.getElementById("inpApiKey").value = localStorage.getItem("GEMINI_API_KEY") || ""; document.getElementById("keyModal").classList.add("active"); }
 function saveApiKey() { localStorage.setItem("GEMINI_API_KEY", document.getElementById("inpApiKey").value.trim()); closeAllModals(); alert("Key 已保存！"); }
 function closeAllModals() { document.querySelectorAll(".modal-overlay").forEach(m => m.classList.remove("active")); }
+
+// 生词本占位
+function openVocabFullScreenView() { alert("进入生词本"); }
 
 window.onload = async () => {
   await initDB();
