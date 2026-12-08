@@ -1980,14 +1980,14 @@ async function deleteCurrentEditingQuestion() {
 // ================= 需求5：学科专用 AI 纯净思路（无套话、组词外显并保存） =================
 let activeAnalysisQuestionId = null;
 
-async function analyzeSingleQuestionById(id) {
-  const q = (await dbGetAll(STORE_QUESTIONS)).find(x => x.id === id); if (!q) return;
+async function analyzeSingleQuestionById(id, forceReanalyze = false) {
+  const q = (await dbGetAll(STORE_QUESTIONS)).find(x => x.id === id); 
+  if (!q) return;
   activeAnalysisQuestionId = id;
+
   const box = document.getElementById("analysisOutput");
   document.getElementById("analysisModal").classList.add("active");
-  document.getElementById("analysisSourceBadge").textContent = q.savedAnalysis ? "⚡ 已加载历史保存思路" : "🤖 智能深度提炼中";
 
-  // 外显词语面板
   const extBox = document.getElementById("extWordsPanel");
   if (q.subject === "chinese" || q.subject === "english") {
     extBox.style.display = "block";
@@ -1997,26 +1997,29 @@ async function analyzeSingleQuestionById(id) {
     extBox.style.display = "none";
   }
 
-  if (q.savedAnalysis) {
+  // 如果已有历史思路且不是强制重新分析，直接加载保存的内容
+  if (q.savedAnalysis && !forceReanalyze) {
+    document.getElementById("analysisSourceBadge").textContent = "⚡ 已加载历史保存思路";
     renderRichContent(box, q.savedAnalysis);
     return;
   }
 
+  document.getElementById("analysisSourceBadge").textContent = forceReanalyze ? "🔄 正在重新分析..." : "🤖 智能深度提炼中";
   box.innerHTML = `⏳ 正在直连 AI 引擎，直接输出极简深度思路...`;
 
   let prompt = "";
   if (q.subject === "chinese") {
-    prompt = `【指令：严禁任何问好或客套话，直接输出结果！】
-你是一位特级语文老师。针对四年级易错字/词语【${q.note || ''}】：
+    prompt = `【严格指令：严禁任何问候语、自我介绍或客套废话！禁止出现"你好"、"我是特级教师"等句子，直接输出以下两个模块的正文内容！】
+针对四年级语文易错字/词语【${q.note || ''}】：
 ### 🎯 破题题眼与辨析
-[1~2句话一针见血讲清形近字陷阱、偏旁含义或易错笔顺]
+[用1~2句话一针见血讲清形近字陷阱、偏旁含义、易错笔顺或常见误区]
 
 ### 📝 常用词语拓展
 [精选 3 个小学课标或生活常用词组，分行或逗号列出]
 
 参考答案：${q.ans || '规范书写'}`;
   } else if (q.subject === "english") {
-    prompt = `【指令：严禁任何问好或客套话，直接输出结果！】
+    prompt = `【严格指令：严禁任何问候语或客套废话！直接输出正文！】
 针对四年级英语单词/语法【${q.note || ''}】：
 ### 🎯 核心考点与用法
 [简洁明了说明词义、时态或固定短语搭配]
@@ -2026,8 +2029,8 @@ async function analyzeSingleQuestionById(id) {
 
 参考答案：${q.ans || ''}`;
   } else {
-    prompt = `【指令：严禁任何问好或客套话，直接输出结果！】
-你是一位小学数学竞赛名师。针对错题【${q.note || ''}】：
+    prompt = `【严格指令：严禁任何问候语或客套废话！直接输出正文！】
+你是一位小学数学名师。针对错题【${q.note || ''}】：
 【规范】：涉及算式必须用标准 LaTeX（如 $x$、$\\times$、$\\div$）。
 ### 🎯 破题题眼
 [一句话直击模型与第一步突破口]
@@ -2046,40 +2049,28 @@ async function analyzeSingleQuestionById(id) {
     const text = await queryGemini(prompt, imgs, 2500, 0.2);
     q.savedAnalysis = text;
 
-    // 自动提取词语拓展到卡片上外显
-    if (q.subject === "chinese" && !q.customExtension) {
+    // 自动提取拓展词语外显到卡片上
+    if (q.subject === "chinese") {
       const match = text.match(/###\s*📝\s*常用词语拓展[\s\S]*?([\u4e00-\u9fa5、，,\s]+)/);
       if (match && match[1]) {
         q.customExtension = match[1].trim().replace(/\n+/g, '、').slice(0, 30);
         document.getElementById("inpCustomExtensionWords").value = q.customExtension;
       }
     }
+    
     await dbAdd(STORE_QUESTIONS, q);
+    document.getElementById("analysisSourceBadge").textContent = "⚡ 已更新并保存思路";
     renderRichContent(box, text);
-    renderVault(); // 刷新外显条
+    renderVault(); // 刷新卡片外显条
   } catch(e) {
     box.innerHTML = `<span style="color:#dc2626;">分析失败：${e.message}</span>`;
   }
 }
 
-async function saveCustomExtensionWords() {
-  if (!activeAnalysisQuestionId) return;
-  const q = (await dbGetAll(STORE_QUESTIONS)).find(x => x.id === activeAnalysisQuestionId);
-  if (q) {
-    q.customExtension = document.getElementById("inpCustomExtensionWords").value.trim();
-    await dbAdd(STORE_QUESTIONS, q);
-    alert("🎉 拓展词组已保存并外显到卡片！");
-    renderVault();
-  }
-}
-
 async function reAnalyzeCurrentWithGemini() {
   if (!activeAnalysisQuestionId) return;
-  const q = (await dbGetAll(STORE_QUESTIONS)).find(x => x.id === activeAnalysisQuestionId);
-  if (q) {
-    q.savedAnalysis = ""; // 清空强制重现
-    analyzeSingleQuestionById(q.id);
-  }
+  // 传入 true 强制清除旧文本，重新调用 AI 生成
+  await analyzeSingleQuestionById(activeAnalysisQuestionId, true);
 }
 
 async function analyzeThinkingWithGemini() {
