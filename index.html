@@ -1089,7 +1089,7 @@ async function stepReviewQuestion(st) {
     const today = getTodayDateStr();
     if (isKilledCheckMode) {
       q.lastKilledReviewDate = today;
-      if (st === '🔴 没做对') q.status = '🟡 巩固中';
+      if (st === '🔴 待攻克') q.status = '🟡 巩固中';
     } else {
       q.status = st;
       q.lastReviewDate = today;
@@ -1112,9 +1112,12 @@ function finishSmartReview() {
   performCheckin(m, true);
   playMissionCompleteCelebration();
   setTimeout(() => {
-    alert(`🎉 恭喜完成错题复习打卡！\n\n⏱️ 本次专注时长：${m} 分钟\n🏆 成功斩杀题目：${reviewKilledCount} 道！`);
+    alert(isKilledCheckMode
+      ? `🎉 温故抽查完成！\n\n⏱️ 本次专注时长：${m} 分钟\n已巩固 ${reviewQueue.length} 个已斩杀词汇！`
+      : `🎉 恭喜完成错题复习打卡！\n\n⏱️ 本次专注时长：${m} 分钟\n🏆 成功斩杀题目：${reviewKilledCount} 道！`);
     vaultSelectedIdsInOrder = [];
-    document.getElementById("btnVaultReviewSelected").textContent = `⚡ 复习所选题 (0)`;
+    const btn = document.getElementById("btnVaultReviewSelected");
+    if (btn) btn.textContent = `⚡ 复习所选题 (0)`;
     exitSmartReview();
   }, 1200);
 }
