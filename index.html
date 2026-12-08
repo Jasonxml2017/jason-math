@@ -1846,6 +1846,19 @@ function renderQuestionCardHtml(q) {
           <button class="btn btn-danger" style="padding:2px 6px; font-size:0.75rem;" onclick="deleteSingleQuestion(${q.id})">删</button>
         </div>
       </div>
+      ${q.isWord
+        ? `<div class="word-card-text" style="background:${sub.bg}; color:${sub.color};" onclick="openViewEditModal(${q.id})">${q.note}</div>`
+        : (q.img ? `<div class="q-img-wrap" onclick="openViewEditModal(${q.id})"><img src="${q.img}"></div>` : `<div class="word-card-text" style="background:${sub.bg}; color:${sub.color}; font-size:1.1rem;" onclick="openViewEditModal(${q.id})">${q.note || '错题'}</div>`)}
+      ${ext}
+      <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:#64748b; margin-bottom:8px;">
+        <span>${q.folder ? `📁${q.folder} · ` : ''}${q.grade || '四上'} · <b>${q.module || '基础考点'}</b></span>
+        <span style="cursor:pointer;" onclick="cycleQuestionStatus(${q.id}, '${q.status}')">${q.status || '🔴 待攻克'} ⟳</span>
+      </div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-top:auto; padding-top:8px; border-top:1px solid #e2e8f0;">
+        <button class="btn btn-amber" style="justify-content:center; font-size:0.78rem;" onclick="openViewEditModal(${q.id})">🔍 原题与编辑</button>
+        <button class="btn" style="justify-content:center; background:#e0f2fe; color:#0369a1; font-size:0.78rem;" onclick="analyzeSingleQuestionById(${q.id})">💡 AI思路${q.savedAnalysis?'(已存)':''}</button>
+      </div>
+    </div>
   `;
 }
 
