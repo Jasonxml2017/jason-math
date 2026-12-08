@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>智学多学科管家 & 错题生词本</title>
+
 <!-- 核心引擎 CDN -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
@@ -139,7 +140,7 @@
 <header>
   <div class="brand" onclick="switchNav('dashboard')">
     <span>🍎 智学多学科管家</span>
-    <span style="font-size:0.7rem; font-weight:bold; background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:12px;">v10.5 全功能修复增强版</span>
+    <span style="font-size:0.7rem; font-weight:bold; background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:12px;">v10.6 深度精炼无暇版</span>
   </div>
   <div class="nav-tabs">
     <div class="nav-tab active" id="tabNavDashboard" onclick="switchNav('dashboard')">🏠 首页工作台</div>
@@ -257,7 +258,7 @@
   <div class="container" style="padding-top:20px;"><div class="q-grid" id="vocabCardGrid"></div></div>
 </div>
 
-<!-- 每日一读阅读器 (中英双引擎完整保留) -->
+<!-- 每日一读阅读器 -->
 <div id="dailyReadingView">
   <div class="reader-top-bar">
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -299,7 +300,7 @@
   <div class="review-content-area"><div class="review-card-stage" id="reviewStageCard"></div></div>
 </div>
 
-<!-- 考场全屏双屏视图 (优化版：截图收录置顶、答题选项自适应显隐) -->
+<!-- 考场全屏双屏视图 -->
 <div id="examView">
   <div class="exam-header">
     <div style="display:flex; align-items:center; gap:10px;">
@@ -360,7 +361,7 @@
 
 <!-- ================= 弹窗集合 ================= -->
 
-<!-- 1. 目标管理弹窗 (新增：历史已达成目标归档夹) -->
+<!-- 1. 目标管理弹窗 -->
 <div class="modal-overlay" id="countdownManageModal">
   <div class="modal" style="max-width:560px;">
     <h3 style="font-size:1.15rem; margin-bottom:12px;">🏆 备考目标管理与历史归档</h3>
@@ -388,7 +389,7 @@
   </div>
 </div>
 
-<!-- 2. 查看原题与编辑弹窗 (完整修复恢复) -->
+<!-- 2. 查看原题与编辑弹窗 -->
 <div class="modal-overlay" id="viewEditQuestionModal">
   <div class="modal" style="max-width:700px;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -417,7 +418,7 @@
   </div>
 </div>
 
-<!-- 3. 错题录入弹窗 (数学照片裁剪/语文英语字词错题完整恢复) -->
+<!-- 3. 错题录入弹窗 -->
 <div class="modal-overlay" id="errorEntryModal">
   <div class="modal">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -558,7 +559,7 @@
   </div>
 </div>
 
-<!-- 7. 生词好句添加弹窗 -->
+<!-- 7. 生词好句添加弹窗（唯一保留） -->
 <div class="modal-overlay" id="addVocabModal">
   <div class="modal" style="max-width:580px;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
@@ -586,7 +587,7 @@
   </div>
 </div>
 
-<!-- 8. 纯净 AI 思路分析弹窗 (无套话、组词外显支持) -->
+<!-- 8. 纯净 AI 思路分析弹窗 -->
 <div class="modal-overlay" id="analysisModal">
   <div class="modal" style="max-width:780px;">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -632,15 +633,13 @@
 </div>
 
 <script>
+// 优化后的模型队列：移除废弃代号，保留最新稳定与核心模型 [1, 2]
 const GEMINI_MODELS = [
   "gemini-2.5-flash",
   "gemini-2.0-flash",
-  "gemini-1.5-flash",
-  "gemini-3.8-flash",
-  "gemini-3.5-flash-lite"
+  "gemini-1.5-flash"
 ];
 
-// 需求3：英文分级探险模式完整配置
 const ENGLISH_MODES = [
   { id: "adventure", name: "🧭 趣味探险 (Fun Adventure)", promptDesc: "A fun and simple outdoor adventure for primary kids (finding a shiny stone in a hollow tree, camping under stars)" },
   { id: "science", name: "🔬 百科奇趣 (Science & Nature)", promptDesc: "An easy-to-read natural wonder for grade 4 (why bees make honey, how dolphins talk, why the moon changes shapes)" },
@@ -726,7 +725,7 @@ function playMissionCompleteCelebration() {
   } catch(e) {}
 }
 
-// ================= 大模型轮询 =================
+// ================= 大模型请求 =================
 async function queryGemini(prompt, images = [], maxTokens = 3500, temperature = 0.25) {
   const apiKey = localStorage.getItem("GEMINI_API_KEY");
   if (!apiKey) throw new Error("请先点击右上角【🔑 Key】配置 Gemini API Key！");
@@ -891,7 +890,6 @@ async function renderCheckinStatus() {
   const minutes = Number(localStorage.getItem("TODAY_MINUTES_" + today) || 0);
   const weekMinutes = getThisWeekTotalMinutes();
   const qList = await dbGetAll(STORE_QUESTIONS);
-  // 今日待攻克过滤
   const pending = qList.filter(q => q.status !== '🟢 已斩杀' && q.lastReviewDate !== today).length;
 
   const badge = document.getElementById("checkinBadge");
@@ -913,7 +911,7 @@ function promptEditMinutes() {
   }
 }
 
-// ================= 需求1：目标管理与历史归档 =================
+// ================= 目标管理与历史归档 =================
 function getCountdownGoals() {
   try { const s = localStorage.getItem("COUNTDOWN_GOALS"); return s ? JSON.parse(s) : [{ id: 1, title: "希望杯冲刺", date: "2026-11-29", isDone: false }]; } catch(e) { return []; }
 }
@@ -990,18 +988,18 @@ function addNewCountdownGoal() {
   openCountdownManageModal();
 }
 
-// ================= 需求2：今日攻坚（留待明日再攻坚） =================
+// ================= 今日攻坚（当天录入不推送，次日再战） =================
 async function startEbbinghausDailyReview() {
   const all = await dbGetAll(STORE_QUESTIONS);
   if (!all.length) { alert("题库暂无错题！"); return; }
   const today = getTodayDateStr();
 
-  // 1. 常规待攻克题目：必须不是今天刚录入的(createDate !== today)，且今天未复习过，未被斩杀
+  // 必须不是今天刚录入的、且今天未复习过、未斩杀
   const pending = all.filter(q => {
     if (q.status === '🟢 已斩杀') return false;
     const itemCreateDate = q.createDate || (q.createdAt ? q.createdAt.slice(0, 10) : "");
-    if (itemCreateDate === today) return false; // 当天新增的错题/错词留到明天再攻坚
-    if (q.lastReviewDate === today) return false; // 今天复习过的留待明天
+    if (itemCreateDate === today) return false;
+    if (q.lastReviewDate === today) return false;
     return true;
   }).sort((a,b) => (a.status === '🔴 待攻克' ? -1 : 1));
 
@@ -1010,16 +1008,14 @@ async function startEbbinghausDailyReview() {
     return;
   }
 
-  // 2. 如果常规攻坚已完成：启动语文、英语已斩杀词汇定期巩固抽查机制 (每日抽查 2~3 个)
+  // 语文、英语已斩杀词汇定期巩固抽查机制 (每日抽查 2~3 个)
   const killedLangWords = all.filter(q => {
     if (q.status !== '🟢 已斩杀') return false;
     if (q.subject !== 'chinese' && q.subject !== 'english') return false;
-    // 排除今天已经抽查过的
     return q.lastKilledReviewDate !== today;
   });
 
   if (killedLangWords.length > 0) {
-    // 随机抽查 2~3 个已斩杀的语文/英语词汇进行巩固
     const sampleCount = Math.min(3, killedLangWords.length);
     const shuffled = [...killedLangWords].sort(() => 0.5 - Math.random());
     const checkQueue = shuffled.slice(0, sampleCount);
@@ -1034,6 +1030,8 @@ async function startEbbinghausDailyReview() {
 }
 
 let isKilledCheckMode = false;
+let reviewQueue = [], reviewCurrentIdx = 0, reviewTimerInterval = null, reviewSeconds = 0, reviewKilledCount = 0;
+
 function launchReviewWithQuestions(list, isKilledCheck = false) {
   isKilledCheckMode = isKilledCheck;
   reviewQueue = list; reviewCurrentIdx = 0; reviewSeconds = 0; reviewKilledCount = 0;
@@ -1046,19 +1044,55 @@ function launchReviewWithQuestions(list, isKilledCheck = false) {
   renderCurrentReviewCard();
 }
 
-// 复习时更新日期标记
+function renderCurrentReviewCard() {
+  const total = reviewQueue.length;
+  if (reviewCurrentIdx >= total) { finishSmartReview(); return; }
+  const q = reviewQueue[reviewCurrentIdx], subInfo = SUBJECTS[q.subject || 'math'] || SUBJECTS.math;
+  document.getElementById("reviewProgressIndex").textContent = `进度: ${reviewCurrentIdx + 1} / ${total}`;
+
+  let visual = q.isWord
+    ? `<div class="word-card-text" style="background:${subInfo.bg}; color:${subInfo.color}; font-size:2rem; padding:24px 10px;">${q.note}</div>`
+    : (q.img ? `<div style="text-align:center; margin:15px 0;"><img src="${q.img}" style="max-width:100%; max-height:260px; border-radius:10px;"></div>` : `<div style="padding:15px; font-size:1.1rem; font-weight:bold;">${q.note}</div>`);
+
+  let ext = q.customExtension ? `<div class="card-extension-badge" style="margin:10px 0;"><b>📝 拓展复习：</b>${q.customExtension}</div>` : "";
+
+  document.getElementById("reviewStageCard").innerHTML = `
+    <div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <span style="font-size:0.85rem; background:${subInfo.bg}; color:${subInfo.color}; padding:3px 10px; border-radius:12px; font-weight:800;">${subInfo.name} · ${q.grade || '四上'}</span>
+        <span style="font-size:0.82rem; font-weight:bold; color:#d97706;">状态: ${q.status || '🔴 待攻克'}</span>
+      </div>
+      ${visual}
+      ${ext}
+      <div style="margin-top:14px;">
+        <button class="btn btn-outline" style="width:100%; justify-content:center; padding:8px;" onclick="document.getElementById('reviewAnsWrap').style.display = document.getElementById('reviewAnsWrap').style.display==='none'?'block':'none'">👁️ 查看答案与思路</button>
+        <div id="reviewAnsWrap" style="display:none; margin-top:10px; padding:12px; background:#f1f5f9; border-left:4px solid var(--primary); border-radius:6px;">
+          <div style="font-weight:bold; color:#16a34a;">参考答案：${q.ans || '见原题解析'}</div>
+          <div style="margin-top:4px; font-size:0.9rem;" id="reviewAnalysisInnerBox"></div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:20px; border-top:1px solid #e2e8f0; padding-top:16px;">
+      <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:8px;">
+        <button class="btn" style="background:#fee2e2; color:#b91c1c; justify-content:center; padding:10px;" onclick="stepReviewQuestion('🔴 待攻克')">🔴 没做对</button>
+        <button class="btn" style="background:#fef3c7; color:#b45309; justify-content:center; padding:10px; font-weight:bold;" onclick="stepReviewQuestion('🟡 巩固中')">🟡 掌握中</button>
+        <button class="btn" style="background:#dcfce7; color:#15803d; justify-content:center; padding:10px; font-weight:800;" onclick="stepReviewQuestion('🟢 已斩杀')">🟢 直接斩杀!</button>
+      </div>
+    </div>
+  `;
+  if (q.savedAnalysis) renderRichContent(document.getElementById("reviewAnalysisInnerBox"), q.savedAnalysis);
+}
+
 async function stepReviewQuestion(st) {
   const q = reviewQueue[reviewCurrentIdx];
   if (q) {
     const today = getTodayDateStr();
     if (isKilledCheckMode) {
-      q.lastKilledReviewDate = today; // 记录已斩杀抽查日期
-      if (st === '🔴 没做对') {
-        q.status = '🟡 巩固中'; // 抽查没答上来降级回巩固中
-      }
+      q.lastKilledReviewDate = today;
+      if (st === '🔴 没做对') q.status = '🟡 巩固中';
     } else {
       q.status = st;
-      q.lastReviewDate = today; // 记录攻坚日期，今日不再重复推送
+      q.lastReviewDate = today;
       if (st === "🟢 已斩杀") reviewKilledCount++;
     }
 
@@ -1071,15 +1105,34 @@ async function stepReviewQuestion(st) {
   reviewCurrentIdx++;
   renderCurrentReviewCard();
 }
-  
+
+function finishSmartReview() {
+  clearInterval(reviewTimerInterval);
+  const m = Math.max(1, Math.round(reviewSeconds / 60));
+  performCheckin(m, true);
+  playMissionCompleteCelebration();
+  setTimeout(() => {
+    alert(`🎉 恭喜完成错题复习打卡！\n\n⏱️ 本次专注时长：${m} 分钟\n🏆 成功斩杀题目：${reviewKilledCount} 道！`);
+    vaultSelectedIdsInOrder = [];
+    document.getElementById("btnVaultReviewSelected").textContent = `⚡ 复习所选题 (0)`;
+    exitSmartReview();
+  }, 1200);
+}
+
+function exitSmartReview() {
+  clearInterval(reviewTimerInterval);
+  if (reviewSeconds > 30) performCheckin(Math.max(1, Math.round(reviewSeconds / 60)), true);
+  document.getElementById("smartReviewView").style.display = "none";
+  renderDashboard(); renderVault();
+}
+
 // ================= 仪表盘渲染 =================
-  async function renderDashboard() {
+async function renderDashboard() {
   await renderCheckinStatus();
   renderCountdownBadges();
   const qList = await dbGetAll(STORE_QUESTIONS);
   const today = getTodayDateStr();
 
-  // 严格过滤掉当天录入的，当天不纳入攻坚统计
   const mathC = qList.filter(q => (q.subject || 'math') === 'math' && q.status !== '🟢 已斩杀' && (q.createDate || (q.createdAt?q.createdAt.slice(0,10):"")) !== today && q.lastReviewDate !== today).length;
   const chiC = qList.filter(q => q.subject === 'chinese' && q.status !== '🟢 已斩杀' && (q.createDate || (q.createdAt?q.createdAt.slice(0,10):"")) !== today && q.lastReviewDate !== today).length;
   const engC = qList.filter(q => q.subject === 'english' && q.status !== '🟢 已斩杀' && (q.createDate || (q.createdAt?q.createdAt.slice(0,10):"")) !== today && q.lastReviewDate !== today).length;
@@ -1108,7 +1161,7 @@ async function stepReviewQuestion(st) {
 
 function openSubjectPortal(sId) { currentPortalSubject = sId; switchNav("portal"); }
 
-// ================= 需求4：错题录入恢复（数学拍照裁剪/语文英语字词错题） =================
+// ================= 学科文件夹与错题录入 =================
 function getFoldersForSubject(sKey) {
   try {
     const s = localStorage.getItem("CUSTOM_FOLDERS_" + sKey);
@@ -1123,9 +1176,11 @@ function getFoldersForSubject(sKey) {
     return ["默认分类"];
   }
 }
+
 function saveFoldersForSubject(sKey, arr) {
   localStorage.setItem("CUSTOM_FOLDERS_" + sKey, JSON.stringify(Array.from(new Set(arr))));
 }
+
 function promptNewFolder() {
   const fName = prompt("请输入新建分类文件夹名称（例如：善思单词、几何题）：");
   if (fName && fName.trim()) {
@@ -1136,6 +1191,7 @@ function promptNewFolder() {
     updateFolderDropdownOptions(name);
   }
 }
+
 function updateFolderDropdownOptions(selectedName) {
   const select = document.getElementById("inpEntryFolder");
   if (!select) return;
@@ -1206,10 +1262,12 @@ function fitCropPhotoToContainer() {
   cropImgScale = Math.min(maxW / cropNaturalWidth, 340 / cropNaturalHeight, 1.0);
   applyCropImageZoom();
 }
+
 function zoomCropPhoto(delta) {
   cropImgScale = Math.min(Math.max(0.15, cropImgScale + delta), 2.5);
   applyCropImageZoom();
 }
+
 function applyCropImageZoom() {
   const img = document.getElementById("cropTargetImg");
   const canvas = document.getElementById("cropModalCanvas");
@@ -1248,6 +1306,7 @@ function initInteractiveCropCanvas(canvas, img) {
     }
   };
 }
+
 async function saveSubjectErrorEntry() {
   const grade = document.getElementById("inpEntryGrade").value;
   const mod = document.getElementById("inpEntryModule").value;
@@ -1260,7 +1319,7 @@ async function saveSubjectErrorEntry() {
   let item = { 
     subject: currentPortalSubject, grade, module: mod, folder,
     status: "🔴 待攻克", 
-    createDate: today, // 记录创建日期：当天录入不计入当日攻坚，次日才开始推送
+    createDate: today,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString() 
   };
@@ -1282,6 +1341,7 @@ async function saveSubjectErrorEntry() {
   document.getElementById("cameraPhotoText").style.display = "block";
   renderSubjectPortal(); renderDashboard();
 }
+
 // ================= 学科空间试卷列表 =================
 async function renderSubjectPortal() {
   const sub = SUBJECTS[currentPortalSubject] || SUBJECTS.math;
@@ -1598,7 +1658,6 @@ function exitExam() {
   }
 }
 
-// 顶栏直接触发截图收录
 function triggerHeaderDirectSnip() {
   const defaultNum = prompt("请输入要截图收录的题号（如：12 或 填空1）：", "错题");
   if (defaultNum !== null) {
@@ -1743,92 +1802,6 @@ async function startSelectedVaultReview() {
   launchReviewWithQuestions(vaultSelectedIdsInOrder.map(id => qMap.get(id)).filter(Boolean));
 }
 
-let reviewQueue = [], reviewCurrentIdx = 0, reviewTimerInterval = null, reviewSeconds = 0, reviewKilledCount = 0;
-function launchReviewWithQuestions(list) {
-  reviewQueue = list; reviewCurrentIdx = 0; reviewSeconds = 0; reviewKilledCount = 0;
-  document.getElementById("smartReviewView").style.display = "flex";
-  clearInterval(reviewTimerInterval);
-  reviewTimerInterval = setInterval(() => {
-    reviewSeconds++;
-    document.getElementById("reviewTimerText").textContent = `⏱️ ${String(Math.floor(reviewSeconds/60)).padStart(2,'0')}:${String(reviewSeconds%60).padStart(2,'0')}`;
-  }, 1000);
-  renderCurrentReviewCard();
-}
-
-function renderCurrentReviewCard() {
-  const total = reviewQueue.length;
-  if (reviewCurrentIdx >= total) { finishSmartReview(); return; }
-  const q = reviewQueue[reviewCurrentIdx], subInfo = SUBJECTS[q.subject || 'math'] || SUBJECTS.math;
-  document.getElementById("reviewProgressIndex").textContent = `进度: ${reviewCurrentIdx + 1} / ${total}`;
-
-  let visual = q.isWord
-    ? `<div class="word-card-text" style="background:${subInfo.bg}; color:${subInfo.color}; font-size:2rem; padding:24px 10px;">${q.note}</div>`
-    : (q.img ? `<div style="text-align:center; margin:15px 0;"><img src="${q.img}" style="max-width:100%; max-height:260px; border-radius:10px;"></div>` : `<div style="padding:15px; font-size:1.1rem; font-weight:bold;">${q.note}</div>`);
-
-  let ext = q.customExtension ? `<div class="card-extension-badge" style="margin:10px 0;"><b>📝 拓展复习：</b>${q.customExtension}</div>` : "";
-
-  document.getElementById("reviewStageCard").innerHTML = `
-    <div>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <span style="font-size:0.85rem; background:${subInfo.bg}; color:${subInfo.color}; padding:3px 10px; border-radius:12px; font-weight:800;">${subInfo.name} · ${q.grade || '四上'}</span>
-        <span style="font-size:0.82rem; font-weight:bold; color:#d97706;">状态: ${q.status || '🔴 待攻克'}</span>
-      </div>
-      ${visual}
-      ${ext}
-      <div style="margin-top:14px;">
-        <button class="btn btn-outline" style="width:100%; justify-content:center; padding:8px;" onclick="document.getElementById('reviewAnsWrap').style.display = document.getElementById('reviewAnsWrap').style.display==='none'?'block':'none'">👁️ 查看答案与思路</button>
-        <div id="reviewAnsWrap" style="display:none; margin-top:10px; padding:12px; background:#f1f5f9; border-left:4px solid var(--primary); border-radius:6px;">
-          <div style="font-weight:bold; color:#16a34a;">参考答案：${q.ans || '见原题解析'}</div>
-          <div style="margin-top:4px; font-size:0.9rem;" id="reviewAnalysisInnerBox"></div>
-        </div>
-      </div>
-    </div>
-    <div style="margin-top:20px; border-top:1px solid #e2e8f0; padding-top:16px;">
-      <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:8px;">
-        <button class="btn" style="background:#fee2e2; color:#b91c1c; justify-content:center; padding:10px;" onclick="stepReviewQuestion('🔴 待攻克')">🔴 没做对</button>
-        <button class="btn" style="background:#fef3c7; color:#b45309; justify-content:center; padding:10px; font-weight:bold;" onclick="stepReviewQuestion('🟡 巩固中')">🟡 掌握中</button>
-        <button class="btn" style="background:#dcfce7; color:#15803d; justify-content:center; padding:10px; font-weight:800;" onclick="stepReviewQuestion('🟢 已斩杀')">🟢 直接斩杀!</button>
-      </div>
-    </div>
-  `;
-  if (q.savedAnalysis) renderRichContent(document.getElementById("reviewAnalysisInnerBox"), q.savedAnalysis);
-}
-
-// 需求2：复习打卡打上日期戳，留待明日再攻坚
-async function stepReviewQuestion(st) {
-  const q = reviewQueue[reviewCurrentIdx];
-  if (q) {
-    q.status = st;
-    q.lastReviewDate = getTodayDateStr(); // 记录本次攻坚日期
-    if (st === "🟡 巩固中") playConsolidatingSound();
-    if (st === "🟢 已斩杀") { playKilledVictorySound(); reviewKilledCount++; }
-    await dbAdd(STORE_QUESTIONS, q);
-    performCheckin(1, true);
-  }
-  reviewCurrentIdx++;
-  renderCurrentReviewCard();
-}
-
-function finishSmartReview() {
-  clearInterval(reviewTimerInterval);
-  const m = Math.max(1, Math.round(reviewSeconds / 60));
-  performCheckin(m, true);
-  playMissionCompleteCelebration();
-  setTimeout(() => {
-    alert(`🎉 恭喜完成错题复习打卡！\n\n⏱️ 本次专注时长：${m} 分钟\n🏆 成功斩杀题目：${reviewKilledCount} 道！`);
-    vaultSelectedIdsInOrder = [];
-    document.getElementById("btnVaultReviewSelected").textContent = `⚡ 复习所选题 (0)`;
-    exitSmartReview();
-  }, 1200);
-}
-
-function exitSmartReview() {
-  clearInterval(reviewTimerInterval);
-  if (reviewSeconds > 30) performCheckin(Math.max(1, Math.round(reviewSeconds / 60)), true);
-  document.getElementById("smartReviewView").style.display = "none";
-  renderDashboard(); renderVault();
-}
-
 // ================= 错题列表与批量功能 =================
 async function renderVault() {
   await renderFilterChips();
@@ -1851,7 +1824,6 @@ function toggleShowKilledVault(checked) { showKilledInVault = checked; renderVau
 function renderQuestionCardHtml(q) {
   const sub = SUBJECTS[q.subject || 'math'] || SUBJECTS.math;
   const isChecked = vaultSelectedIdsInOrder.includes(q.id);
-  // 需求5：外显拓展词句
   let ext = q.customExtension ? `<div class="card-extension-badge"><b>📝 常用拓展：</b>${q.customExtension}</div>` : '';
 
   return `
@@ -1922,7 +1894,7 @@ async function deleteSingleQuestion(id) {
   }
 }
 
-// ================= 需求4：原题与编辑弹窗恢复 =================
+// ================= 原题与编辑弹窗 =================
 let viewingQuestionId = null;
 async function openViewEditModal(id) {
   const q = (await dbGetAll(STORE_QUESTIONS)).find(x => x.id === id); if (!q) return;
@@ -1977,7 +1949,7 @@ async function deleteCurrentEditingQuestion() {
   }
 }
 
-// ================= 需求5：学科专用 AI 纯净思路（无套话、组词外显并保存） =================
+// ================= 学科专用 AI 纯净思路 =================
 let activeAnalysisQuestionId = null;
 
 async function analyzeSingleQuestionById(id, forceReanalyze = false) {
@@ -1997,7 +1969,6 @@ async function analyzeSingleQuestionById(id, forceReanalyze = false) {
     extBox.style.display = "none";
   }
 
-  // 如果已有历史思路且不是强制重新分析，直接加载保存的内容
   if (q.savedAnalysis && !forceReanalyze) {
     document.getElementById("analysisSourceBadge").textContent = "⚡ 已加载历史保存思路";
     renderRichContent(box, q.savedAnalysis);
@@ -2049,7 +2020,6 @@ async function analyzeSingleQuestionById(id, forceReanalyze = false) {
     const text = await queryGemini(prompt, imgs, 2500, 0.2);
     q.savedAnalysis = text;
 
-    // 自动提取拓展词语外显到卡片上
     if (q.subject === "chinese") {
       const match = text.match(/###\s*📝\s*常用词语拓展[\s\S]*?([\u4e00-\u9fa5、，,\s]+)/);
       if (match && match[1]) {
@@ -2061,15 +2031,25 @@ async function analyzeSingleQuestionById(id, forceReanalyze = false) {
     await dbAdd(STORE_QUESTIONS, q);
     document.getElementById("analysisSourceBadge").textContent = "⚡ 已更新并保存思路";
     renderRichContent(box, text);
-    renderVault(); // 刷新卡片外显条
+    renderVault();
   } catch(e) {
     box.innerHTML = `<span style="color:#dc2626;">分析失败：${e.message}</span>`;
   }
 }
 
+async function saveCustomExtensionWords() {
+  if (!activeAnalysisQuestionId) return;
+  const q = (await dbGetAll(STORE_QUESTIONS)).find(x => x.id === activeAnalysisQuestionId);
+  if (q) {
+    q.customExtension = document.getElementById("inpCustomExtensionWords").value.trim();
+    await dbAdd(STORE_QUESTIONS, q);
+    alert("🎉 拓展词组已保存并外显到卡片！");
+    renderVault();
+  }
+}
+
 async function reAnalyzeCurrentWithGemini() {
   if (!activeAnalysisQuestionId) return;
-  // 传入 true 强制清除旧文本，重新调用 AI 生成
   await analyzeSingleQuestionById(activeAnalysisQuestionId, true);
 }
 
@@ -2113,7 +2093,7 @@ async function generateSimilarWithGemini() {
 function copyAnalysisText() { navigator.clipboard.writeText(document.getElementById("analysisOutput").innerText).then(() => alert("已复制！")); }
 function copySimilarText() { navigator.clipboard.writeText(document.getElementById("similarOutput").innerText).then(() => alert("已复制！")); }
 
-// ================= 需求3：每日一读（中英双引擎与分级探险完整恢复） =================
+// ================= 每日一读模块 =================
 let activeReaderLang = "chinese", currentReadingArticleId = null;
 let pendingImportCoverImgBase64 = [], loadedPdfDocument = null;
 let currentEnglishKeywordsCache = [];
@@ -2292,7 +2272,6 @@ function switchReaderLanguage(lang) {
   });
 }
 
-// 需求3：英文分级探险短文生成与一键入词本
 async function fetchAndGenerateEnglishReading(forceNew = false) {
   const container = document.getElementById("readingArticleContainer");
   const modeId = localStorage.getItem("READER_ENG_MODE_V10") || "adventure";
@@ -2445,7 +2424,7 @@ async function renderCustomChineseArticle() {
       </div>
     ` : ''}
 
-    <div style="font-size:1.15rem; line-height:2.0; color:#292524;" id="readingParagraphsContent">
+    <div style="font-size:1.15rem; line-height:2.0; color:#292524;">
       ${art.paragraphs.map(p => `<p style="margin-bottom:16px; text-indent:2em;">${p}</p>`).join('')}
     </div>
 
@@ -2475,7 +2454,6 @@ async function saveArticleProgress(id, val) {
     if (art.progressPct >= 100) { playKilledVictorySound(); performCheckin(1, true); }
   }
 }
-
 async function collectGemToVocabBook(artId, gemIdx, btn) {
   const art = (await dbGetAll(STORE_ARTICLES)).find(x => x.id === artId);
   if (!art || !art.gems || !art.gems[gemIdx]) return;
@@ -2506,7 +2484,13 @@ async function openArticleManageModal() {
 async function promptRenameArticle(id) {
   const art = (await dbGetAll(STORE_ARTICLES)).find(x => x.id === id); if (!art) return;
   const n = prompt("输入新名称：", art.title);
-  if (n && n.trim()) { art.title = n.trim(); await dbAdd(STORE_ARTICLES, art); openArticleManageModal(); updateReaderModeSelectUI(); renderCustomChineseArticle(); }
+  if (n && n.trim()) {
+    art.title = n.trim();
+    await dbAdd(STORE_ARTICLES, art);
+    openArticleManageModal();
+    updateReaderModeSelectUI();
+    renderCustomChineseArticle();
+  }
 }
 
 async function deleteCustomArticle(id) {
@@ -2515,19 +2499,24 @@ async function deleteCustomArticle(id) {
     openArticleManageModal();
     const rest = await dbGetAll(STORE_ARTICLES);
     currentReadingArticleId = rest.length ? rest[0].id : null;
-    updateReaderModeSelectUI(); 
+    updateReaderModeSelectUI();
     renderCustomChineseArticle();
   }
 }
 
-// 划选生词收藏逻辑
+// 划选生词收藏逻辑（含 iPad 滚动及空白点击自动隐藏防残留）
 let currentSelectedWord = "";
 function initReaderWordLookupListener() {
   const view = document.getElementById("dailyReadingView");
-  view.onmouseup = view.ontouchend = () => {
+  const bodyEl = view.querySelector(".reader-content-body");
+  if (bodyEl) {
+    bodyEl.onscroll = () => hideQuickCollectBubble();
+  }
+  view.onmouseup = view.ontouchend = (e) => {
+    if (e.target && e.target.id === "quickCollectBubble") return;
     setTimeout(() => {
       const selection = window.getSelection();
-      const text = selection.toString().trim();
+      const text = selection ? selection.toString().trim() : "";
       if (text && text.length >= 1 && text.length <= 40) {
         currentSelectedWord = text;
         const rect = selection.getRangeAt(0).getBoundingClientRect();
@@ -2536,31 +2525,33 @@ function initReaderWordLookupListener() {
         b.style.display = "block";
         b.style.left = Math.min(Math.max(10, rect.left), window.innerWidth - 180) + "px";
         b.style.top = Math.max(70, rect.top - 40) + "px";
-      } else { 
-        hideQuickCollectBubble(); 
+      } else {
+        hideQuickCollectBubble();
       }
     }, 150);
   };
 }
 
-function hideQuickCollectBubble() { 
-  document.getElementById("quickCollectBubble").style.display = "none"; 
+function hideQuickCollectBubble() {
+  const b = document.getElementById("quickCollectBubble");
+  if (b) b.style.display = "none";
 }
 
 async function quickCollectCurrentSelection() {
   if (!currentSelectedWord) return;
   await dbAdd(STORE_VOCAB, {
-    text: currentSelectedWord, 
-    type: activeReaderLang, 
-    folder: activeReaderLang === 'english' ? '善思单词' : '课外好句', 
+    text: currentSelectedWord,
+    type: activeReaderLang,
+    folder: activeReaderLang === 'english' ? '善思单词' : '课外好句',
     phoneticOrPinyin: "",
-    meaning: "来自每日一读精选", 
+    meaning: "来自每日一读精选",
     sentence: "",
-    grade: "四上", 
-    status: "🔴 待记住", 
+    grade: "四上",
+    status: "🔴 待记住",
     createdAt: new Date().toISOString()
   });
   hideQuickCollectBubble();
+  if (window.getSelection) window.getSelection().removeAllRanges();
   performCheckin(1, true);
   playConsolidatingSound();
   alert(`⭐ 已收藏【${currentSelectedWord}】到生词好句本！`);
@@ -2570,7 +2561,7 @@ let synth = window.speechSynthesis, isSpeaking = false;
 function toggleSpeechReading() {
   if (!synth) { alert("当前设备暂不支持语音朗读！"); return; }
   if (synth.speaking || isSpeaking) { stopSpeechReading(); return; }
-  
+
   const textEl = document.getElementById("readingParagraphsContent");
   const text = textEl ? textEl.innerText : document.getElementById("readingArticleContainer").innerText;
   if (!text) return;
@@ -2579,16 +2570,16 @@ function toggleSpeechReading() {
   utter.lang = activeReaderLang === "chinese" ? "zh-CN" : "en-US";
   utter.rate = activeReaderLang === "chinese" ? 0.95 : 0.85;
   utter.onend = utter.onerror = () => stopSpeechReading();
-  synth.speak(utter); 
-  isSpeaking = true; 
+  synth.speak(utter);
+  isSpeaking = true;
   document.getElementById("btnSpeechRead").innerHTML = "⏹ 停止朗读";
 }
 
-function stopSpeechReading() { 
-  if (synth) synth.cancel(); 
-  isSpeaking = false; 
-  const b = document.getElementById("btnSpeechRead"); 
-  if (b) b.innerHTML = "🔊 朗读本文"; 
+function stopSpeechReading() {
+  if (synth) synth.cancel();
+  isSpeaking = false;
+  const b = document.getElementById("btnSpeechRead");
+  if (b) b.innerHTML = "🔊 朗读本文";
 }
 
 // ================= 生词好句本 =================
@@ -2597,6 +2588,9 @@ function openVocabFullScreenView() {
   document.getElementById("vocabFullView").style.display = "flex";
   document.getElementById("tabNavVocab").classList.add("active");
   currentVocabFilter = "";
+  document.getElementById("vfAll").classList.add("active");
+  document.getElementById("vfChi").classList.remove("active");
+  document.getElementById("vfEng").classList.remove("active");
   renderVocabGrid();
   performCheckin(1, true);
 }
@@ -2618,9 +2612,9 @@ async function renderVocabGrid() {
   const all = await dbGetAll(STORE_VOCAB);
   const filtered = all.filter(v => currentVocabFilter === "" || v.type === currentVocabFilter);
   const container = document.getElementById("vocabCardGrid");
-  if (!filtered.length) { 
-    container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:60px 0; color:#94a3b8;">暂无生词好句。在【每日一读】中划选词句，或点击右上角【＋ 添加生词好句】录入！</div>`; 
-    return; 
+  if (!filtered.length) {
+    container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:60px 0; color:#94a3b8;">暂无生词好句。在【每日一读】中划选词句，或点击右上角【＋ 添加生词好句】录入！</div>`;
+    return;
   }
 
   container.innerHTML = filtered.map(v => {
@@ -2631,7 +2625,7 @@ async function renderVocabGrid() {
           <div>
             <span style="font-size:1.35rem; font-weight:800; color:${isChi ? 'var(--chinese)' : 'var(--english)'}; cursor:pointer;" onclick="deepAnalyzeVocab(${v.id})" title="点击查看深度思路">${v.text}</span>
             <span style="font-size:0.85rem; color:#64748b; margin-left:8px;">${v.phoneticOrPinyin || ''}</span>
-            ${v.folder ? `<span style="font-size:0.75rem; background:#ecfdf5; color:#065f46; padding:2px 8px; border-radius:10px; margin-left:6px;">📁 ${v.folder}</span>`: ''}
+            ${v.folder ? `<span style="font-size:0.75rem; background:#ecfdf5; color:#065f46; padding:2px 8px; border-radius:10px; margin-left:6px;">📁 ${v.folder}</span>` : ''}
           </div>
           <div>
             <span style="cursor:pointer; font-size:0.8rem; font-weight:bold;" onclick="cycleVocabStatus(${v.id}, '${v.status}')">${v.status || '🔴 待记住'} ⟳</span>
@@ -2643,7 +2637,7 @@ async function renderVocabGrid() {
           ${v.sentence ? `<div style="margin-top:4px; color:#15803d;"><b>${isChi ? '小练笔' : '例句'}：</b>${v.sentence}</div>` : ''}
         </div>
         <div style="display:flex; gap:6px; margin-top:auto; padding-top:8px; border-top:1px solid #e2e8f0;">
-          <button class="btn" style="flex:1; justify-content:center; background:#e0f2fe; color:#0369a1; font-size:0.78rem;" onclick="autoCompleteVocabWithGemini(${v.id})">💡 AI释义与造句</button>
+          <button class="btn" style="flex:1; justify-content:center; background:#e0f2fe; color:#0369a1; font-size:0.78rem;" onclick="autoCompleteVocabWithGemini(${v.id}, this)">💡 AI释义与造句</button>
         </div>
       </div>
     `;
@@ -2653,25 +2647,25 @@ async function renderVocabGrid() {
 async function cycleVocabStatus(id, cur) {
   const v = (await dbGetAll(STORE_VOCAB)).find(x => x.id === id);
   if (!v) return;
-  if (!cur || cur.includes("待记住")) { 
-    v.status = "🟡 巩固中"; 
-    playConsolidatingSound(); 
-  } else if (cur.includes("巩固")) { 
-    v.status = "🟢 已掌握"; 
-    playKilledVictorySound(); 
-  } else { 
-    v.status = "🔴 待记住"; 
+  if (!cur || cur.includes("待记住")) {
+    v.status = "🟡 巩固中";
+    playConsolidatingSound();
+  } else if (cur.includes("巩固")) {
+    v.status = "🟢 已掌握";
+    playKilledVictorySound();
+  } else {
+    v.status = "🔴 待记住";
   }
-  await dbAdd(STORE_VOCAB, v); 
-  performCheckin(1, true); 
+  await dbAdd(STORE_VOCAB, v);
+  performCheckin(1, true);
   renderVocabGrid();
 }
 
-async function deleteVocabItem(id) { 
-  if (confirm("确定要删除这条生词好句吗？")) { 
-    await dbDelete(STORE_VOCAB, id); 
-    renderVocabGrid(); 
-  } 
+async function deleteVocabItem(id) {
+  if (confirm("确定要删除这条生词好句吗？")) {
+    await dbDelete(STORE_VOCAB, id);
+    renderVocabGrid();
+  }
 }
 
 function openAddVocabModal() {
@@ -2707,18 +2701,18 @@ async function saveNewVocabItem() {
   const text = document.getElementById("newVocabText").value.trim();
   if (!text) { alert("请输入生词或短语！"); return; }
   await dbAdd(STORE_VOCAB, {
-    text, 
-    type: document.getElementById("newVocabType").value, 
+    text,
+    type: document.getElementById("newVocabType").value,
     grade: document.getElementById("newVocabGrade").value,
     folder: document.getElementById("newVocabType").value === "english" ? "善思单词" : "课外好句",
     phoneticOrPinyin: document.getElementById("newVocabPhonetic").value.trim(),
     meaning: document.getElementById("newVocabMeaning").value.trim() || "暂无释义",
     sentence: document.getElementById("newVocabSentence").value.trim(),
-    status: "🔴 待记住", 
+    status: "🔴 待记住",
     createdAt: new Date().toISOString()
   });
   document.getElementById("addVocabModal").classList.remove("active");
-  performCheckin(1, true); 
+  performCheckin(1, true);
   playConsolidatingSound();
   renderVocabGrid();
 }
@@ -2730,7 +2724,7 @@ async function deepAnalyzeVocab(id) {
   document.getElementById("btnReAnalyze").style.display = "none";
   document.getElementById("extWordsPanel").style.display = "none";
   document.getElementById("analysisSourceBadge").textContent = "🤖 生词名师思路";
-  
+
   const box = document.getElementById("analysisOutput");
   document.getElementById("analysisModal").classList.add("active");
   box.innerHTML = `⏳ 正在深度解析词汇...`;
@@ -2745,9 +2739,10 @@ async function deepAnalyzeVocab(id) {
   }
 }
 
-async function autoCompleteVocabWithGemini(id) {
+async function autoCompleteVocabWithGemini(id, btn) {
   const v = (await dbGetAll(STORE_VOCAB)).find(x => x.id === id);
   if (!v) return;
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ 生成中..."; }
   const isChi = v.type === "chinese";
   const prompt = isChi
     ? `【指令：严禁任何客套话，直接输出严格 JSON】为生词【${v.text}】提供拼音、精简释义与1个练笔造句，返回JSON：{"pinyin":"拼音","meaning":"释义","sentence":"例句"}`
@@ -2758,39 +2753,42 @@ async function autoCompleteVocabWithGemini(id) {
     const match = raw.match(/\{[\s\S]*\}/);
     if (match) {
       const p = JSON.parse(match[0]);
-      v.phoneticOrPinyin = p.pinyin || ""; 
-      v.meaning = p.meaning || ""; 
+      v.phoneticOrPinyin = p.pinyin || "";
+      v.meaning = p.meaning || "";
       v.sentence = p.sentence || "";
-      await dbAdd(STORE_VOCAB, v); 
-      performCheckin(1, true); 
+      await dbAdd(STORE_VOCAB, v);
+      performCheckin(1, true);
       playConsolidatingSound();
-      renderVocabGrid(); 
+      await renderVocabGrid();
       alert(`🎉 已补全【${v.text}】释义！`);
     }
-  } catch(e) { alert("AI 繁忙：" + e.message); }
+  } catch(e) {
+    alert("AI 繁忙：" + e.message);
+    if (btn) { btn.disabled = false; btn.textContent = "💡 AI释义与造句"; }
+  }
 }
 
 // ================= 数据备份与恢复 =================
 async function exportData() {
   const blob = new Blob([JSON.stringify({
-    version: 10.5,
+    version: 10.6,
     questions: await dbGetAll(STORE_QUESTIONS),
     exams: await dbGetAll(STORE_EXAMS),
     vocab: await dbGetAll(STORE_VOCAB),
     articles: await dbGetAll(STORE_ARTICLES)
   }, null, 2)], { type: "application/json" });
-  const a = document.createElement("a"); 
+  const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `智学多学科备份_${new Date().getMonth()+1}月${new Date().getDate()}日.json`; 
+  a.download = `智学多学科备份_${new Date().getMonth() + 1}月${new Date().getDate()}日.json`;
   a.click();
 }
 
 function importData() {
-  const inp = document.createElement("input"); 
-  inp.type = "file"; 
+  const inp = document.createElement("input");
+  inp.type = "file";
   inp.accept = ".json";
   inp.onchange = async e => {
-    const file = e.target.files[0]; 
+    const file = e.target.files[0];
     if (!file) return;
     const r = new FileReader();
     r.onload = async evt => {
@@ -2800,10 +2798,10 @@ function importData() {
         if (d.exams) for (let ex of d.exams) await dbAdd(STORE_EXAMS, ex);
         if (d.vocab) for (let v of d.vocab) await dbAdd(STORE_VOCAB, v);
         if (d.articles) for (let a of d.articles) await dbAdd(STORE_ARTICLES, a);
-        alert("🎉 恢复成功！"); 
+        alert("🎉 恢复成功！");
         renderDashboard();
-      } catch(err) { 
-        alert("恢复失败：" + err.message); 
+      } catch(err) {
+        alert("恢复失败：" + err.message);
       }
     };
     r.readAsText(file);
@@ -2811,27 +2809,28 @@ function importData() {
   inp.click();
 }
 
-function openKeyModal() { 
-  document.getElementById("inpApiKey").value = localStorage.getItem("GEMINI_API_KEY") || ""; 
-  document.getElementById("keyModal").classList.add("active"); 
+function openKeyModal() {
+  document.getElementById("inpApiKey").value = localStorage.getItem("GEMINI_API_KEY") || "";
+  document.getElementById("keyModal").classList.add("active");
 }
 
-function saveApiKey() { 
-  localStorage.setItem("GEMINI_API_KEY", document.getElementById("inpApiKey").value.trim()); 
-  closeAllModals(); 
-  alert("Key 已保存！"); 
+function saveApiKey() {
+  localStorage.setItem("GEMINI_API_KEY", document.getElementById("inpApiKey").value.trim());
+  localStorage.removeItem("WORKING_GEMINI_MODEL");
+  closeAllModals();
+  alert("Key 已保存！");
 }
 
-function closeAllModals() { 
-  document.querySelectorAll(".modal-overlay").forEach(m => m.classList.remove("active")); 
+function closeAllModals() {
+  document.querySelectorAll(".modal-overlay").forEach(m => m.classList.remove("active"));
 }
 
 window.onload = async () => {
   await initDB();
   renderDashboard();
   initActiveTimeTracker();
-  document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', e => { 
-    if (e.target === o) o.classList.remove('active'); 
+  document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', e => {
+    if (e.target === o) o.classList.remove('active');
   }));
 };
 </script>
