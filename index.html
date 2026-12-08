@@ -740,7 +740,9 @@ async function queryGemini(prompt, images = [], maxTokens = 3500, temperature = 
   });
 
   const cachedModel = localStorage.getItem("WORKING_GEMINI_MODEL");
-  const modelQueue = cachedModel ? [cachedModel, ...GEMINI_MODELS.filter(m => m !== cachedModel)] : [...GEMINI_MODELS];
+  const modelQueue = (cachedModel && GEMINI_MODELS.includes(cachedModel))
+    ? [cachedModel, ...GEMINI_MODELS.filter(m => m !== cachedModel)]
+    : [...GEMINI_MODELS];
 
   let lastErr = "";
   for (const model of modelQueue) {
@@ -891,8 +893,7 @@ async function renderCheckinStatus() {
   const minutes = Number(localStorage.getItem("TODAY_MINUTES_" + today) || 0);
   const weekMinutes = getThisWeekTotalMinutes();
   const qList = await dbGetAll(STORE_QUESTIONS);
-  const pending = qList.filter(q => q.status !== '🟢 已斩杀' && q.lastReviewDate !== today).length;
-
+  const pending = qList.filter(q => q.status !== '🟢 已斩杀' && (q.createDate || (q.createdAt ? q.createdAt.slice(0, 10) : "")) !== today && q.lastReviewDate !== today).length;
   const badge = document.getElementById("checkinBadge");
   badge.style.display = (last === today || pending === 0) ? "none" : "inline-block";
   document.getElementById("streakDaysText").textContent = streak;
@@ -1778,12 +1779,15 @@ async function confirmSaveSnip() {
     alert("请先画框！"); return;
   }
 
-  await dbAdd(STORE_QUESTIONS, {
+ await dbAdd(STORE_QUESTIONS, {
     subject: activeExam.subject || 'math', grade: "四上",
     module: "真题错题", folder: "历年真题集", status: "🔴 待攻克",
     note: `${activeExam.title} 第${currentSnipTarget.num}题`,
     ans: currentSnipTarget.correctOpt || "",
-    img: finalBase64, updatedAt: new Date().toISOString()
+    img: finalBase64,
+    createDate: getTodayDateStr(),
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
   });
 
   playKilledVictorySound();
@@ -1832,26 +1836,16 @@ function renderQuestionCardHtml(q) {
 
   return `
     <div class="q-card">
-     <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
         <div style="display:flex; align-items:center; gap:6px; font-weight:700;">
           <input type="checkbox" class="vault-checkbox" value="${q.id}" ${isChecked?'checked':''} onchange="handleVaultCheckboxChange(${q.id}, this.checked)" style="cursor:pointer;">
           <span style="font-size:0.95rem; cursor:pointer;" onclick="openViewEditModal(${q.id})" title="点击查看原题与编辑">${q.note || '错题'}</span>
         </div>
+        <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
           <span style="font-size:0.75rem; background:${sub.bg}; color:${sub.color}; padding:2px 8px; border-radius:10px; font-weight:bold;">${sub.name}</span>
           <button class="btn btn-danger" style="padding:2px 6px; font-size:0.75rem;" onclick="deleteSingleQuestion(${q.id})">删</button>
         </div>
       </div>
-      ${q.isWord ? `<div class="word-card-text" style="background:${sub.bg}; color:${sub.color};" onclick="openViewEditModal(${q.id})">${q.note}</div>` : `<div class="q-img-wrap" onclick="openViewEditModal(${q.id})"><img src="${q.img}"></div>`}
-      ${ext}
-      <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:#64748b; margin-bottom:8px;">
-        <span>${q.folder ? `📁${q.folder} · ` : ''}${q.grade || '四上'} · <b>${q.module || '基础考点'}</b></span>
-        <span style="cursor:pointer;" onclick="cycleQuestionStatus(${q.id}, '${q.status}')">${q.status || '🔴 待攻克'} ⟳</span>
-      </div>
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-top:auto; padding-top:8px; border-top:1px solid #e2e8f0;">
-        <button class="btn btn-amber" style="justify-content:center; font-size:0.78rem;" onclick="openViewEditModal(${q.id})">🔍 原题与编辑</button>
-        <button class="btn" style="justify-content:center; background:#e0f2fe; color:#0369a1; font-size:0.78rem;" onclick="analyzeSingleQuestionById(${q.id})">💡 AI思路${q.savedAnalysis?'(已存)':''}</button>
-      </div>
-    </div>
   `;
 }
 
@@ -1893,6 +1887,7 @@ async function deleteSingleQuestion(id) {
   if (confirm("确定要删除此错题吗？")) {
     await dbDelete(STORE_QUESTIONS, id);
     vaultSelectedIdsInOrder = vaultSelectedIdsInOrder.filter(x => x !== id);
+    document.getElementById("btnVaultReviewSelected").textContent = `⚡ 复习所选题 (${vaultSelectedIdsInOrder.length})`;
     renderVault(); renderDashboard();
   }
 }
@@ -2194,11 +2189,12 @@ async function startImportWholeDocument() {
   notice.textContent = `⏳ Gemini 正在整篇多模态扫描与好词好句提炼...`;
 
   const prompt = `【指令：严禁任何问好或客套话，直接输出严格 JSON】
-你是一位小学四年级特级语文名师。请将这连续 ${pageImagesBase64.length} 页长文还原为适合精读的长文：
+你是一位小学四年级特级语文名师。请将这连续 ${pageImagesBase64.length || 1} 页/段长文还原为适合精读的长文：
 1. 过滤条形码、价格与无关广告，完整串联各段落。
 2. 提炼 3~5 个四字雅词，给出通俗释义与四年级写作小练笔指引。
 3. 返回纯 JSON（严禁 Markdown 反引号）：
-{"title":"${title}","paragraphs":["段落1..."],"gems":[{"word":"成语","meaning":"释义","usage":"小练笔指南"}],"question":"主旨思考题","answer":"参考答案"}`;
+{"title":"${title}","paragraphs":["段落1..."],"gems":[{"word":"成语","meaning":"释义","usage":"小练笔指南"}],"question":"主旨思考题","answer":"参考答案"}
+${rawText ? `\n原文参考内容：\n${rawText.slice(0, 15000)}` : ''}`;
 
   try {
     const resText = await queryGemini(prompt, visionAiImages, 4000, 0.2);
