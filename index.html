@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>智学多学科管家 & 错题生词本</title>
-
 <!-- 核心引擎 CDN -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
@@ -1181,18 +1180,21 @@ function initInteractiveCropCanvas(canvas, img) {
     }
   };
 }
-
 async function saveSubjectErrorEntry() {
   const grade = document.getElementById("inpEntryGrade").value;
   const mod = document.getElementById("inpEntryModule").value;
   const folder = document.getElementById("inpEntryFolder").value || "默认分类";
+  const today = getTodayDateStr();
 
   localStorage.setItem("LAST_GRADE_TAG", grade); 
   localStorage.setItem("LAST_MODULE_" + currentPortalSubject, mod);
   
   let item = { 
     subject: currentPortalSubject, grade, module: mod, folder,
-    status: "🔴 待攻克", updatedAt: new Date().toISOString() 
+    status: "🔴 待攻克", 
+    createDate: today, // 记录创建日期：当天录入不计入当日攻坚，次日才开始推送
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString() 
   };
 
   if (activeEntryTab === "word" && currentPortalSubject !== "math") {
@@ -1212,7 +1214,6 @@ async function saveSubjectErrorEntry() {
   document.getElementById("cameraPhotoText").style.display = "block";
   renderSubjectPortal(); renderDashboard();
 }
-
 // ================= 学科空间试卷列表 =================
 async function renderSubjectPortal() {
   const sub = SUBJECTS[currentPortalSubject] || SUBJECTS.math;
