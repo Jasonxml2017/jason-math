@@ -995,26 +995,94 @@ async function startEbbinghausDailyReview() {
   const all = await dbGetAll(STORE_QUESTIONS);
   if (!all.length) { alert("题库暂无错题！"); return; }
   const today = getTodayDateStr();
-  // 排除已斩杀 和 今天已经复习过的题（没做对的也留待明日再攻坚）
-  const pending = all.filter(q => q.status !== '🟢 已斩杀' && q.lastReviewDate !== today)
-                     .sort((a,b) => (a.status === '🔴 待攻克' ? -1 : 1));
-  
-  if (!pending.length) {
-    alert("🎉 太棒了！今天待攻克的错题已全部完成，其余题目留待明日再攻坚！\n若想加练，可进入【错题总库】按勾选自主复习。");
+
+  // 1. 常规待攻克题目：必须不是今天刚录入的(createDate !== today)，且今天未复习过，未被斩杀
+  const pending = all.filter(q => {
+    if (q.status === '🟢 已斩杀') return false;
+    const itemCreateDate = q.createDate || (q.createdAt ? q.createdAt.slice(0, 10) : "");
+    if (itemCreateDate === today) return false; // 当天新增的错题/错词留到明天再攻坚
+    if (q.lastReviewDate === today) return false; // 今天复习过的留待明天
+    return true;
+  }).sort((a,b) => (a.status === '🔴 待攻克' ? -1 : 1));
+
+  if (pending.length > 0) {
+    launchReviewWithQuestions(pending, false);
     return;
   }
-  launchReviewWithQuestions(pending);
+
+  // 2. 如果常规攻坚已完成：启动语文、英语已斩杀词汇定期巩固抽查机制 (每日抽查 2~3 个)
+  const killedLangWords = all.filter(q => {
+    if (q.status !== '🟢 已斩杀') return false;
+    if (q.subject !== 'chinese' && q.subject !== 'english') return false;
+    // 排除今天已经抽查过的
+    return q.lastKilledReviewDate !== today;
+  });
+
+  if (killedLangWords.length > 0) {
+    // 随机抽查 2~3 个已斩杀的语文/英语词汇进行巩固
+    const sampleCount = Math.min(3, killedLangWords.length);
+    const shuffled = [...killedLangWords].sort(() => 0.5 - Math.random());
+    const checkQueue = shuffled.slice(0, sampleCount);
+
+    if (confirm(`🎉 今日常规错题已全部攻坚完毕！\n\n为了强化长期记忆，系统已为您挑选了 ${sampleCount} 个已斩杀的语文/英语词语进行温故抽查，是否立即开启温故？`)) {
+      launchReviewWithQuestions(checkQueue, true);
+    }
+    return;
+  }
+
+  alert("🎉 太棒了！今日错题攻坚与已斩杀词语温故已全部完成，其余题目留待明日攻坚！\n若想额外加练，可进入【错题总库】自由勾选复习。");
 }
 
+let isKilledCheckMode = false;
+function launchReviewWithQuestions(list, isKilledCheck = false) {
+  isKilledCheckMode = isKilledCheck;
+  reviewQueue = list; reviewCurrentIdx = 0; reviewSeconds = 0; reviewKilledCount = 0;
+  document.getElementById("smartReviewView").style.display = "flex";
+  clearInterval(reviewTimerInterval);
+  reviewTimerInterval = setInterval(() => {
+    reviewSeconds++;
+    document.getElementById("reviewTimerText").textContent = `⏱️ ${String(Math.floor(reviewSeconds/60)).padStart(2,'0')}:${String(reviewSeconds%60).padStart(2,'0')}`;
+  }, 1000);
+  renderCurrentReviewCard();
+}
+
+// 复习时更新日期标记
+async function stepReviewQuestion(st) {
+  const q = reviewQueue[reviewCurrentIdx];
+  if (q) {
+    const today = getTodayDateStr();
+    if (isKilledCheckMode) {
+      q.lastKilledReviewDate = today; // 记录已斩杀抽查日期
+      if (st === '🔴 没做对') {
+        q.status = '🟡 巩固中'; // 抽查没答上来降级回巩固中
+      }
+    } else {
+      q.status = st;
+      q.lastReviewDate = today; // 记录攻坚日期，今日不再重复推送
+      if (st === "🟢 已斩杀") reviewKilledCount++;
+    }
+
+    if (st === "🟡 巩固中") playConsolidatingSound();
+    if (st === "🟢 已斩杀") playKilledVictorySound();
+
+    await dbAdd(STORE_QUESTIONS, q);
+    performCheckin(1, true);
+  }
+  reviewCurrentIdx++;
+  renderCurrentReviewCard();
+}
+  
 // ================= 仪表盘渲染 =================
-async function renderDashboard() {
+  async function renderDashboard() {
   await renderCheckinStatus();
   renderCountdownBadges();
   const qList = await dbGetAll(STORE_QUESTIONS);
   const today = getTodayDateStr();
-  const mathC = qList.filter(q => (q.subject || 'math') === 'math' && q.status !== '🟢 已斩杀' && q.lastReviewDate !== today).length;
-  const chiC = qList.filter(q => q.subject === 'chinese' && q.status !== '🟢 已斩杀' && q.lastReviewDate !== today).length;
-  const engC = qList.filter(q => q.subject === 'english' && q.status !== '🟢 已斩杀' && q.lastReviewDate !== today).length;
+
+  // 严格过滤掉当天录入的，当天不纳入攻坚统计
+  const mathC = qList.filter(q => (q.subject || 'math') === 'math' && q.status !== '🟢 已斩杀' && (q.createDate || (q.createdAt?q.createdAt.slice(0,10):"")) !== today && q.lastReviewDate !== today).length;
+  const chiC = qList.filter(q => q.subject === 'chinese' && q.status !== '🟢 已斩杀' && (q.createDate || (q.createdAt?q.createdAt.slice(0,10):"")) !== today && q.lastReviewDate !== today).length;
+  const engC = qList.filter(q => q.subject === 'english' && q.status !== '🟢 已斩杀' && (q.createDate || (q.createdAt?q.createdAt.slice(0,10):"")) !== today && q.lastReviewDate !== today).length;
 
   document.getElementById("dashboardVaultStats").innerHTML = `
     <span class="stat-pill">📐 数学: ${mathC} 题待攻克</span>
@@ -1022,7 +1090,7 @@ async function renderDashboard() {
     <span class="stat-pill">🔤 英语: ${engC} 题</span>
   `;
   const total = mathC + chiC + engC;
-  document.getElementById("btnHeroReview").textContent = `⚡ 开启今日攻坚 (${total > 0 ? '共 ' + total + ' 题' : '今日已全达标'})`;
+  document.getElementById("btnHeroReview").textContent = `⚡ 开启今日攻坚 (${total > 0 ? '共 ' + total + ' 题' : '温故抽查'})`;
 
   document.getElementById("subjectGridContainer").innerHTML = Object.values(SUBJECTS).map(sub => `
     <div class="subject-card" onclick="openSubjectPortal('${sub.id}')">
