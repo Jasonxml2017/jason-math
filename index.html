@@ -635,9 +635,10 @@
 <script>
 // 优化后的模型队列：移除废弃代号，保留最新稳定与核心模型 [1, 2]
 const GEMINI_MODELS = [
-  "gemini-2.5-flash",
-  "gemini-2.0-flash",
-  "gemini-1.5-flash"
+  "gemini-3.8-flash",
+  "gemini-3.6-flash",
+  "gemini-3.5-flash-lite",
+  "gemini-2.5-flash-lite"
 ];
 
 const ENGLISH_MODES = [
@@ -746,7 +747,7 @@ async function queryGemini(prompt, images = [], maxTokens = 3500, temperature = 
     try {
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contents: [{ parts }], generationConfig: { maxOutputTokens: maxTokens, temperature } })
+        body: JSON.stringify({ contents: [{ parts }], generationConfig: { maxOutputTokens: maxTokens } })
       });
       if (!res.ok) { lastErr = `HTTP ${res.status}`; continue; }
       const data = await res.json();
@@ -1831,12 +1832,11 @@ function renderQuestionCardHtml(q) {
 
   return `
     <div class="q-card">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <label style="display:flex; align-items:center; gap:6px; font-weight:700; cursor:pointer;">
-          <input type="checkbox" class="vault-checkbox" value="${q.id}" ${isChecked?'checked':''} onchange="handleVaultCheckboxChange(${q.id}, this.checked)">
-          <span style="font-size:0.95rem;" onclick="openViewEditModal(${q.id})">${q.note || '错题'}</span>
-        </label>
-        <div>
+     <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+        <div style="display:flex; align-items:center; gap:6px; font-weight:700;">
+          <input type="checkbox" class="vault-checkbox" value="${q.id}" ${isChecked?'checked':''} onchange="handleVaultCheckboxChange(${q.id}, this.checked)" style="cursor:pointer;">
+          <span style="font-size:0.95rem; cursor:pointer;" onclick="openViewEditModal(${q.id})" title="点击查看原题与编辑">${q.note || '错题'}</span>
+        </div>
           <span style="font-size:0.75rem; background:${sub.bg}; color:${sub.color}; padding:2px 8px; border-radius:10px; font-weight:bold;">${sub.name}</span>
           <button class="btn btn-danger" style="padding:2px 6px; font-size:0.75rem;" onclick="deleteSingleQuestion(${q.id})">删</button>
         </div>
@@ -1947,6 +1947,8 @@ async function saveCurrentEditingQuestion() {
 async function deleteCurrentEditingQuestion() {
   if (viewingQuestionId && confirm("确定要删除此错题吗？")) {
     await dbDelete(STORE_QUESTIONS, viewingQuestionId);
+    vaultSelectedIdsInOrder = vaultSelectedIdsInOrder.filter(x => x !== viewingQuestionId);
+    document.getElementById("btnVaultReviewSelected").textContent = `⚡ 复习所选题 (${vaultSelectedIdsInOrder.length})`;
     closeAllModals();
     renderVault(); renderDashboard();
   }
@@ -1959,6 +1961,7 @@ async function analyzeSingleQuestionById(id, forceReanalyze = false) {
   const q = (await dbGetAll(STORE_QUESTIONS)).find(x => x.id === id); 
   if (!q) return;
   activeAnalysisQuestionId = id;
+  document.getElementById("btnReAnalyze").style.display = "inline-flex";
 
   const box = document.getElementById("analysisOutput");
   document.getElementById("analysisModal").classList.add("active");
@@ -2064,6 +2067,8 @@ async function analyzeThinkingWithGemini() {
   const box = document.getElementById("analysisOutput");
   document.getElementById("analysisModal").classList.add("active");
   document.getElementById("extWordsPanel").style.display = "none";
+  activeAnalysisQuestionId = null;
+  document.getElementById("btnReAnalyze").style.display = "none";
   box.innerHTML = `⏳ 正在批量极速提取 ${list.length} 道错题破题第一步...`;
 
   const prompt = `【指令：严禁任何问好或客套话，直接输出结果！】
@@ -2385,6 +2390,14 @@ async function saveEnglishKeywordDirect(idx, btn) {
   if (btn) { btn.textContent = "✅ 已入生词本"; btn.disabled = true; }
 }
 
+function previewFullImage(src) {
+  const w = window.open("", "_blank");
+  if (w) {
+    w.document.write(`<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>原图预览</title></head><body style="margin:0;background:#0f172a;display:flex;justify-content:center;align-items:center;min-height:100vh;"><img src="${src}" style="max-width:100%;max-height:100vh;object-fit:contain;"></body></html>`);
+    w.document.close();
+  }
+}
+
 async function renderCustomChineseArticle() {
   const container = document.getElementById("readingArticleContainer");
   const list = await dbGetAll(STORE_ARTICLES);
@@ -2401,8 +2414,8 @@ async function renderCustomChineseArticle() {
     <div class="reading-progress-card">
       <div class="progress-slider-wrap">
         <span style="font-size:0.85rem; font-weight:bold; color:#166534;">📖 阅读进度：</span>
-        <input type="range" min="0" max="100" value="${curPct}" onchange="saveArticleProgress(${art.id}, this.value)">
-        <span style="font-size:0.88rem; font-weight:800; color:#15803d; min-width:45px;">${curPct}%</span>
+        <input type="range" min="0" max="100" value="${curPct}" oninput="document.getElementById('txtArtPctLive').textContent=this.value+'%'" onchange="saveArticleProgress(${art.id}, this.value)">
+        <span id="txtArtPctLive" style="font-size:0.88rem; font-weight:800; color:#15803d; min-width:45px;">${curPct}%</span>
       </div>
       <div style="display:flex; gap:6px;">
         <button class="btn btn-outline" style="background:white; font-size:0.78rem;" onclick="promptRenameArticle(${art.id})">✏️ 重命名</button>
@@ -2419,7 +2432,7 @@ async function renderCustomChineseArticle() {
         <div style="display:flex; gap:10px; overflow-x:auto; padding-bottom:6px;">
           ${images.map((imgSrc, i) => `
             <div style="flex:0 0 auto; text-align:center;">
-              <img src="${imgSrc}" style="height:190px; border-radius:6px; border:1px solid #cbd5e1; cursor:zoom-in;" onclick="window.open('${imgSrc}')">
+              <img src="${imgSrc}" style="height:190px; border-radius:6px; border:1px solid #cbd5e1; cursor:zoom-in;" onclick="previewFullImage(this.src)">
               <div style="font-size:0.75rem; color:#64748b; margin-top:2px;">第 ${i+1} 页</div>
             </div>
           `).join('')}
@@ -2427,7 +2440,7 @@ async function renderCustomChineseArticle() {
       </div>
     ` : ''}
 
-    <div style="font-size:1.15rem; line-height:2.0; color:#292524;">
+    <div style="font-size:1.15rem; line-height:2.0; color:#292524;" id="readingParagraphsContent">
       ${art.paragraphs.map(p => `<p style="margin-bottom:16px; text-indent:2em;">${p}</p>`).join('')}
     </div>
 
