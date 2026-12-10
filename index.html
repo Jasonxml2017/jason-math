@@ -149,7 +149,7 @@
 <header>
   <div class="brand" onclick="switchNav('dashboard')">
     <span>🍎 智学多学科管家</span>
-    <span style="font-size:0.7rem; font-weight:bold; background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:12px;">v10.6 深度精炼无暇版</span>
+   <span style="font-size:0.7rem; font-weight:bold; background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:12px;">v11.0 自由温故框选版</span>
   </div>
   <div class="nav-tabs">
     <div class="nav-tab active" id="tabNavDashboard" onclick="switchNav('dashboard')">🏠 首页工作台</div>
@@ -2952,7 +2952,7 @@ async function autoCompleteVocabWithGemini(id, btn) {
 // ================= 数据备份与恢复 =================
 async function exportData() {
   const blob = new Blob([JSON.stringify({
-    version: 10.6,
+    version: 11.0,
     questions: await dbGetAll(STORE_QUESTIONS),
     exams: await dbGetAll(STORE_EXAMS),
     vocab: await dbGetAll(STORE_VOCAB),
