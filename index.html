@@ -58,6 +58,11 @@
 
   .q-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
   .q-card { background: white; border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; position: relative; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
+  #qList.swipe-select-active { touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+  #qList.swipe-select-active .q-card { user-select: none; -webkit-user-select: none; }
+  .q-card.swipe-preview-hit { box-shadow: 0 0 0 3px #7c3aed !important; background: #f5f3ff !important; }
+  #vaultSwipeHint { display: none; background: #f5f3ff; border: 1.5px solid #c4b5fd; color: #5b21b6; padding: 8px 14px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; margin-bottom: 12px; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  #vaultMarqueeBox { display: none; position: fixed; border: 2px dashed #7c3aed; background: rgba(124, 58, 237, 0.16); border-radius: 8px; pointer-events: none; z-index: 950; }
   .q-img-wrap { width: 100%; max-height: 240px; overflow: hidden; background: #f8fafc; border-radius: 8px; margin: 8px 0; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; }
   .q-img-wrap img { max-width: 100%; max-height: 240px; object-fit: contain; }
   .word-card-text { font-size: 1.5rem; font-weight: 800; text-align: center; padding: 18px 10px; border-radius: 8px; margin: 8px 0 4px; letter-spacing: 1px; cursor: pointer; }
@@ -182,8 +187,9 @@
         <span class="stat-pill">🔤 英语: 0 题</span>
       </div>
     </div>
-    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+<div style="display:flex; gap:10px; flex-wrap:wrap;">
       <button class="btn" id="btnHeroReview" style="background:white; color:#4f46e5; font-size:0.9rem; padding:8px 16px; font-weight:800;" onclick="startEbbinghausDailyReview()">⚡ 开启今日攻坚</button>
+      <button class="btn" id="btnHeroKilledReview" style="background:#f59e0b; color:white; font-size:0.9rem; padding:8px 14px; font-weight:800;" onclick="startKilledLangReview()">🔁 温故已斩杀 (0)</button>
       <button class="btn" style="background:#059669; color:white; font-size:0.9rem; padding:8px 16px; font-weight:800;" onclick="openDailyReadingModal()">📖 每日一读 (中/英精读)</button>
       <button class="btn" style="background:rgba(255,255,255,0.2); color:white; border:1px solid rgba(255,255,255,0.4);" onclick="switchNav('vault')">错题总库</button>
     </div>
@@ -212,9 +218,11 @@
       <h2 style="font-size:1.3rem;">🎯 错题复习总库</h2>
       <p style="font-size:0.85rem; color:#64748b;">按勾选次序精准复习；支持按文件夹分类筛查（如：善思单词）</p>
     </div>
-    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+<div style="display:flex; gap:6px; flex-wrap:wrap;">
       <button class="btn btn-primary" id="btnVaultReviewSelected" style="background:#7c3aed;" onclick="startSelectedVaultReview()">⚡ 复习所选题 (0)</button>
+      <button class="btn btn-outline" id="btnToggleSwipeSelect" style="border-color:#7c3aed; color:#7c3aed; font-weight:700;" onclick="toggleSwipeSelectMode()">🖐️ 划屏框选</button>
       <button class="btn btn-outline" onclick="toggleSelectAllVault()">全选/反选</button>
+      <button class="btn btn-outline" onclick="clearVaultSelection()">🧹 清空</button>
       <button class="btn btn-primary" style="background:#0284c7;" onclick="analyzeThinkingWithGemini()">💡 批量思路</button>
       <button class="btn btn-success" onclick="generateSimilarWithGemini()">🤖 批量变式题</button>
     </div>
@@ -232,12 +240,19 @@
         <span class="filter-chip" onclick="setFilterStatus('🔴 待攻克')">🔴 待攻克</span>
         <span class="filter-chip" onclick="setFilterStatus('🟡 巩固中')">🟡 巩固中</span>
         <span class="filter-chip" onclick="setFilterStatus('🟢 已斩杀')">🟢 已斩杀</span>
+        <button class="btn btn-amber" id="btnVaultKilledReview" style="padding:4px 10px; font-size:0.78rem; border-radius:16px;" onclick="startKilledLangReview()">🔁 温故已斩杀10题(语/英)</button>
       </div>
       <label style="margin-left:auto; display:inline-flex; align-items:center; gap:5px; font-size:0.82rem; font-weight:700; cursor:pointer; color:#166534; background:#f0fdf4; border:1px solid #bbf7d0; padding:4px 10px; border-radius:16px;">
         <input type="checkbox" id="chkShowKilledVault" onchange="toggleShowKilledVault(this.checked)"> 显示已斩杀题卡
       </label>
     </div>
   </div>
+  <div id="vaultSwipeHint">
+    <span>🖐️ 划屏框选模式已开启：直接在下方卡片上用手指拖画框（或滑过卡片）即可批量选中！</span>
+    <button class="btn btn-outline" style="padding:3px 10px; font-size:0.75rem;" onclick="toggleSwipeSelectMode(false)">退出框选并恢复滚动</button>
+  </div>
+  <div id="vaultMarqueeBox"></div>
+  <div class="q-grid" id="qList"></div>
   <div class="q-grid" id="qList"></div>
 </div>
 
@@ -819,6 +834,9 @@ function dbGetAll(s) { return new Promise(res => { if(!db) return res([]); const
 function dbDelete(s, id) { return new Promise(res => { if(!db) return res(); const tx = db.transaction(s, "readwrite"); tx.objectStore(s).delete(id).onsuccess = () => res(); }); }
 
 function switchNav(v) {
+  if (v !== "vault" && typeof isVaultSwipeSelectMode !== "undefined" && isVaultSwipeSelectMode) {
+    toggleSwipeSelectMode(false);
+  }
   document.getElementById("viewDashboard").style.display = v === "dashboard" ? "block" : "none";
   document.getElementById("viewSubjectPortal").style.display = v === "portal" ? "block" : "none";
   document.getElementById("viewVault").style.display = v === "vault" ? "block" : "none";
@@ -887,13 +905,23 @@ function performCheckin(minutesToAdd = 0, forceCheckin = true) {
   renderCheckinStatus();
 }
 
+function isQuestionDueForDailyAttack(q, today) {
+  if (q.status === '🟢 已斩杀') return false;
+  const itemCreateDate = q.createDate || (q.createdAt ? q.createdAt.slice(0, 10) : "");
+  if (itemCreateDate === today) return false; // 当天新增的错题次日开始攻坚
+  const sub = q.subject || 'math';
+  // 语文、英语支持每天反复攻坚多次；数学保持每天攻坚一次
+  if (sub === 'math' && q.lastReviewDate === today) return false;
+  return true;
+}
+
 async function renderCheckinStatus() {
   const today = getTodayDateStr(), last = localStorage.getItem("LAST_CHECKIN_DATE");
   const streak = Number(localStorage.getItem("CHECKIN_STREAK") || 0);
   const minutes = Number(localStorage.getItem("TODAY_MINUTES_" + today) || 0);
   const weekMinutes = getThisWeekTotalMinutes();
   const qList = await dbGetAll(STORE_QUESTIONS);
-  const pending = qList.filter(q => q.status !== '🟢 已斩杀' && (q.createDate || (q.createdAt ? q.createdAt.slice(0, 10) : "")) !== today && q.lastReviewDate !== today).length;
+  const pending = qList.filter(q => isQuestionDueForDailyAttack(q, today)).length;
   const badge = document.getElementById("checkinBadge");
   badge.style.display = (last === today || pending === 0) ? "none" : "inline-block";
   document.getElementById("streakDaysText").textContent = streak;
@@ -996,39 +1024,34 @@ async function startEbbinghausDailyReview() {
   if (!all.length) { alert("题库暂无错题！"); return; }
   const today = getTodayDateStr();
 
-  // 必须不是今天刚录入的、且今天未复习过、未斩杀
-  const pending = all.filter(q => {
-    if (q.status === '🟢 已斩杀') return false;
-    const itemCreateDate = q.createDate || (q.createdAt ? q.createdAt.slice(0, 10) : "");
-    if (itemCreateDate === today) return false;
-    if (q.lastReviewDate === today) return false;
-    return true;
-  }).sort((a,b) => (a.status === '🔴 待攻克' ? -1 : 1));
+  const pending = all.filter(q => isQuestionDueForDailyAttack(q, today))
+                     .sort((a, b) => (a.status === '🔴 待攻克' ? -1 : 1));
 
-  if (pending.length > 0) {
-    launchReviewWithQuestions(pending, false);
+  if (!pending.length) {
+    alert("🎉 当前暂无待攻坚错题！\n您可以点击旁边的【🔁 温故已斩杀】随机抽查最早斩杀的10道语/英错题，或进入【错题总库】自主加练。");
     return;
   }
+  launchReviewWithQuestions(pending, false);
+}
 
-  // 语文、英语已斩杀词汇定期巩固抽查机制 (每日抽查 2~3 个)
-  const killedLangWords = all.filter(q => {
-    if (q.status !== '🟢 已斩杀') return false;
-    if (q.subject !== 'chinese' && q.subject !== 'english') return false;
-    return q.lastKilledReviewDate !== today;
+// 需求1：按已斩杀时间长短，随机抽取最早斩杀的10道语/英错题，复习后排回队尾循环
+async function startKilledLangReview() {
+  const all = await dbGetAll(STORE_QUESTIONS);
+  const killedLangWords = all.filter(q =>
+    q.status === '🟢 已斩杀' && (q.subject === 'chinese' || q.subject === 'english')
+  );
+  if (!killedLangWords.length) {
+    alert("目前还没有已斩杀的语文或英语错题哦！");
+    return;
+  }
+  killedLangWords.sort((a, b) => {
+    const tA = new Date(a.killedReviewAt || a.killedAt || a.updatedAt || a.createdAt || 0).getTime();
+    const tB = new Date(b.killedReviewAt || b.killedAt || b.updatedAt || b.createdAt || 0).getTime();
+    return tA - tB;
   });
-
-  if (killedLangWords.length > 0) {
-    const sampleCount = Math.min(3, killedLangWords.length);
-    const shuffled = [...killedLangWords].sort(() => 0.5 - Math.random());
-    const checkQueue = shuffled.slice(0, sampleCount);
-
-    if (confirm(`🎉 今日常规错题已全部攻坚完毕！\n\n为了强化长期记忆，系统已为您挑选了 ${sampleCount} 个已斩杀的语文/英语词语进行温故抽查，是否立即开启温故？`)) {
-      launchReviewWithQuestions(checkQueue, true);
-    }
-    return;
-  }
-
-  alert("🎉 太棒了！今日错题攻坚与已斩杀词语温故已全部完成，其余题目留待明日攻坚！\n若想额外加练，可进入【错题总库】自由勾选复习。");
+  const earliest10 = killedLangWords.slice(0, Math.min(10, killedLangWords.length));
+  const shuffled = [...earliest10].sort(() => Math.random() - 0.5);
+  launchReviewWithQuestions(shuffled, true);
 }
 
 let isKilledCheckMode = false;
@@ -1050,7 +1073,7 @@ function renderCurrentReviewCard() {
   const total = reviewQueue.length;
   if (reviewCurrentIdx >= total) { finishSmartReview(); return; }
   const q = reviewQueue[reviewCurrentIdx], subInfo = SUBJECTS[q.subject || 'math'] || SUBJECTS.math;
-  document.getElementById("reviewProgressIndex").textContent = `进度: ${reviewCurrentIdx + 1} / ${total}`;
+  document.getElementById("reviewProgressIndex").textContent = (isKilledCheckMode ? "🔁 已斩杀循环温故: " : "进度: ") + `${reviewCurrentIdx + 1} / ${total}`;
 
   let visual = q.isWord
     ? `<div class="word-card-text" style="background:${subInfo.bg}; color:${subInfo.color}; font-size:2rem; padding:24px 10px;">${q.note}</div>`
@@ -1089,13 +1112,29 @@ async function stepReviewQuestion(st) {
   const q = reviewQueue[reviewCurrentIdx];
   if (q) {
     const today = getTodayDateStr();
+    const nowIso = new Date().toISOString();
     if (isKilledCheckMode) {
       q.lastKilledReviewDate = today;
-      if (st === '🔴 待攻克') q.status = '🟡 巩固中';
+      if (st === '🟢 已斩杀') {
+        q.status = '🟢 已斩杀';
+        q.killedReviewAt = nowIso; // 更新温故时间戳，自动排入队尾进入新循环
+        reviewKilledCount++;
+      } else {
+        q.status = st; // 答错或没掌握则降级回待攻克/巩固中
+        delete q.killedAt;
+        delete q.killedReviewAt;
+      }
     } else {
       q.status = st;
       q.lastReviewDate = today;
-      if (st === "🟢 已斩杀") reviewKilledCount++;
+      if (st === "🟢 已斩杀") {
+        q.killedAt = q.killedAt || nowIso;
+        delete q.killedReviewAt;
+        reviewKilledCount++;
+      } else {
+        delete q.killedAt;
+        delete q.killedReviewAt;
+      }
     }
 
     if (st === "🟡 巩固中") playConsolidatingSound();
@@ -1115,7 +1154,7 @@ function finishSmartReview() {
   playMissionCompleteCelebration();
   setTimeout(() => {
     alert(isKilledCheckMode
-      ? `🎉 温故抽查完成！\n\n⏱️ 本次专注时长：${m} 分钟\n已巩固 ${reviewQueue.length} 个已斩杀词汇！`
+      ? `🎉 温故循环完成！\n\n⏱️ 本次专注时长：${m} 分钟\n本次复习 ${reviewQueue.length} 题，已重新排队进入新循环！`
       : `🎉 恭喜完成错题复习打卡！\n\n⏱️ 本次专注时长：${m} 分钟\n🏆 成功斩杀题目：${reviewKilledCount} 道！`);
     vaultSelectedIdsInOrder = [];
     const btn = document.getElementById("btnVaultReviewSelected");
@@ -1131,16 +1170,16 @@ function exitSmartReview() {
   renderDashboard(); renderVault();
 }
 
-// ================= 仪表盘渲染 =================
 async function renderDashboard() {
   await renderCheckinStatus();
   renderCountdownBadges();
   const qList = await dbGetAll(STORE_QUESTIONS);
   const today = getTodayDateStr();
 
-  const mathC = qList.filter(q => (q.subject || 'math') === 'math' && q.status !== '🟢 已斩杀' && (q.createDate || (q.createdAt?q.createdAt.slice(0,10):"")) !== today && q.lastReviewDate !== today).length;
-  const chiC = qList.filter(q => q.subject === 'chinese' && q.status !== '🟢 已斩杀' && (q.createDate || (q.createdAt?q.createdAt.slice(0,10):"")) !== today && q.lastReviewDate !== today).length;
-  const engC = qList.filter(q => q.subject === 'english' && q.status !== '🟢 已斩杀' && (q.createDate || (q.createdAt?q.createdAt.slice(0,10):"")) !== today && q.lastReviewDate !== today).length;
+  const mathC = qList.filter(q => (q.subject || 'math') === 'math' && isQuestionDueForDailyAttack(q, today)).length;
+  const chiC = qList.filter(q => q.subject === 'chinese' && isQuestionDueForDailyAttack(q, today)).length;
+  const engC = qList.filter(q => q.subject === 'english' && isQuestionDueForDailyAttack(q, today)).length;
+  const killedLangC = qList.filter(q => q.status === '🟢 已斩杀' && (q.subject === 'chinese' || q.subject === 'english')).length;
 
   document.getElementById("dashboardVaultStats").innerHTML = `
     <span class="stat-pill">📐 数学: ${mathC} 题待攻克</span>
@@ -1148,7 +1187,9 @@ async function renderDashboard() {
     <span class="stat-pill">🔤 英语: ${engC} 题</span>
   `;
   const total = mathC + chiC + engC;
-  document.getElementById("btnHeroReview").textContent = `⚡ 开启今日攻坚 (${total > 0 ? '共 ' + total + ' 题' : '温故抽查'})`;
+  document.getElementById("btnHeroReview").textContent = `⚡ 开启今日攻坚 (${total > 0 ? '共 ' + total + ' 题' : '今日已清零'})`;
+  const btnKilled = document.getElementById("btnHeroKilledReview");
+  if (btnKilled) btnKilled.textContent = `🔁 温故已斩杀 (${killedLangC} 题)`;
 
   document.getElementById("subjectGridContainer").innerHTML = Object.values(SUBJECTS).map(sub => `
     <div class="subject-card" onclick="openSubjectPortal('${sub.id}')">
@@ -1804,10 +1845,102 @@ function handleVaultCheckboxChange(id, isChecked) {
 }
 
 async function startSelectedVaultReview() {
-  if (!vaultSelectedIdsInOrder.length) { alert("请先在下方勾选需要复习的错题！"); return; }
+  if (isVaultSwipeSelectMode) toggleSwipeSelectMode(false);
+  if (!vaultSelectedIdsInOrder.length) { alert("请先在下方勾选或划屏框选需要复习的错题！"); return; }
   const all = await dbGetAll(STORE_QUESTIONS);
   const qMap = new Map(all.map(q => [q.id, q]));
-  launchReviewWithQuestions(vaultSelectedIdsInOrder.map(id => qMap.get(id)).filter(Boolean));
+  launchReviewWithQuestions(vaultSelectedIdsInOrder.map(id => qMap.get(id)).filter(Boolean), false);
+}
+
+function clearVaultSelection() {
+  vaultSelectedIdsInOrder = [];
+  document.querySelectorAll(".vault-checkbox").forEach(b => b.checked = false);
+  document.getElementById("btnVaultReviewSelected").textContent = `⚡ 复习所选题 (0)`;
+}
+
+let isVaultSwipeSelectMode = false;
+function toggleSwipeSelectMode(forceState) {
+  isVaultSwipeSelectMode = (typeof forceState === "boolean") ? forceState : !isVaultSwipeSelectMode;
+  const qList = document.getElementById("qList");
+  const btn = document.getElementById("btnToggleSwipeSelect");
+  const hint = document.getElementById("vaultSwipeHint");
+  if (qList) qList.classList.toggle("swipe-select-active", isVaultSwipeSelectMode);
+  if (hint) hint.style.display = isVaultSwipeSelectMode ? "flex" : "none";
+  if (btn) {
+    if (isVaultSwipeSelectMode) {
+      btn.textContent = "✅ 划屏框选中 (点击退出)";
+      btn.style.background = "#7c3aed";
+      btn.style.color = "white";
+    } else {
+      btn.textContent = "🖐️ 划屏框选";
+      btn.style.background = "white";
+      btn.style.color = "#7c3aed";
+    }
+  }
+}
+
+function initVaultSwipeSelect() {
+  const qList = document.getElementById("qList");
+  const box = document.getElementById("vaultMarqueeBox");
+  if (!qList || !box) return;
+
+  let swipeStart = null, isSwiping = false, suppressClickUntil = 0;
+
+  qList.addEventListener("pointerdown", e => {
+    if (!isVaultSwipeSelectMode) return;
+    swipeStart = { x: e.clientX, y: e.clientY };
+    isSwiping = false;
+  });
+
+  window.addEventListener("pointermove", e => {
+    if (!swipeStart || !isVaultSwipeSelectMode) return;
+    const dx = e.clientX - swipeStart.x, dy = e.clientY - swipeStart.y;
+    if (!isSwiping && Math.hypot(dx, dy) >= 8) isSwiping = true;
+    if (!isSwiping) return;
+
+    const rx = Math.min(swipeStart.x, e.clientX), ry = Math.min(swipeStart.y, e.clientY);
+    const rw = Math.abs(dx), rh = Math.abs(dy);
+    const rx2 = rx + rw, ry2 = ry + rh;
+
+    box.style.display = "block";
+    box.style.left = rx + "px";
+    box.style.top = ry + "px";
+    box.style.width = Math.max(4, rw) + "px";
+    box.style.height = Math.max(4, rh) + "px";
+
+    qList.querySelectorAll(".q-card").forEach(card => {
+      const r = card.getBoundingClientRect();
+      const hit = (r.right >= rx && r.left <= rx2 && r.bottom >= ry && r.top <= ry2);
+      card.classList.toggle("swipe-preview-hit", hit);
+    });
+  });
+
+  const endSwipe = () => {
+    if (!swipeStart) return;
+    if (isSwiping) {
+      qList.querySelectorAll(".q-card.swipe-preview-hit").forEach(card => {
+        card.classList.remove("swipe-preview-hit");
+        const cb = card.querySelector(".vault-checkbox");
+        if (cb && !cb.checked) {
+          cb.checked = true;
+          handleVaultCheckboxChange(cb.value, true);
+        }
+      });
+      suppressClickUntil = Date.now() + 80;
+    }
+    box.style.display = "none";
+    swipeStart = null;
+    isSwiping = false;
+  };
+
+  window.addEventListener("pointerup", endSwipe);
+  window.addEventListener("pointercancel", endSwipe);
+  qList.addEventListener("click", e => {
+    if (Date.now() < suppressClickUntil) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
 }
 
 // ================= 错题列表与批量功能 =================
@@ -1886,8 +2019,16 @@ async function cycleQuestionStatus(id, cur) {
   const q = (await dbGetAll(STORE_QUESTIONS)).find(x => x.id === id); if (!q) return;
   q.status = (!cur || cur.includes("待攻克")) ? "🟡 巩固中" : (cur.includes("巩固") ? "🟢 已斩杀" : "🔴 待攻克");
   if (q.status === "🟡 巩固中") playConsolidatingSound();
-  if (q.status === "🟢 已斩杀") playKilledVictorySound();
+  if (q.status === "🟢 已斩杀") {
+    q.killedAt = q.killedAt || new Date().toISOString();
+    delete q.killedReviewAt;
+    playKilledVictorySound();
+  } else {
+    delete q.killedAt;
+    delete q.killedReviewAt;
+  }
   await dbAdd(STORE_QUESTIONS, q); performCheckin(1, true); renderVault();
+  if (document.getElementById("viewSubjectPortal").style.display === "block") renderSubjectPortal();
 }
 
 function toggleSelectAllVault() {
@@ -1946,6 +2087,12 @@ async function saveCurrentEditingQuestion() {
   q.note = document.getElementById("editQNote").value.trim();
   q.ans = document.getElementById("editQAns").value.trim();
   q.customExtension = document.getElementById("editQExt").value.trim();
+  if (q.status === "🟢 已斩杀") {
+    q.killedAt = q.killedAt || new Date().toISOString();
+  } else {
+    delete q.killedAt;
+    delete q.killedReviewAt;
+  }
   q.updatedAt = new Date().toISOString();
   await dbAdd(STORE_QUESTIONS, q); 
   closeAllModals();
@@ -2854,6 +3001,7 @@ window.onload = async () => {
   await initDB();
   renderDashboard();
   initActiveTimeTracker();
+  initVaultSwipeSelect();
   document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', e => {
     if (e.target === o) o.classList.remove('active');
   }));
