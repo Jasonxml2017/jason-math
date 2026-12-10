@@ -6,13 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>智学多学科管家 & 错题生词本</title>
 
-<!-- 核心引擎 CDN -->
+<!-- 核心引擎 CDN（锁定稳定版本） -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
-<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
 
 <style>
   :root {
@@ -21,7 +20,7 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "PingFang SC", sans-serif; background: var(--bg); color: var(--text); padding-bottom: 60px; }
-  header { background: rgba(255,255,255,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+  header { background: rgba(255,255,255,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; flex-wrap: wrap; gap: 8px; }
   .brand { display: flex; align-items: center; gap: 8px; font-size: 1.15rem; font-weight: 800; cursor: pointer; }
   .nav-tabs { display: flex; gap: 6px; }
   .nav-tab { padding: 6px 14px; border-radius: 20px; font-size: 0.88rem; font-weight: 700; cursor: pointer; color: #64748b; transition: 0.2s; }
@@ -29,6 +28,7 @@
   .header-actions { display: flex; gap: 6px; align-items: center; }
   .btn { border: none; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: 0.2s; }
   .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
   .btn-primary { background: var(--primary); color: white; }
   .btn-success { background: var(--success); color: white; }
   .btn-danger { background: #fee2e2; color: var(--danger); }
@@ -40,9 +40,11 @@
   .greeting-banner { display: flex; justify-content: space-between; align-items: center; background: white; border: 1px solid var(--border); border-radius: 16px; padding: 18px 22px; margin-bottom: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.02); flex-wrap: wrap; gap: 12px; }
   .checkin-status-bar { display: flex; align-items: center; gap: 12px; font-size: 0.85rem; flex-wrap: wrap; }
   .checkin-badge-todo { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 3px 10px; border-radius: 12px; font-weight: 700; }
+  .countdown-container { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .countdown-badge { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
 
   .hero-vault-card { background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%); color: white; border-radius: 18px; padding: 24px; margin-bottom: 24px; box-shadow: 0 10px 25px rgba(124,58,237,0.2); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+  .hero-vault-stats { display: flex; gap: 8px; flex-wrap: wrap; }
   .stat-pill { background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 12px; font-size: 0.85rem; }
 
   .subject-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; margin-bottom: 30px; }
@@ -57,19 +59,16 @@
   .filter-chip.active { background: #0f172a; color: white; }
 
   .q-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
-  .q-card { background: white; border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; position: relative; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
-  #qList.swipe-select-active, #qList.swipe-select-active * {
-    touch-action: none; user-select: none; -webkit-user-select: none;
-    -webkit-user-drag: none; -webkit-touch-callout: none;
-  }
-  #qList.swipe-select-active { cursor: crosshair; }
-  #qList.swipe-select-active .q-card { user-select: none; -webkit-user-select: none; }
+  .exam-grid { display: flex; flex-direction: column; gap: 12px; }
+  .q-card { background: white; border: 1.5px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; position: relative; box-shadow: 0 2px 8px rgba(0,0,0,0.02); cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s, background 0.15s; user-select: none; -webkit-user-select: none; }
+  .q-card.is-selected { border-color: #7c3aed; box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.22); background: #faf5ff; }
   .q-card.swipe-preview-hit { box-shadow: 0 0 0 3px #7c3aed !important; background: #f5f3ff !important; }
-  #vaultSwipeHint { display: none; background: #f5f3ff; border: 1.5px solid #c4b5fd; color: #5b21b6; padding: 8px 14px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; margin-bottom: 12px; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  #qList { touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  #qList.is-marquee-dragging, #qList.is-marquee-dragging * { touch-action: none !important; }
   #vaultMarqueeBox { display: none; position: fixed; border: 2px dashed #7c3aed; background: rgba(124, 58, 237, 0.16); border-radius: 8px; pointer-events: none; z-index: 950; }
-  .q-img-wrap { width: 100%; max-height: 240px; overflow: hidden; background: #f8fafc; border-radius: 8px; margin: 8px 0; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; }
-  .q-img-wrap img { max-width: 100%; max-height: 240px; object-fit: contain; }
-  .word-card-text { font-size: 1.5rem; font-weight: 800; text-align: center; padding: 18px 10px; border-radius: 8px; margin: 8px 0 4px; letter-spacing: 1px; cursor: pointer; }
+  .q-img-wrap { width: 100%; max-height: 240px; overflow: hidden; background: #f8fafc; border-radius: 8px; margin: 8px 0; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; }
+  .q-img-wrap img { max-width: 100%; max-height: 240px; object-fit: contain; pointer-events: none; }
+  .word-card-text { font-size: 1.5rem; font-weight: 800; text-align: center; padding: 18px 10px; border-radius: 8px; margin: 8px 0 4px; letter-spacing: 1px; }
   .card-extension-badge { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 8px 12px; font-size: 0.88rem; color: #166534; margin: 6px 0 10px; line-height: 1.45; }
 
   /* 考场全屏视图 */
@@ -81,10 +80,10 @@
   .exam-right-sheet { width: 360px; background: white; overflow-y: auto; padding: 16px; border-left: 1px solid var(--border); }
   @media (max-width: 768px) { .exam-body { flex-direction: column; } .exam-left-paper { flex: 1; max-height: 60vh; } .exam-right-sheet { width: 100%; max-height: 40vh; } }
   .zoom-floating-bar { position: sticky; bottom: 12px; margin: 0 auto; width: fit-content; background: rgba(15,23,42,0.85); backdrop-filter: blur(8px); padding: 6px 12px; border-radius: 24px; display: flex; align-items: center; gap: 8px; z-index: 30; }
-  
+
   #snipTopBanner { display: none; background: #fef08a; color: #854d0e; padding: 8px 16px; font-size: 0.88rem; font-weight: bold; border-bottom: 2px solid #eab308; justify-content: space-between; align-items: center; z-index: 100; }
   #snipConfirmBar { display: none; position: sticky; bottom: 60px; margin: 0 auto; width: fit-content; background: #0f172a; color: white; padding: 8px 18px; border-radius: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.7); z-index: 120; gap: 10px; align-items: center; flex-wrap: wrap; }
-  
+
   .bubble-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 20px; }
   .bubble-item { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 6px; text-align: center; }
   .bubble-btn { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid #cbd5e1; font-size: 0.75rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; background: white; }
@@ -126,7 +125,7 @@
   .reader-top-bar { background: #f5efe6; border-bottom: 1px solid #e7dfd5; padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
   .reader-content-body { flex: 1; overflow-y: auto; padding: 25px 20px; display: flex; justify-content: center; }
   .reader-paper { width: 100%; max-width: 820px; font-size: 1.15rem; line-height: 2.0; color: #292524; }
-  
+
   .reading-progress-card { background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 12px; padding: 12px 16px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
   .progress-slider-wrap { flex: 1; min-width: 200px; display: flex; align-items: center; gap: 10px; }
   .progress-slider-wrap input[type=range] { flex: 1; cursor: pointer; accent-color: #15803d; }
@@ -149,7 +148,7 @@
 <header>
   <div class="brand" onclick="switchNav('dashboard')">
     <span>🍎 智学多学科管家</span>
-   <span style="font-size:0.7rem; font-weight:bold; background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:12px;">v11.0 自由温故框选版</span>
+    <span style="font-size:0.7rem; font-weight:bold; background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:12px;">v11.2 精简直选版</span>
   </div>
   <div class="nav-tabs">
     <div class="nav-tab active" id="tabNavDashboard" onclick="switchNav('dashboard')">🏠 首页工作台</div>
@@ -183,7 +182,7 @@
 
   <div class="hero-vault-card">
     <div>
-      <span style="font-size:0.85rem; text-transform:uppercase; letter-spacing:1px; opacity:0.9;">Ebbinghaus Daily Review & Reading</span>
+      <span style="font-size:0.85rem; text-transform:uppercase; letter-spacing:1px; opacity:0.9;">Ebbinghaus Daily Review &amp; Reading</span>
       <h3 style="font-size:1.5rem; margin:4px 0 8px;">🎯 全科错题复习与课外真实精读</h3>
       <div class="hero-vault-stats" id="dashboardVaultStats">
         <span class="stat-pill">📐 数学: 0 题待攻克</span>
@@ -191,9 +190,9 @@
         <span class="stat-pill">🔤 英语: 0 题</span>
       </div>
     </div>
-<div style="display:flex; gap:10px; flex-wrap:wrap;">
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
       <button class="btn" id="btnHeroReview" style="background:white; color:#4f46e5; font-size:0.9rem; padding:8px 16px; font-weight:800;" onclick="startEbbinghausDailyReview()">⚡ 开启今日攻坚</button>
-      <button class="btn" id="btnHeroKilledReview" style="background:#f59e0b; color:white; font-size:0.9rem; padding:8px 14px; font-weight:800;" onclick="startKilledLangReview()">🔁 温故已斩杀 (0)</button>
+      <button class="btn" id="btnHeroKilledReview" style="background:#f59e0b; color:white; font-size:0.9rem; padding:8px 14px; font-weight:800;" onclick="startKilledLangReview()">🔁 温故已斩杀</button>
       <button class="btn" style="background:#059669; color:white; font-size:0.9rem; padding:8px 16px; font-weight:800;" onclick="openDailyReadingModal()">📖 每日一读 (中/英精读)</button>
       <button class="btn" style="background:rgba(255,255,255,0.2); color:white; border:1px solid rgba(255,255,255,0.4);" onclick="switchNav('vault')">错题总库</button>
     </div>
@@ -220,11 +219,10 @@
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
     <div>
       <h2 style="font-size:1.3rem;">🎯 错题复习总库</h2>
-      <p style="font-size:0.85rem; color:#64748b;">按勾选次序精准复习；支持按文件夹分类筛查（如：善思单词）</p>
+      <p style="font-size:0.85rem; color:#64748b;">点击卡片即可选中，支持鼠标拖拽或触屏横划/长按框选；按次序精准复习</p>
     </div>
-<div style="display:flex; gap:6px; flex-wrap:wrap;">
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
       <button class="btn btn-primary" id="btnVaultReviewSelected" style="background:#7c3aed;" onclick="startSelectedVaultReview()">⚡ 复习所选题 (0)</button>
-      <button class="btn btn-outline" id="btnToggleSwipeSelect" style="border-color:#7c3aed; color:#7c3aed; font-weight:700;" onclick="toggleSwipeSelectMode()">🖐️ 划屏框选</button>
       <button class="btn btn-outline" onclick="toggleSelectAllVault()">全选/反选</button>
       <button class="btn btn-outline" onclick="clearVaultSelection()">🧹 清空</button>
       <button class="btn btn-primary" style="background:#0284c7;" onclick="analyzeThinkingWithGemini()">💡 批量思路</button>
@@ -244,16 +242,12 @@
         <span class="filter-chip" onclick="setFilterStatus('🔴 待攻克')">🔴 待攻克</span>
         <span class="filter-chip" onclick="setFilterStatus('🟡 巩固中')">🟡 巩固中</span>
         <span class="filter-chip" onclick="setFilterStatus('🟢 已斩杀')">🟢 已斩杀</span>
-        <button class="btn btn-amber" id="btnVaultKilledReview" style="padding:4px 10px; font-size:0.78rem; border-radius:16px;" onclick="startKilledLangReview()">🔁 温故已斩杀10题(语/英)</button>
+        <button class="btn btn-amber" id="btnVaultKilledReview" style="padding:4px 12px; font-size:0.78rem; border-radius:16px;" onclick="startKilledLangReview()">🔁 温故已斩杀</button>
       </div>
       <label style="margin-left:auto; display:inline-flex; align-items:center; gap:5px; font-size:0.82rem; font-weight:700; cursor:pointer; color:#166534; background:#f0fdf4; border:1px solid #bbf7d0; padding:4px 10px; border-radius:16px;">
         <input type="checkbox" id="chkShowKilledVault" onchange="toggleShowKilledVault(this.checked)"> 显示已斩杀题卡
       </label>
     </div>
-  </div>
-  <div id="vaultSwipeHint">
-    <span>🖐️ 划屏框选模式已开启：直接在下方卡片上用手指拖画框（或滑过卡片）即可批量选中！</span>
-    <button class="btn btn-outline" style="padding:3px 10px; font-size:0.75rem;" onclick="toggleSwipeSelectMode(false)">退出框选并恢复滚动</button>
   </div>
   <div id="vaultMarqueeBox"></div>
   <div class="q-grid" id="qList"></div>
@@ -262,7 +256,7 @@
 <!-- 页面 4：生词好句本独立空间 -->
 <div id="vocabFullView">
   <div style="background:white; border-bottom:1px solid var(--border); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:50; flex-wrap:wrap; gap:8px;">
-    <div style="display:flex; align-items:center; gap:12px;">
+    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
       <button class="btn btn-outline" onclick="closeVocabFullScreenView()">← 返回主页</button>
       <h2 style="font-size:1.2rem; color:#b45309;">📖 我的生词好句本</h2>
       <div style="display:flex; gap:6px;">
@@ -333,12 +327,12 @@
       <button class="btn btn-success" id="runningSubmitBtn" onclick="submitRunningExam()">交卷评分</button>
     </div>
   </div>
-  
+
   <div id="snipTopBanner">
     <span id="snipBannerText">请在试卷上拖拽画框圈出题目，若跨页可点击【＋ 跨页追加】</span>
     <button class="btn btn-outline" style="padding:2px 8px; font-size:0.75rem; background:white;" onclick="exitSnippingMode()">取消截图</button>
   </div>
-  
+
   <div class="exam-body">
     <div class="exam-left-paper" id="paperGalleryContainer">
       <div id="paperContentWrapper" style="width:100%; margin:0 auto; display:flex; flex-direction:column; align-items:center; gap:16px;"></div>
@@ -355,7 +349,7 @@
         <button class="btn btn-outline" style="padding:3px 8px;" onclick="resetZoomPaper()">↺ 还原</button>
       </div>
     </div>
-    
+
     <div class="exam-right-sheet" id="examRightSheetPanel" style="display:none;">
       <div id="mcqSectionWrap">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -385,7 +379,7 @@
     <h3 style="font-size:1.15rem; margin-bottom:12px;">🏆 备考目标管理与历史归档</h3>
     <div style="font-size:0.85rem; font-weight:bold; color:#475569; margin-bottom:6px;">📌 正在进行的冲刺目标：</div>
     <div id="countdownGoalsEditorList" style="margin-bottom:14px; max-height:180px; overflow-y:auto;"></div>
-    
+
     <div style="border-top:1px dashed #cbd5e1; padding-top:10px; margin-bottom:12px;">
       <details>
         <summary style="font-size:0.85rem; font-weight:bold; color:#64748b; cursor:pointer; padding:4px 0;">🗂️ 查看已达成 / 历史归档目标 (<span id="txtArchiveGoalsCount">0</span>)</summary>
@@ -415,7 +409,7 @@
       <span id="viewModalSubjectBadge" style="font-size:0.75rem; padding:2px 8px; border-radius:10px; font-weight:bold;"></span>
     </div>
     <div id="viewModalPreviewContainer" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px; text-align:center; margin-bottom:14px; max-height:300px; overflow:auto;"></div>
-    
+
     <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:12px;">
       <div class="form-group"><label>所属学科</label><select id="editQSubject" onchange="updateEditModalModules()"></select></div>
       <div class="form-group"><label>所属年级</label><select id="editQGrade"><option value="四上">四年级上册</option><option value="四下">四年级下册</option><option value="五上">五年级上册</option><option value="五下">五年级下册</option><option value="六上">六年级上册</option><option value="六下">六年级下册</option></select></div>
@@ -428,7 +422,7 @@
     <div class="form-group"><label>题目备注 / 错字 / 标题</label><input type="text" id="editQNote"></div>
     <div class="form-group"><label>参考答案 / 纠错释义</label><input type="text" id="editQAns"></div>
     <div class="form-group" id="groupEditQExt"><label>常用拓展（组词或例句，卡片上直接温习）</label><input type="text" id="editQExt" placeholder="如：著名、名字、举世闻名"></div>
-    
+
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
       <button class="btn btn-danger" onclick="deleteCurrentEditingQuestion()">🗑️ 删除此题</button>
       <div style="display:flex; gap:8px;"><button class="btn btn-outline" onclick="closeAllModals()">关闭</button><button class="btn btn-primary" onclick="saveCurrentEditingQuestion()">💾 保存修改</button></div>
@@ -458,11 +452,11 @@
       </div>
     </div>
     <div class="form-group"><label>考点标签</label><select id="inpEntryModule"></select></div>
-    
+
     <div id="panelEntryWord">
       <div class="form-group"><label id="lblWordTitle">输入错字 / 听写词语 / 拼音</label><input type="text" id="inpWordText" style="font-size:1.1rem; font-weight:bold;"></div>
     </div>
-    
+
     <div id="panelEntryPhoto" style="display:none;">
       <div style="border:2px dashed #93c5fd; padding:15px; text-align:center; border-radius:8px; margin-bottom:10px; cursor:pointer;" onclick="document.getElementById('cameraPhotoFile').click()">
         <div id="cameraPhotoText">📸 点击拍照 / 从相册选择</div>
@@ -494,7 +488,7 @@
   <div class="modal">
     <h3 style="margin-bottom:12px;" id="modalExamTitleText">录入新试卷</h3>
     <div class="form-group"><label>试卷名称</label><input type="text" id="newExamTitle" placeholder="如：2027希望杯训练4年级"></div>
-    
+
     <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
       <div class="form-group"><label>考试限时（分钟）</label><input type="number" id="newExamDuration" value="90"></div>
       <div class="form-group">
@@ -506,12 +500,14 @@
     <div class="form-group">
       <label>1. 上传原卷题目（支持 PDF 文件或多张原卷照片）</label>
       <input type="file" id="newExamFiles" accept="image/*,.pdf,application/pdf" multiple onchange="handleExamFiles(this.files, 'paper')">
+      <div id="examFilesLoadingHint" style="display:none; font-size:0.8rem; color:#2563eb; margin-top:4px;">⏳ 正在处理图片/PDF 页面...</div>
       <div id="newExamPreview" style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;"></div>
     </div>
 
     <div class="form-group">
       <label>2. 上传参考答案 / 详细解析（支持 PDF 文件或答案照片）</label>
       <input type="file" id="newExamAnsFiles" accept="image/*,.pdf,application/pdf" multiple onchange="handleExamFiles(this.files, 'ans')">
+      <div id="examAnsFilesLoadingHint" style="display:none; font-size:0.8rem; color:#2563eb; margin-top:4px;">⏳ 正在处理答案图片/PDF 页面...</div>
       <div id="newExamAnsPreview" style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;"></div>
     </div>
 
@@ -522,7 +518,7 @@
 
     <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
       <button class="btn btn-outline" onclick="closeAllModals()">取消</button>
-      <button class="btn btn-primary" onclick="saveNewExam()">保存试卷</button>
+      <button class="btn btn-primary" id="btnSaveExam" onclick="saveNewExam()">保存试卷</button>
     </div>
   </div>
 </div>
@@ -543,10 +539,10 @@
       <input type="file" id="inpImportDocFile" accept="image/*,.pdf,.txt" onchange="handleImportDocFile(this.files[0])">
     </div>
     <div id="pdfRangeWrap" style="display:none; background:#ecfdf5; border:1px solid #a7f3d0; padding:10px; border-radius:8px; margin-bottom:10px;">
-      <div style="font-size:0.85rem; font-weight:bold; color:#065f46; margin-bottom:4px;">📑 提取跨页范围（支持 50~60 页）：</div>
+      <div style="font-size:0.85rem; font-weight:bold; color:#065f46; margin-bottom:4px;">📑 提取跨页范围（建议每次不超过 20 页，防 iPad 内存溢出）：</div>
       <div style="display:flex; align-items:center; gap:8px; font-size:0.85rem;">
         <span>从第</span><input type="number" id="inpPdfStartPage" value="1" min="1" style="width:70px; padding:4px 8px;">
-        <span>页，到第</span><input type="number" id="inpPdfEndPage" value="20" min="1" style="width:70px; padding:4px 8px;">
+        <span>页，到第</span><input type="number" id="inpPdfEndPage" value="15" min="1" style="width:70px; padding:4px 8px;">
         <span>页</span><span id="pdfTotalPageHint" style="color:#64748b; font-size:0.78rem;"></span>
       </div>
     </div>
@@ -577,7 +573,7 @@
   </div>
 </div>
 
-<!-- 7. 生词好句添加弹窗（唯一保留） -->
+<!-- 7. 生词好句添加弹窗 -->
 <div class="modal-overlay" id="addVocabModal">
   <div class="modal" style="max-width:580px;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
@@ -591,7 +587,7 @@
     <div class="form-group">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
         <label>生词 / 成语 / 好句</label>
-        <button type="button" class="btn btn-outline" style="color:#0284c7; border-color:#0284c7; padding:2px 8px; font-size:0.75rem;" onclick="fetchAiDefinitionForNewVocab()">🤖 AI 自动生成释义与造句</button>
+        <button type="button" id="btnFetchNewVocabAi" class="btn btn-outline" style="color:#0284c7; border-color:#0284c7; padding:2px 8px; font-size:0.75rem;" onclick="fetchAiDefinitionForNewVocab()">🤖 AI 自动生成释义与造句</button>
       </div>
       <input type="text" id="newVocabText" placeholder="在此输入词语或生字..." style="font-size:1.1rem; font-weight:bold;">
     </div>
@@ -618,7 +614,7 @@
         <button class="btn btn-outline" onclick="copyAnalysisText()">📋 复制</button>
       </div>
     </div>
-    
+
     <div class="ext-words-box" id="extWordsPanel" style="display:none; margin-top:10px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
         <span id="extWordsHeaderLabel" style="font-size:0.85rem; font-weight:bold; color:#166534;">📝 常用词语拓展（卡片外显）：</span>
@@ -643,15 +639,15 @@
 
 <!-- 10. Key 配置弹窗 -->
 <div class="modal-overlay" id="keyModal">
-  <div class="modal" style="max-width:400px;">
+  <div class="modal" style="max-width:420px;">
     <h3>配置 Gemini API Key</h3>
+    <p style="font-size:0.78rem; color:#64748b; margin-top:4px;">Key 仅保存在本机浏览器 localStorage 中，不会上传至任何第三方服务器。</p>
     <input type="text" id="inpApiKey" placeholder="AIzaSy..." style="width:100%; margin:10px 0;">
     <div style="display:flex; justify-content:flex-end; gap:8px;"><button class="btn btn-outline" onclick="closeAllModals()">取消</button><button class="btn btn-primary" onclick="saveApiKey()">保存</button></div>
   </div>
 </div>
 
 <script>
-// 优化后的模型队列：移除废弃代号，保留最新稳定与核心模型 [1, 2]
 const GEMINI_MODELS = [
   "gemini-3.8-flash",
   "gemini-3.6-flash",
@@ -677,6 +673,17 @@ let showKilledInVault = false;
 let db = null;
 const DB_NAME = "MathVaultDB", STORE_QUESTIONS = "questions", STORE_EXAMS = "exams", STORE_VOCAB = "vocab", STORE_ARTICLES = "articles";
 let vaultSelectedIdsInOrder = [];
+
+// ================= 安全转义与文本格式化 =================
+function escapeHtml(str) {
+  return String(str ?? "").replace(/[&<>"']/g, m => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[m]));
+}
+
+function formatSimpleBold(str) {
+  return escapeHtml(str).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+}
 
 // ================= 音效系统 =================
 let audioCtx = null;
@@ -745,10 +752,10 @@ function playMissionCompleteCelebration() {
 }
 
 // ================= 大模型请求 =================
-async function queryGemini(prompt, images = [], maxTokens = 3500, temperature = 0.25) {
+async function queryGemini(prompt, images = [], maxTokens = 3500, temperature = 0.25, preferLite = false) {
   const apiKey = localStorage.getItem("GEMINI_API_KEY");
   if (!apiKey) throw new Error("请先点击右上角【🔑 Key】配置 Gemini API Key！");
-  
+
   const parts = [{ text: prompt }];
   images.forEach(img => {
     if (img && img.startsWith("data:image")) {
@@ -757,49 +764,109 @@ async function queryGemini(prompt, images = [], maxTokens = 3500, temperature = 
     }
   });
 
-  const cachedModel = localStorage.getItem("WORKING_GEMINI_MODEL");
-  const modelQueue = (cachedModel && GEMINI_MODELS.includes(cachedModel))
-    ? [cachedModel, ...GEMINI_MODELS.filter(m => m !== cachedModel)]
-    : [...GEMINI_MODELS];
+  let modelQueue;
+  if (preferLite) {
+    modelQueue = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.6-flash", "gemini-3.8-flash"];
+  } else {
+    const cachedModel = localStorage.getItem("WORKING_GEMINI_MODEL");
+    modelQueue = (cachedModel && GEMINI_MODELS.includes(cachedModel))
+      ? [cachedModel, ...GEMINI_MODELS.filter(m => m !== cachedModel)]
+      : [...GEMINI_MODELS];
+  }
 
   let lastErr = "";
   for (const model of modelQueue) {
     try {
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contents: [{ parts }], generationConfig: { maxOutputTokens: maxTokens } })
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: { maxOutputTokens: maxTokens, temperature: temperature }
+        })
       });
-      if (!res.ok) { lastErr = `HTTP ${res.status}`; continue; }
+      if (!res.ok) {
+        let errDetail = "";
+        try {
+          const errJson = await res.json();
+          errDetail = errJson?.error?.message || "";
+        } catch(_) {}
+        lastErr = `HTTP ${res.status}${errDetail ? ': ' + errDetail : ''}`;
+        if (res.status === 400 || res.status === 401 || res.status === 403) {
+          throw new Error(`API Key 无效或权限受限 (${lastErr})`);
+        }
+        continue;
+      }
       const data = await res.json();
       const txt = data.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (txt) { localStorage.setItem("WORKING_GEMINI_MODEL", model); return txt; }
-    } catch(e) { lastErr = e.message; }
+      if (txt) {
+        if (!preferLite) localStorage.setItem("WORKING_GEMINI_MODEL", model);
+        return txt;
+      }
+    } catch(e) {
+      if (e.message.includes("API Key")) throw e;
+      lastErr = e.message;
+    }
   }
-  throw new Error(lastErr || "AI 接口无响应，请核对 API Key 是否正确");
+  throw new Error(lastErr || "AI 接口无响应，请核对 API Key 或配额是否充足");
 }
 
 function renderRichContent(el, text) {
   if (!el) return;
   if (!text) { el.innerHTML = ""; return; }
-  let cleanText = text.replace(/×/g, " \\times ").replace(/÷/g, " \\div ").replace(/·/g, " \\cdot ");
+
   const formulas = [];
-  cleanText = cleanText.replace(/(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\])/g, match => {
-    const id = formulas.length; formulas.push({ latex: match.slice(2, -2).trim(), display: true });
-    return `<katex-token data-idx="${id}"></katex-token>`;
-  });
-  cleanText = cleanText.replace(/(\$[^\$\n\r]+?\$|\\\([\s\S]*?\\\))/g, match => {
-    const isParen = match.startsWith("\\(");
-    const id = formulas.length; formulas.push({ latex: isParen ? match.slice(2, -2).trim() : match.slice(1, -1).trim(), display: false });
-    return `<katex-token data-idx="${id}"></katex-token>`;
+  const normalizeMathLatex = s => s.replace(/×/g, " \\times ").replace(/÷/g, " \\div ").replace(/·/g, " \\cdot ");
+
+  // 保护块级公式与行内公式，避免被 marked 破坏；同时避免匹配 "$5 and $10" 这种货币文本
+  let cleanText = String(text).replace(/(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\])/g, match => {
+    const id = formulas.length;
+    formulas.push({ latex: normalizeMathLatex(match.slice(2, -2).trim()), display: true });
+    return `%%KATEX_TOKEN_${id}%%`;
   });
 
-  try { el.innerHTML = marked.parse(cleanText, { breaks: true, gfm: true }); } catch(e) { el.innerHTML = cleanText.replace(/\n/g, "<br>"); }
-  el.querySelectorAll("katex-token").forEach(token => {
-    const item = formulas[parseInt(token.getAttribute("data-idx"), 10)];
-    if (!item) return;
-    const span = document.createElement("span");
-    try { katex.render(item.latex, span, { displayMode: item.display, throwOnError: false }); } catch(err) { span.textContent = item.latex; }
-    token.replaceWith(span);
+  cleanText = cleanText.replace(/(\$(?!\s)[^\$\n\r]+?(?<!\s)\$|\\\([\s\S]*?\\\))/g, match => {
+    const isParen = match.startsWith("\\(");
+    const raw = isParen ? match.slice(2, -2).trim() : match.slice(1, -1).trim();
+    const id = formulas.length;
+    formulas.push({ latex: normalizeMathLatex(raw), display: false });
+    return `%%KATEX_TOKEN_${id}%%`;
+  });
+
+  try {
+    el.innerHTML = marked.parse(cleanText, { breaks: true, gfm: true });
+  } catch(e) {
+    el.innerHTML = escapeHtml(cleanText).replace(/\n/g, "<br>");
+  }
+
+  // 安全替换回 KaTeX 渲染结果
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
+  const nodesToReplace = [];
+  let n;
+  while ((n = walker.nextNode())) {
+    if (n.nodeValue && n.nodeValue.includes("%%KATEX_TOKEN_")) {
+      nodesToReplace.push(n);
+    }
+  }
+
+  nodesToReplace.forEach(textNode => {
+    const frag = document.createDocumentFragment();
+    const parts = textNode.nodeValue.split(/(%%KATEX_TOKEN_\d+%%)/g);
+    parts.forEach(part => {
+      const m = part.match(/^%%KATEX_TOKEN_(\d+)%%$/);
+      if (m) {
+        const item = formulas[parseInt(m[1], 10)];
+        const span = document.createElement("span");
+        if (item) {
+          try { katex.render(item.latex, span, { displayMode: item.display, throwOnError: false }); }
+          catch(err) { span.textContent = item.latex; }
+        }
+        frag.appendChild(span);
+      } else if (part) {
+        frag.appendChild(document.createTextNode(part));
+      }
+    });
+    textNode.parentNode.replaceChild(frag, textNode);
   });
 }
 
@@ -832,14 +899,48 @@ async function purgeAllWmoDefaultExams() {
   }
 }
 
-function dbAdd(s, item) { return new Promise(res => { if(!db) return res(); const tx = db.transaction(s, "readwrite"); tx.objectStore(s).put(item).onsuccess = e => res(e.target.result); }); }
-function dbGetAll(s) { return new Promise(res => { if(!db) return res([]); const tx = db.transaction(s, "readonly"); tx.objectStore(s).getAll().onsuccess = e => res(e.target.result || []); }); }
-function dbDelete(s, id) { return new Promise(res => { if(!db) return res(); const tx = db.transaction(s, "readwrite"); tx.objectStore(s).delete(id).onsuccess = () => res(); }); }
+function dbAdd(s, item) {
+  return new Promise((res, rej) => {
+    if (!db) return res();
+    const tx = db.transaction(s, "readwrite");
+    const req = tx.objectStore(s).put(item);
+    req.onsuccess = e => res(e.target.result);
+    req.onerror = e => rej(e.target.error || new Error("写入数据库失败"));
+    tx.onerror = e => rej(e.target.error || new Error("事务写入失败"));
+  });
+}
+
+function dbGetAll(s) {
+  return new Promise(res => {
+    if (!db) return res([]);
+    const tx = db.transaction(s, "readonly");
+    const req = tx.objectStore(s).getAll();
+    req.onsuccess = e => res(e.target.result || []);
+    req.onerror = () => res([]);
+  });
+}
+
+function dbDelete(s, id) {
+  return new Promise((res, rej) => {
+    if (!db) return res();
+    const tx = db.transaction(s, "readwrite");
+    const req = tx.objectStore(s).delete(id);
+    req.onsuccess = () => res();
+    req.onerror = e => rej(e.target.error || new Error("删除失败"));
+  });
+}
+
+function dbClearStore(s) {
+  return new Promise((res, rej) => {
+    if (!db) return res();
+    const tx = db.transaction(s, "readwrite");
+    const req = tx.objectStore(s).clear();
+    req.onsuccess = () => res();
+    req.onerror = e => rej(e.target.error || new Error("清空失败"));
+  });
+}
 
 function switchNav(v) {
-  if (v !== "vault" && typeof isVaultSwipeSelectMode !== "undefined" && isVaultSwipeSelectMode) {
-    toggleSwipeSelectMode(false);
-  }
   document.getElementById("viewDashboard").style.display = v === "dashboard" ? "block" : "none";
   document.getElementById("viewSubjectPortal").style.display = v === "portal" ? "block" : "none";
   document.getElementById("viewVault").style.display = v === "vault" ? "block" : "none";
@@ -854,8 +955,8 @@ function switchNav(v) {
 // ================= 时长与统计 =================
 let lastActiveTimestamp = Date.now();
 function initActiveTimeTracker() {
-  const today = getTodayDateStr();
   setInterval(() => {
+    const today = getTodayDateStr();
     if (document.visibilityState === 'visible') {
       const now = Date.now(), elapsed = Math.round((now - lastActiveTimestamp) / 1000);
       if (elapsed > 0 && elapsed < 15) {
@@ -910,10 +1011,13 @@ function performCheckin(minutesToAdd = 0, forceCheckin = true) {
 
 function isQuestionDueForDailyAttack(q, today) {
   if (q.status === '🟢 已斩杀') return false;
-  const itemCreateDate = q.createDate || (q.createdAt ? q.createdAt.slice(0, 10) : "");
-  if (itemCreateDate === today) return false; // 当天新增的错题次日开始攻坚
+  let itemCreateDate = q.createDate || "";
+  if (!itemCreateDate && q.createdAt) {
+    const dt = new Date(q.createdAt);
+    itemCreateDate = isNaN(dt) ? q.createdAt.slice(0, 10) : `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+  }
+  if (itemCreateDate === today) return false;
   const sub = q.subject || 'math';
-  // 语文、英语支持每天反复攻坚多次；数学保持每天攻坚一次
   if (sub === 'math' && q.lastReviewDate === today) return false;
   return true;
 }
@@ -936,7 +1040,7 @@ async function renderCheckinStatus() {
 function promptEditMinutes() {
   const today = getTodayDateStr(), cur = Number(localStorage.getItem("TODAY_MINUTES_" + today) || 0);
   const val = prompt("修改或补录今日学习时长（分钟）：", cur);
-  if (val !== null && !isNaN(val)) {
+  if (val !== null && val.trim() !== "" && !isNaN(val)) {
     const n = Math.max(0, parseInt(val, 10));
     localStorage.setItem("TODAY_MINUTES_" + today, n);
     if (n > 0) performCheckin(0, true);
@@ -953,11 +1057,12 @@ function saveCountdownGoals(goals) { localStorage.setItem("COUNTDOWN_GOALS", JSO
 function renderCountdownBadges() {
   const goals = getCountdownGoals().filter(g => !g.isDone);
   const box = document.getElementById("countdownBadgesList");
-  if (!goals.length) { box.innerHTML = `<span class="countdown-badge" style="background:#f1f5f9; color:#64748b;">暂无冲刺目标</span>`; return; }
+  if (!goals.length) { box.innerHTML = `<span class="countdown-badge" style="background:#f1f5f9; color:#64748b; border-color:#e2e8f0;">暂无冲刺目标</span>`; return; }
   const now = new Date();
   box.innerHTML = goals.map(g => {
     const diff = Math.ceil((new Date(g.date + "T09:00:00") - now) / 86400000);
-    return `<span class="countdown-badge">${diff > 0 ? `🏆 距 ${g.title} 还有 ${diff} 天` : (diff === 0 ? `🏆 今天是 ${g.title} 比赛日！` : `🏆 ${g.title} 已到期`)}</span>`;
+    const titleSafe = escapeHtml(g.title);
+    return `<span class="countdown-badge">${diff > 0 ? `🏆 距 ${titleSafe} 还有 ${diff} 天` : (diff === 0 ? `🏆 今天是 ${titleSafe} 比赛日！` : `🏆 ${titleSafe} 已到期`)}</span>`;
   }).join('');
 }
 
@@ -970,7 +1075,7 @@ function openCountdownManageModal() {
 
   document.getElementById("countdownGoalsEditorList").innerHTML = activeGoals.length ? activeGoals.map(g => `
     <div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 12px; margin-bottom:8px;">
-      <div><b>${g.title}</b><div style="font-size:0.8rem; color:#64748b;">目标日期: ${g.date}</div></div>
+      <div><b>${escapeHtml(g.title)}</b><div style="font-size:0.8rem; color:#64748b;">目标日期: ${escapeHtml(g.date)}</div></div>
       <div style="display:flex; gap:6px;">
         <button class="btn btn-success" style="padding:4px 8px; font-size:0.75rem;" onclick="markGoalDone(${g.id})">✅ 达成归档</button>
         <button class="btn btn-danger" style="padding:4px 8px; font-size:0.75rem;" onclick="removeCountdownGoal(${g.id})">删除</button>
@@ -980,7 +1085,7 @@ function openCountdownManageModal() {
 
   document.getElementById("countdownArchiveList").innerHTML = archiveGoals.length ? archiveGoals.map(g => `
     <div style="display:flex; justify-content:space-between; align-items:center; background:#f1f5f9; border-radius:6px; padding:6px 10px; font-size:0.82rem;">
-      <span style="color:#475569;">🏅 <b>${g.title}</b> (${g.date})</span>
+      <span style="color:#475569;">🏅 <b>${escapeHtml(g.title)}</b> (${escapeHtml(g.date)})</span>
       <div style="display:flex; gap:4px;">
         <button class="btn btn-outline" style="padding:2px 6px; font-size:0.7rem;" onclick="markGoalActive(${g.id})">恢复</button>
         <button class="btn btn-danger" style="padding:2px 6px; font-size:0.7rem;" onclick="removeCountdownGoal(${g.id})">删</button>
@@ -1021,7 +1126,7 @@ function addNewCountdownGoal() {
   openCountdownManageModal();
 }
 
-// ================= 今日攻坚（当天录入不推送，次日再战） =================
+// ================= 今日攻坚 & 温故已斩杀 =================
 async function startEbbinghausDailyReview() {
   const all = await dbGetAll(STORE_QUESTIONS);
   if (!all.length) { alert("题库暂无错题！"); return; }
@@ -1037,7 +1142,6 @@ async function startEbbinghausDailyReview() {
   launchReviewWithQuestions(pending, false);
 }
 
-// 需求1：按已斩杀时间长短，随机抽取最早斩杀的10道语/英错题，复习后排回队尾循环
 async function startKilledLangReview() {
   const all = await dbGetAll(STORE_QUESTIONS);
   const killedLangWords = all.filter(q =>
@@ -1078,24 +1182,25 @@ function renderCurrentReviewCard() {
   const q = reviewQueue[reviewCurrentIdx], subInfo = SUBJECTS[q.subject || 'math'] || SUBJECTS.math;
   document.getElementById("reviewProgressIndex").textContent = (isKilledCheckMode ? "🔁 已斩杀循环温故: " : "进度: ") + `${reviewCurrentIdx + 1} / ${total}`;
 
-  let visual = q.isWord
-    ? `<div class="word-card-text" style="background:${subInfo.bg}; color:${subInfo.color}; font-size:2rem; padding:24px 10px;">${q.note}</div>`
-    : (q.img ? `<div style="text-align:center; margin:15px 0;"><img src="${q.img}" style="max-width:100%; max-height:260px; border-radius:10px;"></div>` : `<div style="padding:15px; font-size:1.1rem; font-weight:bold;">${q.note}</div>`);
+  const noteSafe = escapeHtml(q.note || '');
+  const visual = q.isWord
+    ? `<div class="word-card-text" style="background:${subInfo.bg}; color:${subInfo.color}; font-size:2rem; padding:24px 10px;">${noteSafe}</div>`
+    : (q.img ? `<div style="text-align:center; margin:15px 0;"><img src="${q.img}" style="max-width:100%; max-height:260px; border-radius:10px;"></div>` : `<div style="padding:15px; font-size:1.1rem; font-weight:bold;">${noteSafe}</div>`);
 
-  let ext = q.customExtension ? `<div class="card-extension-badge" style="margin:10px 0;"><b>📝 拓展复习：</b>${q.customExtension}</div>` : "";
+  const ext = q.customExtension ? `<div class="card-extension-badge" style="margin:10px 0;"><b>📝 拓展复习：</b>${formatSimpleBold(q.customExtension)}</div>` : "";
 
   document.getElementById("reviewStageCard").innerHTML = `
     <div>
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <span style="font-size:0.85rem; background:${subInfo.bg}; color:${subInfo.color}; padding:3px 10px; border-radius:12px; font-weight:800;">${subInfo.name} · ${q.grade || '四上'}</span>
-        <span style="font-size:0.82rem; font-weight:bold; color:#d97706;">状态: ${q.status || '🔴 待攻克'}</span>
+        <span style="font-size:0.85rem; background:${subInfo.bg}; color:${subInfo.color}; padding:3px 10px; border-radius:12px; font-weight:800;">${subInfo.name} · ${escapeHtml(q.grade || '四上')}</span>
+        <span style="font-size:0.82rem; font-weight:bold; color:#d97706;">状态: ${escapeHtml(q.status || '🔴 待攻克')}</span>
       </div>
       ${visual}
       ${ext}
       <div style="margin-top:14px;">
         <button class="btn btn-outline" style="width:100%; justify-content:center; padding:8px;" onclick="document.getElementById('reviewAnsWrap').style.display = document.getElementById('reviewAnsWrap').style.display==='none'?'block':'none'">👁️ 查看答案与思路</button>
         <div id="reviewAnsWrap" style="display:none; margin-top:10px; padding:12px; background:#f1f5f9; border-left:4px solid var(--primary); border-radius:6px;">
-          <div style="font-weight:bold; color:#16a34a;">参考答案：${q.ans || '见原题解析'}</div>
+          <div style="font-weight:bold; color:#16a34a;">参考答案：${escapeHtml(q.ans || '见原题解析')}</div>
           <div style="margin-top:4px; font-size:0.9rem;" id="reviewAnalysisInnerBox"></div>
         </div>
       </div>
@@ -1120,10 +1225,10 @@ async function stepReviewQuestion(st) {
       q.lastKilledReviewDate = today;
       if (st === '🟢 已斩杀') {
         q.status = '🟢 已斩杀';
-        q.killedReviewAt = nowIso; // 更新温故时间戳，自动排入队尾进入新循环
+        q.killedReviewAt = nowIso;
         reviewKilledCount++;
       } else {
-        q.status = st; // 答错或没掌握则降级回待攻克/巩固中
+        q.status = st;
         delete q.killedAt;
         delete q.killedReviewAt;
       }
@@ -1182,7 +1287,6 @@ async function renderDashboard() {
   const mathC = qList.filter(q => (q.subject || 'math') === 'math' && isQuestionDueForDailyAttack(q, today)).length;
   const chiC = qList.filter(q => q.subject === 'chinese' && isQuestionDueForDailyAttack(q, today)).length;
   const engC = qList.filter(q => q.subject === 'english' && isQuestionDueForDailyAttack(q, today)).length;
-  const killedLangC = qList.filter(q => q.status === '🟢 已斩杀' && (q.subject === 'chinese' || q.subject === 'english')).length;
 
   document.getElementById("dashboardVaultStats").innerHTML = `
     <span class="stat-pill">📐 数学: ${mathC} 题待攻克</span>
@@ -1191,8 +1295,9 @@ async function renderDashboard() {
   `;
   const total = mathC + chiC + engC;
   document.getElementById("btnHeroReview").textContent = `⚡ 开启今日攻坚 (${total > 0 ? '共 ' + total + ' 题' : '今日已清零'})`;
+
   const btnKilled = document.getElementById("btnHeroKilledReview");
-  if (btnKilled) btnKilled.textContent = `🔁 温故已斩杀 (${killedLangC} 题)`;
+  if (btnKilled) btnKilled.textContent = "🔁 温故已斩杀";
 
   document.getElementById("subjectGridContainer").innerHTML = Object.values(SUBJECTS).map(sub => `
     <div class="subject-card" onclick="openSubjectPortal('${sub.id}')">
@@ -1245,7 +1350,7 @@ function updateFolderDropdownOptions(selectedName) {
   const select = document.getElementById("inpEntryFolder");
   if (!select) return;
   const folders = getFoldersForSubject(currentPortalSubject);
-  select.innerHTML = folders.map(f => `<option value="${f}" ${f===selectedName?'selected':''}>📁 ${f}</option>`).join('');
+  select.innerHTML = folders.map(f => `<option value="${escapeHtml(f)}" ${f===selectedName?'selected':''}>📁 ${escapeHtml(f)}</option>`).join('');
 }
 
 let activeEntryTab = "word", activeCameraCropBase64 = "";
@@ -1255,21 +1360,21 @@ function openSubjectErrorEntryModal(sKey) {
   document.getElementById("errorEntryModalTitle").textContent = `${sub.icon} ${sub.name} · 录入错题`;
   document.getElementById("entrySuccessNotice").textContent = "";
   document.getElementById("inpEntryGrade").value = localStorage.getItem("LAST_GRADE_TAG") || "四上";
-  
+
   updateFolderDropdownOptions();
 
   const lastMod = localStorage.getItem("LAST_MODULE_" + sKey) || sub.modules[0];
-  document.getElementById("inpEntryModule").innerHTML = sub.modules.map(m => `<option value="${m}" ${m===lastMod?'selected':''}>${m}</option>`).join('');
-  document.getElementById("inpWordText").value = ""; 
+  document.getElementById("inpEntryModule").innerHTML = sub.modules.map(m => `<option value="${escapeHtml(m)}" ${m===lastMod?'selected':''}>${escapeHtml(m)}</option>`).join('');
+  document.getElementById("inpWordText").value = "";
   activeCameraCropBase64 = "";
-  document.getElementById("cropWorkspace").style.display = "none"; 
+  document.getElementById("cropWorkspace").style.display = "none";
   document.getElementById("cropZoomControls").style.display = "none";
   document.getElementById("cameraPhotoText").style.display = "block";
 
   const subTabs = document.getElementById("errorEntryModalSubtabs");
-  if (sKey === "math") { 
-    subTabs.style.display = "none"; 
-    switchErrorEntryTab("photo"); 
+  if (sKey === "math") {
+    subTabs.style.display = "none";
+    switchErrorEntryTab("photo");
   } else {
     subTabs.style.display = "flex";
     document.getElementById("tabEntryWord").innerHTML = (sKey === 'english') ? "🔤 1. 单词/短语录入" : "✍️ 1. 错字/词语录入";
@@ -1330,28 +1435,42 @@ function applyCropImageZoom() {
 
 function initInteractiveCropCanvas(canvas, img) {
   const ctx = canvas.getContext("2d");
-  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
   let isD = false, sX = 0, sY = 0;
+  const clamp = (v, max) => Math.max(0, Math.min(v, max));
 
-  canvas.onpointerdown = e => { isD = true; sX = e.offsetX; sY = e.offsetY; canvas.setPointerCapture(e.pointerId); };
+  canvas.onpointerdown = e => {
+    isD = true;
+    sX = clamp(e.offsetX, canvas.width);
+    sY = clamp(e.offsetY, canvas.height);
+    canvas.setPointerCapture(e.pointerId);
+  };
   canvas.onpointermove = e => {
     if (!isD) return;
-    const rX = Math.min(sX, e.offsetX), rY = Math.min(sY, e.offsetY);
-    const rW = Math.abs(e.offsetX - sX), rH = Math.abs(e.offsetY - sY);
-    ctx.clearRect(0,0,canvas.width,canvas.height);
+    const cx = clamp(e.offsetX, canvas.width), cy = clamp(e.offsetY, canvas.height);
+    const rX = Math.min(sX, cx), rY = Math.min(sY, cy);
+    const rW = Math.abs(cx - sX), rH = Math.abs(cy - sY);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = "rgba(37,99,235,0.25)"; ctx.fillRect(rX, rY, rW, rH);
     ctx.strokeStyle = "#2563eb"; ctx.lineWidth = 2; ctx.strokeRect(rX, rY, rW, rH);
   };
   canvas.onpointerup = e => {
-    if (!isD) return; isD = false; canvas.releasePointerCapture(e.pointerId);
-    const rX = Math.min(sX, e.offsetX), rY = Math.min(sY, e.offsetY);
-    const rW = Math.abs(e.offsetX - sX), rH = Math.abs(e.offsetY - sY);
+    if (!isD) return; isD = false;
+    try { canvas.releasePointerCapture(e.pointerId); } catch(_) {}
+    const cx = clamp(e.offsetX, canvas.width), cy = clamp(e.offsetY, canvas.height);
+    const rX = Math.min(sX, cx), rY = Math.min(sY, cy);
+    const rW = Math.abs(cx - sX), rH = Math.abs(cy - sY);
     if (rW > 20 && rH > 20) {
       const scaleX = cropNaturalWidth / canvas.width, scaleY = cropNaturalHeight / canvas.height;
-      const off = document.createElement("canvas");
-      off.width = Math.round(rW * scaleX); off.height = Math.round(rH * scaleY);
-      off.getContext("2d").drawImage(img, rX * scaleX, rY * scaleY, off.width, off.height, 0, 0, off.width, off.height);
-      activeCameraCropBase64 = off.toDataURL("image/jpeg", 0.92);
+      const sx = Math.max(0, Math.round(rX * scaleX)), sy = Math.max(0, Math.round(rY * scaleY));
+      const sw = Math.min(cropNaturalWidth - sx, Math.round(rW * scaleX));
+      const sh = Math.min(cropNaturalHeight - sy, Math.round(rH * scaleY));
+      if (sw > 0 && sh > 0) {
+        const off = document.createElement("canvas");
+        off.width = sw; off.height = sh;
+        off.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+        activeCameraCropBase64 = off.toDataURL("image/jpeg", 0.92);
+      }
     }
   };
 }
@@ -1362,15 +1481,15 @@ async function saveSubjectErrorEntry() {
   const folder = document.getElementById("inpEntryFolder").value || "默认分类";
   const today = getTodayDateStr();
 
-  localStorage.setItem("LAST_GRADE_TAG", grade); 
+  localStorage.setItem("LAST_GRADE_TAG", grade);
   localStorage.setItem("LAST_MODULE_" + currentPortalSubject, mod);
-  
-  let item = { 
+
+  let item = {
     subject: currentPortalSubject, grade, module: mod, folder,
-    status: "🔴 待攻克", 
+    status: "🔴 待攻克",
     createDate: today,
     createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString() 
+    updatedAt: new Date().toISOString()
   };
 
   if (activeEntryTab === "word" && currentPortalSubject !== "math") {
@@ -1385,7 +1504,7 @@ async function saveSubjectErrorEntry() {
   performCheckin(1, true);
   document.getElementById("entrySuccessNotice").textContent = `✅ 已成功存入【${folder}】！可继续录入下一题`;
   document.getElementById("inpWordText").value = ""; activeCameraCropBase64 = "";
-  document.getElementById("cropWorkspace").style.display = "none"; 
+  document.getElementById("cropWorkspace").style.display = "none";
   document.getElementById("cropZoomControls").style.display = "none";
   document.getElementById("cameraPhotoText").style.display = "block";
   renderSubjectPortal(); renderDashboard();
@@ -1396,19 +1515,20 @@ async function renderSubjectPortal() {
   const sub = SUBJECTS[currentPortalSubject] || SUBJECTS.math;
   document.getElementById("portalSubjectTitle").textContent = `${sub.icon} ${sub.name} · ${currentPortalSubject==='math'?'真题模考与错题空间':'日常错题空间'}`;
   document.getElementById("portalActionBtnContainer").innerHTML = (currentPortalSubject === "math")
-    ? `<div style="display:flex; gap:6px;"><button class="btn btn-primary" onclick="openUploadExamModal()">＋ 录入新试卷</button><button class="btn btn-outline" onclick="openSubjectErrorEntryModal('math')">＋ 录入错题(拍照裁剪)</button></div>`
+    ? `<div style="display:flex; gap:6px; flex-wrap:wrap;"><button class="btn btn-primary" onclick="openUploadExamModal()">＋ 录入新试卷</button><button class="btn btn-outline" onclick="openSubjectErrorEntryModal('math')">＋ 录入错题(拍照裁剪)</button></div>`
     : `<button class="btn btn-primary" style="background:${sub.color};" onclick="openSubjectErrorEntryModal('${currentPortalSubject}')">＋ 录入错题</button>`;
 
   const exams = (await dbGetAll(STORE_EXAMS)).filter(e => (e.subject || 'math') === currentPortalSubject);
   const container = document.getElementById("portalExamList");
   if (currentPortalSubject === "math") {
+    container.className = "exam-grid";
     container.innerHTML = exams.length ? exams.map(ex => {
       const mcqN = typeof ex.mcqCount !== "undefined" ? ex.mcqCount : 0;
       return `
-        <div class="exam-card" style="background:white; border:1px solid #e2e8f0; border-radius:12px; padding:16px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+        <div class="exam-card" style="background:white; border:1px solid #e2e8f0; border-radius:12px; padding:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <div>
-            <h4 style="font-size:1.05rem; margin-bottom:4px;">${ex.title}</h4>
-            <div style="font-size:0.8rem; color:#64748b; display:flex; gap:10px;">
+            <h4 style="font-size:1.05rem; margin-bottom:4px;">${escapeHtml(ex.title)}</h4>
+            <div style="font-size:0.8rem; color:#64748b; display:flex; gap:10px; flex-wrap:wrap;">
               <span>⏱ ${ex.duration}分钟</span>
               <span>📄 原卷: ${(ex.pages || []).length}页</span>
               <span>📑 答案解析: ${(ex.ansPages || []).length}页</span>
@@ -1422,8 +1542,9 @@ async function renderSubjectPortal() {
           </div>
         </div>
       `;
-    }).join('') : `<div style="grid-column:1/-1; text-align:center; padding:40px; color:#94a3b8;">暂无试卷。点击右上角【＋ 录入新试卷】上传真题与答案！</div>`;
+    }).join('') : `<div style="text-align:center; padding:40px; color:#94a3b8;">暂无试卷。点击右上角【＋ 录入新试卷】上传真题与答案！</div>`;
   } else {
+    container.className = "q-grid";
     const list = (await dbGetAll(STORE_QUESTIONS)).filter(q => q.subject === currentPortalSubject);
     container.innerHTML = list.length ? list.map(q => renderQuestionCardHtml(q)).join('') : `<div style="grid-column:1/-1; text-align:center; padding:40px; color:#94a3b8;">暂无错题。点击右上角【＋ 录入错题】！</div>`;
   }
@@ -1446,6 +1567,8 @@ function openUploadExamModal() {
   document.getElementById("newExamMcqCount").value = 0;
   document.getElementById("newExamKeys").value = "";
   document.getElementById("grpNewExamKeys").style.display = "none";
+  document.getElementById("newExamFiles").value = "";
+  document.getElementById("newExamAnsFiles").value = "";
   tempNewExamPages = []; tempNewExamAnsPages = [];
   document.getElementById("newExamPreview").innerHTML = "";
   document.getElementById("newExamAnsPreview").innerHTML = "";
@@ -1483,24 +1606,46 @@ function renderExamPreviewThumbnails() {
   `).join('');
 }
 
+function readFileAsDataUrl(file) {
+  return new Promise((res, rej) => {
+    const reader = new FileReader();
+    reader.onload = e => res(e.target.result);
+    reader.onerror = () => rej(new Error("读取图片失败"));
+    reader.readAsDataURL(file);
+  });
+}
+
 async function handleExamFiles(files, targetType) {
   const targetArr = targetType === 'paper' ? tempNewExamPages : tempNewExamAnsPages;
-  for (const file of Array.from(files)) {
-    if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
-      const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i), viewport = page.getViewport({ scale: 1.8 });
-        const canvas = document.createElement("canvas"); canvas.height = viewport.height; canvas.width = viewport.width;
-        await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
-        targetArr.push(canvas.toDataURL("image/jpeg", 0.88));
+  const hint = document.getElementById(targetType === 'paper' ? "examFilesLoadingHint" : "examAnsFilesLoadingHint");
+  const saveBtn = document.getElementById("btnSaveExam");
+  if (hint) hint.style.display = "block";
+  if (saveBtn) saveBtn.disabled = true;
+
+  try {
+    for (const file of Array.from(files)) {
+      if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+        const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+        for (let i = 1; i <= pdf.numPages; i++) {
+          if (hint) hint.textContent = `⏳ 正在转换 PDF 第 ${i} / ${pdf.numPages} 页...`;
+          const page = await pdf.getPage(i), viewport = page.getViewport({ scale: 1.6 });
+          const canvas = document.createElement("canvas"); canvas.height = viewport.height; canvas.width = viewport.width;
+          await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+          targetArr.push(canvas.toDataURL("image/jpeg", 0.85));
+        }
+      } else {
+        const dataUrl = await readFileAsDataUrl(file);
+        targetArr.push(dataUrl);
       }
-    } else {
-      const reader = new FileReader();
-      reader.onload = e => { targetArr.push(e.target.result); renderExamPreviewThumbnails(); };
-      reader.readAsDataURL(file);
+      renderExamPreviewThumbnails();
     }
+  } catch(e) {
+    alert("文件解析失败：" + e.message);
+  } finally {
+    if (hint) { hint.style.display = "none"; hint.textContent = "⏳ 正在处理图片/PDF 页面..."; }
+    if (saveBtn) saveBtn.disabled = false;
+    renderExamPreviewThumbnails();
   }
-  renderExamPreviewThumbnails();
 }
 
 async function saveNewExam() {
@@ -1508,7 +1653,7 @@ async function saveNewExam() {
   const mcqCount = Math.max(0, parseInt(document.getElementById("newExamMcqCount").value, 10) || 0);
   const keysStr = document.getElementById("newExamKeys").value.trim().toUpperCase().replace(/[^A-D]/g, '');
   if (!title) { alert("请输入试卷名称！"); return; }
-  
+
   const item = {
     title,
     subject: currentPortalSubject,
@@ -1560,11 +1705,12 @@ function renderPaperViewPages(pages) {
 
 function toggleExamAnswerDoc() {
   if (!activeExam) return;
+  if (isSnippingMode) exitSnippingMode();
   const btn = document.getElementById("btnToggleExamAnsSheet");
   isShowingExamAnsDoc = !isShowingExamAnsDoc;
   if (isShowingExamAnsDoc) {
     btn.textContent = "📑 返回看原卷";
-    btn.style.color = "#15803d";
+    btn.style.color = "#4ade80";
     renderPaperViewPages(activeExam.ansPages || []);
   } else {
     btn.textContent = "📄 对照答案解析";
@@ -1589,7 +1735,7 @@ async function startExam(examId) {
   document.getElementById("examResultPanel").style.display = "none";
   document.getElementById("aiExamGradeReport").style.display = "none";
   document.getElementById("runningSubmitBtn").style.display = "inline-flex";
-  
+
   isShowingExamAnsDoc = false;
   const btnAns = document.getElementById("btnToggleExamAnsSheet");
   btnAns.textContent = "📄 对照答案解析";
@@ -1606,7 +1752,7 @@ async function startExam(examId) {
   if (mcqCount > 0) {
     btnToggleMcq.style.display = "inline-flex";
     btnToggleMcq.textContent = `📝 填写答题卡 (${mcqCount}题)`;
-    panel.style.display = "none"; 
+    panel.style.display = "none";
     document.getElementById("mcqSectionWrap").style.display = "block";
     document.getElementById("txtMcqCountHint").textContent = mcqCount;
     document.getElementById("bubbleSheet").innerHTML = Array.from({length: mcqCount}, (_, i) => i + 1).map(num => `
@@ -1617,7 +1763,7 @@ async function startExam(examId) {
   } else {
     btnToggleMcq.style.display = "none";
     document.getElementById("mcqSectionWrap").style.display = "none";
-    panel.style.display = "none"; 
+    panel.style.display = "none";
   }
 
   examSecondsRemaining = activeExam.duration * 60; clearInterval(examTimer);
@@ -1639,26 +1785,30 @@ function submitRunningExam() {
   clearInterval(examTimer);
   document.getElementById("runningSubmitBtn").style.display = "none";
   const mcqCount = typeof activeExam.mcqCount !== "undefined" ? activeExam.mcqCount : 0;
-  
+
   let mcqScore = 0; lastWrongQuestionsToSync = [];
   const keys = activeExam.keysFull || (activeExam.keys ? activeExam.keys.replace(/[^A-D]/g, '').split('') : []);
 
   document.getElementById("examRightSheetPanel").style.display = "block";
 
   if (mcqCount > 0) {
+    if (keys.length < mcqCount) {
+      alert(`提示：本卷设置单选 ${mcqCount} 题，但仅录入了 ${keys.length} 个标准答案，未录入答案的题暂不计分。`);
+    }
     for (let i = 1; i <= mcqCount; i++) {
       const uOpt = userExamAnswers[i], cOpt = keys[i - 1] || "";
       ['A','B','C','D'].forEach(o => document.getElementById(`b-${i}-${o}`).classList.remove("selected"));
+      if (!cOpt) continue;
       if (uOpt && uOpt === cOpt) {
         mcqScore += 5;
         document.getElementById(`b-${i}-${uOpt}`).classList.add("correct");
       } else {
         if (uOpt) document.getElementById(`b-${i}-${uOpt}`).classList.add("wrong");
-        if (cOpt) document.getElementById(`b-${i}-${cOpt}`).classList.add("correct");
+        document.getElementById(`b-${i}-${cOpt}`).classList.add("correct");
         lastWrongQuestionsToSync.push({ num: i, userOpt: uOpt || "未填", correctOpt: cOpt });
       }
     }
-    document.getElementById("finalScoreText").textContent = `选择题得分：${mcqScore} / ${mcqCount * 5}`;
+    document.getElementById("finalScoreText").textContent = `选择题得分：${mcqScore} / ${keys.length * 5}`;
   } else {
     document.getElementById("finalScoreText").textContent = `答卷结束！请对照答案解析复盘`;
   }
@@ -1667,7 +1817,7 @@ function submitRunningExam() {
   const m = Math.max(1, Math.round((activeExam.duration * 60 - examSecondsRemaining) / 60));
   performCheckin(m, true);
 
-  if (mcqCount > 0 && mcqScore === mcqCount * 5) playMissionCompleteCelebration();
+  if (mcqCount > 0 && keys.length > 0 && mcqScore === keys.length * 5) playMissionCompleteCelebration();
   else playConsolidatingSound();
 
   const container = document.getElementById("wrongItemsContainer");
@@ -1675,28 +1825,35 @@ function submitRunningExam() {
     <div style="font-weight:bold; font-size:0.85rem; color:#b91c1c; margin-bottom:6px;">做错的选择题：</div>
     ${lastWrongQuestionsToSync.map(item => `
       <div style="display:flex; justify-content:space-between; align-items:center; background:#fff; border:1px solid #e2e8f0; border-radius:6px; padding:6px 10px; margin-bottom:5px;">
-        <span style="font-size:0.82rem;"><b>第 ${item.num} 题</b> (选: <span style="color:#dc2626;">${item.userOpt}</span> / 答: <span style="color:#16a34a;">${item.correctOpt}</span>)</span>
-        <button class="btn btn-primary" style="padding:4px 8px; font-size:0.75rem;" onclick="startSnipping(${item.num}, '${item.userOpt}', '${item.correctOpt}')">✂️ 截图收录</button>
+        <span style="font-size:0.82rem;"><b>第 ${item.num} 题</b> (选: <span style="color:#dc2626;">${escapeHtml(item.userOpt)}</span> / 答: <span style="color:#16a34a;">${escapeHtml(item.correctOpt)}</span>)</span>
+        <button class="btn btn-primary" style="padding:4px 8px; font-size:0.75rem;" onclick="startSnipping(${item.num}, '${escapeHtml(item.userOpt)}', '${escapeHtml(item.correctOpt)}')">✂️ 截图收录</button>
       </div>
     `).join('')}
   ` : '';
 }
 
 async function aiGradeExamFull() {
+  const btn = document.getElementById("btnAiGradeExam");
   const reportBox = document.getElementById("aiExamGradeReport");
+  if (btn) btn.disabled = true;
   reportBox.style.display = "block";
-  reportBox.innerHTML = `⏳ 正在请求 Gemini 对试卷进行综合诊断...`;
+  reportBox.innerHTML = `⏳ 正在结合原卷内容请求 Gemini 进行综合诊断...`;
   reportBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
-  const prompt = `你是一位小学数学特级教师。试卷【${activeExam.title}】：
-错选统计：${JSON.stringify(lastWrongQuestionsToSync)}。
-请直接给出客观诊断与薄弱点建议（控制在150字内，拒绝客套话）。`;
+  const attachedPages = (activeExam.pages || []).slice(0, 4);
+  const prompt = `【指令：严禁客套话，直接输出核心诊断！】
+你是一位小学四年级数学特级教师。试卷【${activeExam.title}】：
+学生错选记录：${JSON.stringify(lastWrongQuestionsToSync)}。
+${attachedPages.length ? '已附上试卷前几页原图，请严格结合原图中对应的错题题干进行分析。' : '未提供原卷图片，仅基于错题分布给出习惯与复盘建议，切勿臆造题目内容。'}
+请输出简明诊断与针对性复习建议（180字以内）。`;
 
   try {
-    const res = await queryGemini(prompt, [], 1000);
+    const res = await queryGemini(prompt, attachedPages, 1200, 0.2);
     renderRichContent(reportBox, res);
   } catch(e) {
-    reportBox.innerHTML = `<span style="color:#dc2626;">诊断失败：${e.message}</span>`;
+    reportBox.innerHTML = `<span style="color:#dc2626;">诊断失败：${escapeHtml(e.message)}</span>`;
+  } finally {
+    if (btn) btn.disabled = false;
   }
 }
 
@@ -1735,34 +1892,47 @@ function startSnipping(num, uOpt, cOpt) {
 }
 
 function initOverlayCanvasListeners(canvas) {
+  const clamp = (v, max) => Math.max(0, Math.min(v, max));
+
   canvas.addEventListener("pointerdown", e => {
     if (!isSnippingMode) return;
-    const px = e.offsetX, py = e.offsetY;
+    if (canvas.width !== canvas.offsetWidth || canvas.height !== canvas.offsetHeight) {
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+    }
+    const px = clamp(e.offsetX, canvas.width), py = clamp(e.offsetY, canvas.height);
     canvas.setPointerCapture(e.pointerId);
     snipPageIdx = Number(canvas.dataset.pageIdx);
     snipDragState = { mode: 'draw', startX: px, startY: py };
     currentSnipRect = null;
+    document.getElementById("snipConfirmBar").style.display = "none";
+    document.querySelectorAll(".crop-overlay-canvas").forEach(c => {
+      c.getContext("2d").clearRect(0, 0, c.width, c.height);
+    });
   });
 
   canvas.addEventListener("pointermove", e => {
     if (!snipDragState) return;
-    const px = e.offsetX, py = e.offsetY;
+    const px = clamp(e.offsetX, canvas.width), py = clamp(e.offsetY, canvas.height);
     const rx = Math.min(snipDragState.startX, px), ry = Math.min(snipDragState.startY, py);
     const rw = Math.abs(px - snipDragState.startX), rh = Math.abs(py - snipDragState.startY);
     currentSnipRect = { pageIdx: snipPageIdx, x: rx, y: ry, w: rw, h: rh, canvasW: canvas.offsetWidth, canvasH: canvas.offsetHeight };
-    
+
     const ctx = canvas.getContext("2d");
-    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = "rgba(37, 99, 235, 0.22)"; ctx.fillRect(rx, ry, rw, rh);
     ctx.strokeStyle = "#2563eb"; ctx.lineWidth = 2; ctx.strokeRect(rx, ry, rw, rh);
   });
 
   canvas.addEventListener("pointerup", e => {
     if (!snipDragState) return;
-    canvas.releasePointerCapture(e.pointerId);
+    try { canvas.releasePointerCapture(e.pointerId); } catch(_) {}
     snipDragState = null;
     if (currentSnipRect && currentSnipRect.w > 20 && currentSnipRect.h > 20) {
       document.getElementById("snipConfirmBar").style.display = "flex";
+    } else {
+      currentSnipRect = null;
+      canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
     }
   });
 }
@@ -1772,7 +1942,7 @@ function exitSnippingMode() {
   document.getElementById("snipTopBanner").style.display = "none";
   document.getElementById("snipConfirmBar").style.display = "none";
   document.getElementById("zoomFloatingBar").style.display = "flex";
-  document.querySelectorAll(".crop-overlay-canvas").forEach(c => { c.style.display = "none"; c.getContext("2d").clearRect(0,0,c.width,c.height); });
+  document.querySelectorAll(".crop-overlay-canvas").forEach(c => { c.style.display = "none"; c.getContext("2d").clearRect(0, 0, c.width, c.height); });
 }
 
 function extractSingleRectBase64(pageImgSrc, rect) {
@@ -1780,10 +1950,11 @@ function extractSingleRectBase64(pageImgSrc, rect) {
     const img = new Image();
     img.onload = () => {
       const sX = img.naturalWidth / rect.canvasW, sY = img.naturalHeight / rect.canvasH;
-      const cX = Math.max(0, rect.x * sX), cY = Math.max(0, rect.y * sY);
-      const cW = Math.min(img.naturalWidth - cX, rect.w * sX), cH = Math.min(img.naturalHeight - cY, rect.h * sY);
-      const off = document.createElement("canvas"); off.width = cW; off.height = cH;
-      off.getContext("2d").drawImage(img, cX, cY, cW, cH, 0, 0, cW, cH);
+      const cX = Math.max(0, Math.round(rect.x * sX)), cY = Math.max(0, Math.round(rect.y * sY));
+      const cW = Math.min(img.naturalWidth - cX, Math.round(rect.w * sX));
+      const cH = Math.min(img.naturalHeight - cY, Math.round(rect.h * sY));
+      const off = document.createElement("canvas"); off.width = Math.max(1, cW); off.height = Math.max(1, cH);
+      off.getContext("2d").drawImage(img, cX, cY, off.width, off.height, 0, 0, off.width, off.height);
       res(off.toDataURL("image/jpeg", 0.9));
     };
     img.src = pageImgSrc;
@@ -1796,7 +1967,7 @@ async function addNextCropPiece() {
   const pieceBase64 = await extractSingleRectBase64(pages[currentSnipRect.pageIdx], currentSnipRect);
   tempCropPiecesBase64.push(pieceBase64);
   currentSnipRect = null;
-  document.querySelectorAll(".crop-overlay-canvas").forEach(c => c.getContext("2d").clearRect(0,0,c.width,c.height));
+  document.querySelectorAll(".crop-overlay-canvas").forEach(c => c.getContext("2d").clearRect(0, 0, c.width, c.height));
   document.getElementById("snipConfirmBar").style.display = "none";
   alert(`✅ 已暂存第 ${tempCropPiecesBase64.length} 段！请滑动到下一页框选下半部分，最后点击【保存该题】。`);
 }
@@ -1814,8 +1985,8 @@ async function confirmSaveSnip() {
     const imgs = await Promise.all(tempCropPiecesBase64.map(s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = s; })));
     const maxW = Math.max(...imgs.map(i => i.width)), totalH = imgs.reduce((sum, i) => sum + i.height, 0);
     const off = document.createElement("canvas"); off.width = maxW; off.height = totalH;
-    const ctx = off.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0,0,maxW,totalH);
-    let cy = 0; imgs.forEach(img => { ctx.drawImage(img, (maxW - img.width)/2, cy); cy += img.height; });
+    const ctx = off.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, maxW, totalH);
+    let cy = 0; imgs.forEach(img => { ctx.drawImage(img, (maxW - img.width) / 2, cy); cy += img.height; });
     finalBase64 = off.toDataURL("image/jpeg", 0.9);
   } else if (currentSnipRect) {
     finalBase64 = await extractSingleRectBase64(pages[currentSnipRect.pageIdx], currentSnipRect);
@@ -1823,7 +1994,7 @@ async function confirmSaveSnip() {
     alert("请先画框！"); return;
   }
 
- await dbAdd(STORE_QUESTIONS, {
+  await dbAdd(STORE_QUESTIONS, {
     subject: activeExam.subject || 'math', grade: "四上",
     module: "真题错题", folder: "历年真题集", status: "🔴 待攻克",
     note: `${activeExam.title} 第${currentSnipTarget.num}题`,
@@ -1839,17 +2010,35 @@ async function confirmSaveSnip() {
   exitSnippingMode();
 }
 
-// ================= 错题总库与智能复习 =================
+// ================= 错题总库：点击卡片即选中 + 直接划屏框选 =================
+function syncSelectedCardStyles(id, isSelected) {
+  document.querySelectorAll(`.q-card[data-qid="${id}"]`).forEach(card => {
+    card.classList.toggle("is-selected", isSelected);
+    const cb = card.querySelector(".vault-checkbox");
+    if (cb) cb.checked = isSelected;
+  });
+}
+
 function handleVaultCheckboxChange(id, isChecked) {
   id = Number(id);
-  if (isChecked) { if (!vaultSelectedIdsInOrder.includes(id)) vaultSelectedIdsInOrder.push(id); }
-  else { vaultSelectedIdsInOrder = vaultSelectedIdsInOrder.filter(x => x !== id); }
+  if (isChecked) {
+    if (!vaultSelectedIdsInOrder.includes(id)) vaultSelectedIdsInOrder.push(id);
+  } else {
+    vaultSelectedIdsInOrder = vaultSelectedIdsInOrder.filter(x => x !== id);
+  }
+  syncSelectedCardStyles(id, isChecked);
   document.getElementById("btnVaultReviewSelected").textContent = `⚡ 复习所选题 (${vaultSelectedIdsInOrder.length})`;
 }
 
+function onQuestionCardClick(event, id) {
+  if (event.target.closest("button, input, select, textarea, a, .status-cycle-btn")) return;
+  id = Number(id);
+  const nextState = !vaultSelectedIdsInOrder.includes(id);
+  handleVaultCheckboxChange(id, nextState);
+}
+
 async function startSelectedVaultReview() {
-  if (isVaultSwipeSelectMode) toggleSwipeSelectMode(false);
-  if (!vaultSelectedIdsInOrder.length) { alert("请先在下方勾选或划屏框选需要复习的错题！"); return; }
+  if (!vaultSelectedIdsInOrder.length) { alert("请先点击或划屏框选需要复习的错题！\n（提示：点击卡片即可直接选中，在下面拖拽/横划也可批量框选）"); return; }
   const all = await dbGetAll(STORE_QUESTIONS);
   const qMap = new Map(all.map(q => [q.id, q]));
   launchReviewWithQuestions(vaultSelectedIdsInOrder.map(id => qMap.get(id)).filter(Boolean), false);
@@ -1858,28 +2047,8 @@ async function startSelectedVaultReview() {
 function clearVaultSelection() {
   vaultSelectedIdsInOrder = [];
   document.querySelectorAll(".vault-checkbox").forEach(b => b.checked = false);
+  document.querySelectorAll(".q-card.is-selected").forEach(c => c.classList.remove("is-selected"));
   document.getElementById("btnVaultReviewSelected").textContent = `⚡ 复习所选题 (0)`;
-}
-
-let isVaultSwipeSelectMode = false;
-function toggleSwipeSelectMode(forceState) {
-  isVaultSwipeSelectMode = (typeof forceState === "boolean") ? forceState : !isVaultSwipeSelectMode;
-  const qList = document.getElementById("qList");
-  const btn = document.getElementById("btnToggleSwipeSelect");
-  const hint = document.getElementById("vaultSwipeHint");
-  if (qList) qList.classList.toggle("swipe-select-active", isVaultSwipeSelectMode);
-  if (hint) hint.style.display = isVaultSwipeSelectMode ? "flex" : "none";
-  if (btn) {
-    if (isVaultSwipeSelectMode) {
-      btn.textContent = "✅ 划屏框选中 (点击退出)";
-      btn.style.background = "#7c3aed";
-      btn.style.color = "white";
-    } else {
-      btn.textContent = "🖐️ 划屏框选";
-      btn.style.background = "white";
-      btn.style.color = "#7c3aed";
-    }
-  }
 }
 
 function initVaultSwipeSelect() {
@@ -1887,66 +2056,140 @@ function initVaultSwipeSelect() {
   const box = document.getElementById("vaultMarqueeBox");
   if (!qList || !box) return;
 
-  let swipeStart = null, isSwiping = false, suppressClickUntil = 0;
+  let suppressClickUntil = 0;
 
-  qList.addEventListener("pointerdown", e => {
-    if (!isVaultSwipeSelectMode) return;
-    swipeStart = { x: e.clientX, y: e.clientY };
-    isSwiping = false;
-  });
-
-  window.addEventListener("pointermove", e => {
-    if (!swipeStart || !isVaultSwipeSelectMode) return;
-    const dx = e.clientX - swipeStart.x, dy = e.clientY - swipeStart.y;
-    if (!isSwiping && Math.hypot(dx, dy) >= 8) isSwiping = true;
-    if (!isSwiping) return;
-
-    const rx = Math.min(swipeStart.x, e.clientX), ry = Math.min(swipeStart.y, e.clientY);
-    const rw = Math.abs(dx), rh = Math.abs(dy);
+  const updateMarqueeBox = (sx, sy, cx, cy) => {
+    const rx = Math.min(sx, cx), ry = Math.min(sy, cy);
+    const rw = Math.abs(cx - sx), rh = Math.abs(cy - sy);
     const rx2 = rx + rw, ry2 = ry + rh;
 
     box.style.display = "block";
     box.style.left = rx + "px";
     box.style.top = ry + "px";
-    box.style.width = Math.max(4, rw) + "px";
-    box.style.height = Math.max(4, rh) + "px";
+    box.style.width = Math.max(6, rw) + "px";
+    box.style.height = Math.max(6, rh) + "px";
 
     qList.querySelectorAll(".q-card").forEach(card => {
       const r = card.getBoundingClientRect();
       const hit = (r.right >= rx && r.left <= rx2 && r.bottom >= ry && r.top <= ry2);
       card.classList.toggle("swipe-preview-hit", hit);
     });
-  });
-
-  const endSwipe = () => {
-    if (!swipeStart) return;
-    if (isSwiping) {
-      qList.querySelectorAll(".q-card.swipe-preview-hit").forEach(card => {
-        card.classList.remove("swipe-preview-hit");
-        const cb = card.querySelector(".vault-checkbox");
-        if (cb && !cb.checked) {
-          cb.checked = true;
-          handleVaultCheckboxChange(cb.value, true);
-        }
-      });
-      suppressClickUntil = Date.now() + 80;
-    }
-    box.style.display = "none";
-    swipeStart = null;
-    isSwiping = false;
   };
 
-  window.addEventListener("pointerup", endSwipe);
-  window.addEventListener("pointercancel", endSwipe);
+  const commitMarqueeSelection = () => {
+    let changed = false;
+    qList.querySelectorAll(".q-card.swipe-preview-hit").forEach(card => {
+      card.classList.remove("swipe-preview-hit");
+      const qid = Number(card.dataset.qid);
+      if (qid && !vaultSelectedIdsInOrder.includes(qid)) {
+        handleVaultCheckboxChange(qid, true);
+        changed = true;
+      }
+    });
+    if (changed) suppressClickUntil = Date.now() + 220;
+    box.style.display = "none";
+    qList.classList.remove("is-marquee-dragging");
+  };
+
+  // 1. 桌面端鼠标 & Apple Pencil 直接拖拽框选
+  let mouseDrag = null, isMouseMarquee = false;
+  qList.addEventListener("pointerdown", e => {
+    if (e.pointerType === "touch") return;
+    if (e.button !== 0) return;
+    if (e.target.closest("button, input, select, textarea, a, .status-cycle-btn")) return;
+    mouseDrag = { x: e.clientX, y: e.clientY };
+    isMouseMarquee = false;
+  });
+
+  window.addEventListener("pointermove", e => {
+    if (!mouseDrag || e.pointerType === "touch") return;
+    const dx = e.clientX - mouseDrag.x, dy = e.clientY - mouseDrag.y;
+    if (!isMouseMarquee && Math.hypot(dx, dy) >= 8) {
+      isMouseMarquee = true;
+      qList.classList.add("is-marquee-dragging");
+    }
+    if (isMouseMarquee) {
+      updateMarqueeBox(mouseDrag.x, mouseDrag.y, e.clientX, e.clientY);
+    }
+  });
+
+  const endMouseDrag = e => {
+    if (!mouseDrag || (e && e.pointerType === "touch")) return;
+    if (isMouseMarquee) {
+      commitMarqueeSelection();
+      suppressClickUntil = Date.now() + 200;
+    }
+    mouseDrag = null;
+    isMouseMarquee = false;
+  };
+  window.addEventListener("pointerup", endMouseDrag);
+  window.addEventListener("pointercancel", endMouseDrag);
+
+  // 2. iPad / 触屏：横划或长按 220ms 激活自由框选，直接竖划保持顺滑滚动
+  let touchState = null, holdTimer = null;
+  qList.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1) return;
+    if (e.target.closest("button, input, select, textarea, a, .status-cycle-btn")) return;
+    const t = e.touches[0];
+    touchState = { x: t.clientX, y: t.clientY, active: false, cancelled: false };
+    clearTimeout(holdTimer);
+    holdTimer = setTimeout(() => {
+      if (touchState && !touchState.cancelled) {
+        touchState.active = true;
+        qList.classList.add("is-marquee-dragging");
+        updateMarqueeBox(touchState.x, touchState.y, touchState.x, touchState.y);
+      }
+    }, 220);
+  }, { passive: true });
+
+  qList.addEventListener("touchmove", e => {
+    if (!touchState || touchState.cancelled || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const dx = t.clientX - touchState.x, dy = t.clientY - touchState.y;
+
+    if (!touchState.active) {
+      if (Math.hypot(dx, dy) >= 10) {
+        clearTimeout(holdTimer);
+        if (Math.abs(dx) > Math.abs(dy) * 1.15) {
+          // 横向划屏：立即进入自由框选
+          touchState.active = true;
+          qList.classList.add("is-marquee-dragging");
+        } else {
+          // 竖向滑动：交还给页面顺滑滚动
+          touchState.cancelled = true;
+          return;
+        }
+      } else {
+        return;
+      }
+    }
+
+    if (touchState.active) {
+      e.preventDefault();
+      updateMarqueeBox(touchState.x, touchState.y, t.clientX, t.clientY);
+    }
+  }, { passive: false });
+
+  const endTouchDrag = () => {
+    clearTimeout(holdTimer);
+    if (touchState && touchState.active) {
+      commitMarqueeSelection();
+      suppressClickUntil = Date.now() + 260;
+    }
+    touchState = null;
+  };
+  qList.addEventListener("touchend", endTouchDrag);
+  qList.addEventListener("touchcancel", endTouchDrag);
+
+  // 防止框选松手瞬间触发单卡反选点击
   qList.addEventListener("click", e => {
     if (Date.now() < suppressClickUntil) {
       e.preventDefault();
       e.stopPropagation();
     }
   }, true);
-  qList.addEventListener("dragstart", e => {
-    if (isVaultSwipeSelectMode) e.preventDefault();
-  });
+
+  qList.addEventListener("dragstart", e => e.preventDefault());
 }
 
 // ================= 错题列表与批量功能 =================
@@ -1971,14 +2214,16 @@ function toggleShowKilledVault(checked) { showKilledInVault = checked; renderVau
 function renderQuestionCardHtml(q) {
   const sub = SUBJECTS[q.subject || 'math'] || SUBJECTS.math;
   const isChecked = vaultSelectedIdsInOrder.includes(q.id);
-  let ext = q.customExtension ? `<div class="card-extension-badge"><b>📝 常用拓展：</b>${q.customExtension}</div>` : '';
+  const noteSafe = escapeHtml(q.note || '错题');
+  const folderSafe = q.folder ? `📁${escapeHtml(q.folder)} · ` : '';
+  const ext = q.customExtension ? `<div class="card-extension-badge"><b>📝 常用拓展：</b>${formatSimpleBold(q.customExtension)}</div>` : '';
 
   return `
-    <div class="q-card">
+    <div class="q-card ${isChecked ? 'is-selected' : ''}" data-qid="${q.id}" onclick="onQuestionCardClick(event, ${q.id})">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
         <div style="display:flex; align-items:center; gap:6px; font-weight:700;">
           <input type="checkbox" class="vault-checkbox" value="${q.id}" ${isChecked?'checked':''} onchange="handleVaultCheckboxChange(${q.id}, this.checked)" style="cursor:pointer;">
-          <span style="font-size:0.95rem; cursor:pointer;" onclick="openViewEditModal(${q.id})" title="点击查看原题与编辑">${q.note || '错题'}</span>
+          <span style="font-size:0.95rem;">${noteSafe}</span>
         </div>
         <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
           <span style="font-size:0.75rem; background:${sub.bg}; color:${sub.color}; padding:2px 8px; border-radius:10px; font-weight:bold;">${sub.name}</span>
@@ -1986,12 +2231,12 @@ function renderQuestionCardHtml(q) {
         </div>
       </div>
       ${q.isWord
-        ? `<div class="word-card-text" style="background:${sub.bg}; color:${sub.color};" onclick="openViewEditModal(${q.id})">${q.note}</div>`
-        : (q.img ? `<div class="q-img-wrap" onclick="openViewEditModal(${q.id})"><img src="${q.img}"></div>` : `<div class="word-card-text" style="background:${sub.bg}; color:${sub.color}; font-size:1.1rem;" onclick="openViewEditModal(${q.id})">${q.note || '错题'}</div>`)}
+        ? `<div class="word-card-text" style="background:${sub.bg}; color:${sub.color};">${noteSafe}</div>`
+        : (q.img ? `<div class="q-img-wrap"><img src="${q.img}" draggable="false"></div>` : `<div class="word-card-text" style="background:${sub.bg}; color:${sub.color}; font-size:1.1rem;">${noteSafe}</div>`)}
       ${ext}
       <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:#64748b; margin-bottom:8px;">
-        <span>${q.folder ? `📁${q.folder} · ` : ''}${q.grade || '四上'} · <b>${q.module || '基础考点'}</b></span>
-        <span style="cursor:pointer;" onclick="cycleQuestionStatus(${q.id}, '${q.status}')">${q.status || '🔴 待攻克'} ⟳</span>
+        <span>${folderSafe}${escapeHtml(q.grade || '四上')} · <b>${escapeHtml(q.module || '基础考点')}</b></span>
+        <span class="status-cycle-btn" style="cursor:pointer;" onclick="cycleQuestionStatus(${q.id})">${escapeHtml(q.status || '🔴 待攻克')} ⟳</span>
       </div>
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-top:auto; padding-top:8px; border-top:1px solid #e2e8f0;">
         <button class="btn btn-amber" style="justify-content:center; font-size:0.78rem;" onclick="openViewEditModal(${q.id})">🔍 原题与编辑</button>
@@ -2005,9 +2250,9 @@ async function renderFilterChips() {
   document.getElementById("filterSubjectChips").innerHTML = `<span class="filter-chip ${filterSubject===''?'active':''}" onclick="setFilterSubject('')">全部学科</span>` + Object.values(SUBJECTS).map(s => `<span class="filter-chip ${filterSubject===s.id?'active':''}" onclick="setFilterSubject('${s.id}')">${s.icon} ${s.name}</span>`).join('');
   const allQ = await dbGetAll(STORE_QUESTIONS);
   const folders = Array.from(new Set(allQ.map(q => q.folder || '默认分类').filter(Boolean)));
-  document.getElementById("filterFolderChips").innerHTML = `<span class="filter-chip ${filterFolder===''?'active':''}" onclick="setFilterFolder('')">全部文件夹</span>` + folders.map(f => `<span class="filter-chip ${filterFolder===f?'active':''}" onclick="setFilterFolder('${f}')">📁 ${f}</span>`).join('');
+  document.getElementById("filterFolderChips").innerHTML = `<span class="filter-chip ${filterFolder===''?'active':''}" onclick="setFilterFolder('')">全部文件夹</span>` + folders.map(f => `<span class="filter-chip ${filterFolder===f?'active':''}" onclick="setFilterFolder('${escapeHtml(f).replace(/'/g, "\\'")}')">📁 ${escapeHtml(f)}</span>`).join('');
   let mods = filterSubject && SUBJECTS[filterSubject] ? SUBJECTS[filterSubject].modules : Array.from(new Set(Object.values(SUBJECTS).flatMap(s => s.modules)));
-  document.getElementById("filterModuleChips").innerHTML = `<span class="filter-chip ${filterModule===''?'active':''}" onclick="setFilterModule('')">全部模块</span>` + mods.map(m => `<span class="filter-chip ${filterModule===m?'active':''}" onclick="setFilterModule('${m}')">${m}</span>`).join('');
+  document.getElementById("filterModuleChips").innerHTML = `<span class="filter-chip ${filterModule===''?'active':''}" onclick="setFilterModule('')">全部模块</span>` + mods.map(m => `<span class="filter-chip ${filterModule===m?'active':''}" onclick="setFilterModule('${escapeHtml(m)}')">${escapeHtml(m)}</span>`).join('');
   document.getElementById("filterGradeChips").innerHTML = `<span class="filter-chip ${filterGrade===''?'active':''}" onclick="setFilterGrade('')">全部年级</span>` + ["四上","四下","五上","五下","六上","六下"].map(g => `<span class="filter-chip ${filterGrade===g?'active':''}" onclick="setFilterGrade('${g}')">${g}</span>`).join('');
 }
 function setFilterSubject(s) { filterSubject = s; filterModule = ""; renderVault(); }
@@ -2021,8 +2266,9 @@ function setFilterStatus(st) {
   renderVault();
 }
 
-async function cycleQuestionStatus(id, cur) {
+async function cycleQuestionStatus(id) {
   const q = (await dbGetAll(STORE_QUESTIONS)).find(x => x.id === id); if (!q) return;
+  const cur = q.status || "";
   q.status = (!cur || cur.includes("待攻克")) ? "🟡 巩固中" : (cur.includes("巩固") ? "🟢 已斩杀" : "🔴 待攻克");
   if (q.status === "🟡 巩固中") playConsolidatingSound();
   if (q.status === "🟢 已斩杀") {
@@ -2038,9 +2284,12 @@ async function cycleQuestionStatus(id, cur) {
 }
 
 function toggleSelectAllVault() {
-  const boxes = document.querySelectorAll(".vault-checkbox");
+  const boxes = document.querySelectorAll("#qList .vault-checkbox");
   const anyUnchecked = Array.from(boxes).some(b => !b.checked);
-  boxes.forEach(b => { b.checked = anyUnchecked; handleVaultCheckboxChange(b.value, anyUnchecked); });
+  boxes.forEach(b => {
+    b.checked = anyUnchecked;
+    handleVaultCheckboxChange(b.value, anyUnchecked);
+  });
 }
 
 async function deleteSingleQuestion(id) {
@@ -2061,11 +2310,11 @@ async function openViewEditModal(id) {
   document.getElementById("viewModalSubjectBadge").textContent = sub.name;
   document.getElementById("viewModalSubjectBadge").style.background = sub.bg;
   document.getElementById("viewModalSubjectBadge").style.color = sub.color;
-  
-  document.getElementById("viewModalPreviewContainer").innerHTML = q.isWord 
-    ? `<div style="font-size:2.2rem; font-weight:800; color:${sub.color}; padding:20px 0;">${q.note}</div>` 
+
+  document.getElementById("viewModalPreviewContainer").innerHTML = q.isWord
+    ? `<div style="font-size:2.2rem; font-weight:800; color:${sub.color}; padding:20px 0;">${escapeHtml(q.note)}</div>`
     : (q.img ? `<img src="${q.img}" style="max-width:100%; max-height:280px; border-radius:6px;">` : `<div style="color:#94a3b8; padding:30px;">无原题图片</div>`);
-  
+
   document.getElementById("editQSubject").innerHTML = Object.values(SUBJECTS).map(s => `<option value="${s.id}" ${s.id===(q.subject||'math')?'selected':''}>${s.icon} ${s.name}</option>`).join('');
   document.getElementById("editQGrade").value = q.grade || "四上";
   document.getElementById("editQFolder").value = q.folder || "";
@@ -2080,7 +2329,7 @@ async function openViewEditModal(id) {
 function updateEditModalModules(selMod) {
   const subKey = document.getElementById("editQSubject").value;
   const sub = SUBJECTS[subKey] || SUBJECTS.math;
-  document.getElementById("editQModule").innerHTML = sub.modules.map(m => `<option value="${m}" ${m===selMod?'selected':''}>${m}</option>`).join('');
+  document.getElementById("editQModule").innerHTML = sub.modules.map(m => `<option value="${escapeHtml(m)}" ${m===selMod?'selected':''}>${escapeHtml(m)}</option>`).join('');
 }
 
 async function saveCurrentEditingQuestion() {
@@ -2101,7 +2350,7 @@ async function saveCurrentEditingQuestion() {
     delete q.killedReviewAt;
   }
   q.updatedAt = new Date().toISOString();
-  await dbAdd(STORE_QUESTIONS, q); 
+  await dbAdd(STORE_QUESTIONS, q);
   closeAllModals();
   renderVault(); renderDashboard();
   if (document.getElementById("viewSubjectPortal").style.display === "block") renderSubjectPortal();
@@ -2122,7 +2371,7 @@ async function deleteCurrentEditingQuestion() {
 let activeAnalysisQuestionId = null;
 
 async function analyzeSingleQuestionById(id, forceReanalyze = false) {
-  const q = (await dbGetAll(STORE_QUESTIONS)).find(x => x.id === id); 
+  const q = (await dbGetAll(STORE_QUESTIONS)).find(x => x.id === id);
   if (!q) return;
   activeAnalysisQuestionId = id;
   document.getElementById("btnReAnalyze").style.display = "inline-flex";
@@ -2149,30 +2398,33 @@ async function analyzeSingleQuestionById(id, forceReanalyze = false) {
   box.innerHTML = `⏳ 正在直连 AI 引擎，直接输出极简深度思路...`;
 
   let prompt = "";
+  let useLite = false;
   if (q.subject === "chinese") {
+    useLite = !q.img;
     prompt = `【严格指令：严禁任何问候语、自我介绍或客套废话！禁止出现"你好"、"我是特级教师"等句子，直接输出以下两个模块的正文内容！】
 针对四年级语文易错字/词语【${q.note || ''}】：
 ### 🎯 破题题眼与辨析
 [用1~2句话一针见血讲清形近字陷阱、偏旁含义、易错笔顺或常见误区]
 
 ### 📝 常用词语拓展
-[精选 3 个小学课标或生活常用词组，分行或逗号列出]
+[精选 3 个小学课标或生活常用词组，直接用顿号“、”连接输出在一行，例如：著名、名字、举世闻名]
 
 参考答案：${q.ans || '规范书写'}`;
   } else if (q.subject === "english") {
+    useLite = !q.img;
     prompt = `【严格指令：严禁任何问候语或客套废话！直接输出正文！】
 针对四年级英语单词/语法【${q.note || ''}】：
 ### 🎯 核心考点与用法
 [简洁明了说明词义、时态或固定短语搭配]
 
 ### 🗣️ 常用例句拓展
-[给出 1 个简短生活例句]
+[给出 1 个简短生活例句（纯文本即可，不要用星号加粗）]
 
 参考答案：${q.ans || ''}`;
   } else {
     prompt = `【严格指令：严禁任何问候语或客套废话！直接输出正文！】
 你是一位小学数学名师。针对错题【${q.note || ''}】：
-【规范】：涉及算式必须用标准 LaTeX（如 $x$、$\\times$、$\\div$）。
+【规范】：涉及算式与符号必须用标准 LaTeX（如 $x$、$\\times$、$\\div$）。
 ### 🎯 破题题眼
 [一句话直击模型与第一步突破口]
 
@@ -2187,23 +2439,32 @@ async function analyzeSingleQuestionById(id, forceReanalyze = false) {
 
   const imgs = q.img ? [q.img] : [];
   try {
-    const text = await queryGemini(prompt, imgs, 2500, 0.2);
+    const text = await queryGemini(prompt, imgs, 2500, 0.2, useLite);
     q.savedAnalysis = text;
 
     if (q.subject === "chinese") {
-      const match = text.match(/###\s*📝\s*常用词语拓展[\s\S]*?([\u4e00-\u9fa5、，,\s]+)/);
-      if (match && match[1]) {
-        q.customExtension = match[1].trim().replace(/\n+/g, '、').slice(0, 30);
-        document.getElementById("inpCustomExtensionWords").value = q.customExtension;
+      const secMatch = text.match(/###\s*📝\s*常用词语拓展([\s\S]*?)(?=###|$)/);
+      if (secMatch && secMatch[1]) {
+        const cleanedWords = secMatch[1]
+          .replace(/[\*\-\d\.•\[\]]/g, " ")
+          .split(/[\n、，,]+/)
+          .map(w => w.trim())
+          .filter(Boolean)
+          .join("、")
+          .slice(0, 45);
+        if (cleanedWords) {
+          q.customExtension = cleanedWords;
+          document.getElementById("inpCustomExtensionWords").value = q.customExtension;
+        }
       }
     }
-    
+
     await dbAdd(STORE_QUESTIONS, q);
     document.getElementById("analysisSourceBadge").textContent = "⚡ 已更新并保存思路";
     renderRichContent(box, text);
     renderVault();
   } catch(e) {
-    box.innerHTML = `<span style="color:#dc2626;">分析失败：${e.message}</span>`;
+    box.innerHTML = `<span style="color:#dc2626;">分析失败：${escapeHtml(e.message)}</span>`;
   }
 }
 
@@ -2224,7 +2485,7 @@ async function reAnalyzeCurrentWithGemini() {
 }
 
 async function analyzeThinkingWithGemini() {
-  if (!vaultSelectedIdsInOrder.length) { alert("请先勾选需要分析的错题！"); return; }
+  if (!vaultSelectedIdsInOrder.length) { alert("请先选择需要分析的错题！"); return; }
   const all = await dbGetAll(STORE_QUESTIONS);
   const qMap = new Map(all.map(q => [q.id, q]));
   const list = vaultSelectedIdsInOrder.map(id => qMap.get(id)).filter(Boolean);
@@ -2233,20 +2494,21 @@ async function analyzeThinkingWithGemini() {
   document.getElementById("extWordsPanel").style.display = "none";
   activeAnalysisQuestionId = null;
   document.getElementById("btnReAnalyze").style.display = "none";
+  document.getElementById("analysisSourceBadge").textContent = `批量思路 (${list.length}题)`;
   box.innerHTML = `⏳ 正在批量极速提取 ${list.length} 道错题破题第一步...`;
 
   const prompt = `【指令：严禁任何问好或客套话，直接输出结果！】
-为以下 ${list.length} 道题目分别给出极简破题要害与避坑点：\n` +
+为以下 ${list.length} 道题目分别给出极简破题要害与避坑点（数学式请用 $...$ 包裹）：\n` +
     list.map((q, i) => `【题${i+1}】学科:${q.subject||'math'}, 考点:${q.module||''}, 内容:${q.note||''} (答案:${q.ans||''})`).join('\n');
 
   try {
     const text = await queryGemini(prompt, [], 3500, 0.2);
     renderRichContent(box, text);
-  } catch(e) { box.innerHTML = `<span style="color:#dc2626;">批量分析失败：${e.message}</span>`; }
+  } catch(e) { box.innerHTML = `<span style="color:#dc2626;">批量分析失败：${escapeHtml(e.message)}</span>`; }
 }
 
 async function generateSimilarWithGemini() {
-  if (!vaultSelectedIdsInOrder.length) { alert("请先勾选需要生成变式题的错题！"); return; }
+  if (!vaultSelectedIdsInOrder.length) { alert("请先选择需要生成变式题的错题！"); return; }
   const all = await dbGetAll(STORE_QUESTIONS);
   const qMap = new Map(all.map(q => [q.id, q]));
   const list = vaultSelectedIdsInOrder.map(id => qMap.get(id)).filter(Boolean);
@@ -2255,11 +2517,11 @@ async function generateSimilarWithGemini() {
   box.innerHTML = `⏳ 正在举一反三生成变式题...`;
   try {
     const prompt = `【指令：严禁任何问好或客套话，直接输出题目与解答！】
-针对以下原题分别出 1 道举一反三变式题（标准 LaTeX 格式）：\n` +
+针对以下原题分别出 1 道举一反三变式题（数学式用标准 LaTeX $...$ 格式）：\n` +
       list.map((q, i) => `【原题${i+1}】${q.note || ''}`).join('\n');
     const text = await queryGemini(prompt, [], 3500, 0.3);
     renderRichContent(box, text);
-  } catch(e) { box.innerHTML = `<span style="color:#dc2626;">变式题生成失败：${e.message}</span>`; }
+  } catch(e) { box.innerHTML = `<span style="color:#dc2626;">变式题生成失败：${escapeHtml(e.message)}</span>`; }
 }
 
 function copyAnalysisText() { navigator.clipboard.writeText(document.getElementById("analysisOutput").innerText).then(() => alert("已复制！")); }
@@ -2307,7 +2569,7 @@ async function handleImportDocFile(file) {
       document.getElementById("pdfRangeWrap").style.display = "block";
       document.getElementById("pdfTotalPageHint").textContent = `(全刊共 ${numPages} 页)`;
       document.getElementById("inpPdfStartPage").max = numPages; document.getElementById("inpPdfEndPage").max = numPages;
-      document.getElementById("inpPdfStartPage").value = 1; document.getElementById("inpPdfEndPage").value = Math.min(20, numPages);
+      document.getElementById("inpPdfStartPage").value = 1; document.getElementById("inpPdfEndPage").value = Math.min(15, numPages);
       notice.textContent = "✅ PDF 载入成功！请输入提取页码范围。";
     } catch(err) { alert("PDF 解析失败：" + err.message); notice.style.display = "none"; }
   } else {
@@ -2318,64 +2580,78 @@ async function handleImportDocFile(file) {
 }
 
 async function startImportWholeDocument() {
+  const btn = document.getElementById("btnConfirmImportDoc");
+  if (btn && btn.disabled) return;
+
   const title = document.getElementById("inpImportDocTitle").value.trim() || "未命名精读名篇";
   const source = document.getElementById("inpImportDocSource").value.trim() || "精选名刊";
   let rawText = document.getElementById("inpImportDocText").value.trim();
   const notice = document.getElementById("importDocNotice");
 
-  let pageImagesBase64 = [], visionAiImages = [];
-  if (loadedPdfDocument) {
-    const sPage = Math.max(1, parseInt(document.getElementById("inpPdfStartPage").value, 10) || 1);
-    const ePage = Math.min(loadedPdfDocument.numPages, parseInt(document.getElementById("inpPdfEndPage").value, 10) || sPage);
-    notice.style.display = "block";
-    let extractedPagesText = [];
-
-    for (let p = sPage; p <= ePage; p++) {
-      notice.textContent = `⏳ 正在深度扫描：第 ${p} / ${ePage} 页...`;
-      const page = await loadedPdfDocument.getPage(p);
-      try {
-        const tc = await page.getTextContent();
-        const pStr = tc.items.map(it => it.str).join(" ").trim();
-        if (pStr.length > 20) extractedPagesText.push(`--- 第 ${p} 页 ---\n` + pStr);
-      } catch(e) {}
-
-      const viewport = page.getViewport({ scale: 1.1 });
-      const canvas = document.createElement("canvas"); canvas.width = viewport.width; canvas.height = viewport.height;
-      await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
-      pageImagesBase64.push(canvas.toDataURL("image/jpeg", 0.72));
-    }
-    if (extractedPagesText.length) rawText = extractedPagesText.join("\n\n");
-    if (pageImagesBase64.length <= 12) visionAiImages = [...pageImagesBase64];
-    else {
-      const step = (pageImagesBase64.length - 1) / 11;
-      for (let i = 0; i < 12; i++) visionAiImages.push(pageImagesBase64[Math.round(i * step)]);
-    }
-  } else if (pendingImportCoverImgBase64.length) {
-    pageImagesBase64 = pendingImportCoverImgBase64; visionAiImages = pendingImportCoverImgBase64;
+  if (!rawText && !loadedPdfDocument && !pendingImportCoverImgBase64.length) {
+    alert("请粘贴内容或选择 PDF/图片文件！");
+    return;
   }
 
-  if (!rawText && !pageImagesBase64.length) { alert("请粘贴内容或选择 PDF 文件！"); return; }
-  notice.textContent = `⏳ Gemini 正在整篇多模态扫描与好词好句提炼...`;
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ 扫描处理中..."; }
+  let pageImagesBase64 = [], visionAiImages = [];
 
-  const prompt = `【指令：严禁任何问好或客套话，直接输出严格 JSON】
+  try {
+    if (loadedPdfDocument) {
+      const sPage = Math.max(1, parseInt(document.getElementById("inpPdfStartPage").value, 10) || 1);
+      const ePage = Math.min(loadedPdfDocument.numPages, parseInt(document.getElementById("inpPdfEndPage").value, 10) || sPage);
+      const pageCount = ePage - sPage + 1;
+      const renderScale = pageCount > 15 ? 0.85 : 1.05;
+      notice.style.display = "block";
+      let extractedPagesText = [];
+
+      for (let p = sPage; p <= ePage; p++) {
+        notice.textContent = `⏳ 正在深度扫描：第 ${p} / ${ePage} 页...`;
+        const page = await loadedPdfDocument.getPage(p);
+        try {
+          const tc = await page.getTextContent();
+          const pStr = tc.items.map(it => it.str).join(" ").trim();
+          if (pStr.length > 20) extractedPagesText.push(`--- 第 ${p} 页 ---\n` + pStr);
+        } catch(e) {}
+
+        const viewport = page.getViewport({ scale: renderScale });
+        const canvas = document.createElement("canvas"); canvas.width = viewport.width; canvas.height = viewport.height;
+        await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+        pageImagesBase64.push(canvas.toDataURL("image/jpeg", 0.65));
+      }
+      if (extractedPagesText.length) rawText = extractedPagesText.join("\n\n");
+      // 最多均匀采样 6 张图片给视觉模型，防 iPad Safari 请求体过大崩掉
+      if (pageImagesBase64.length <= 6) visionAiImages = [...pageImagesBase64];
+      else {
+        const step = (pageImagesBase64.length - 1) / 5;
+        for (let i = 0; i < 6; i++) visionAiImages.push(pageImagesBase64[Math.round(i * step)]);
+      }
+    } else if (pendingImportCoverImgBase64.length) {
+      pageImagesBase64 = pendingImportCoverImgBase64; visionAiImages = pendingImportCoverImgBase64;
+    }
+
+    notice.style.display = "block";
+    notice.textContent = `⏳ Gemini 正在整篇多模态扫描与好词好句提炼...`;
+
+    const prompt = `【指令：严禁任何问好或客套话，直接输出严格 JSON】
 你是一位小学四年级特级语文名师。请将这连续 ${pageImagesBase64.length || 1} 页/段长文还原为适合精读的长文：
 1. 过滤条形码、价格与无关广告，完整串联各段落。
 2. 提炼 3~5 个四字雅词，给出通俗释义与四年级写作小练笔指引。
 3. 返回纯 JSON（严禁 Markdown 反引号）：
-{"title":"${title}","paragraphs":["段落1..."],"gems":[{"word":"成语","meaning":"释义","usage":"小练笔指南"}],"question":"主旨思考题","answer":"参考答案"}
+{"title":${JSON.stringify(title)},"paragraphs":["段落1..."],"gems":[{"word":"成语","meaning":"释义","usage":"小练笔指南"}],"question":"主旨思考题","answer":"参考答案"}
 ${rawText ? `\n原文参考内容：\n${rawText.slice(0, 15000)}` : ''}`;
 
-  try {
     const resText = await queryGemini(prompt, visionAiImages, 4000, 0.2);
-    const cleaned = resText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '');
+    const cleaned = resText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
     const match = cleaned.match(/\{[\s\S]*\}/);
-    if (!match) throw new Error("解析异常");
+    if (!match) throw new Error("返回 JSON 格式异常，请重试");
     const parsed = JSON.parse(match[0]);
 
     const newId = await dbAdd(STORE_ARTICLES, {
       title: parsed.title || title, source,
       galleryImages: pageImagesBase64, coverImg: pageImagesBase64[0] || "",
-      paragraphs: parsed.paragraphs || [rawText], gems: parsed.gems || [],
+      paragraphs: Array.isArray(parsed.paragraphs) && parsed.paragraphs.length ? parsed.paragraphs : [rawText],
+      gems: parsed.gems || [],
       question: parsed.question || "阅读感悟？", answer: parsed.answer || "结合实际理解。",
       progressPct: 0, createdAt: new Date().toISOString()
     });
@@ -2383,9 +2659,14 @@ ${rawText ? `\n原文参考内容：\n${rawText.slice(0, 15000)}` : ''}`;
     closeAllModals();
     alert(`🎉 成功收录《${title}》！`);
     currentReadingArticleId = newId;
-    updateReaderModeSelectUI();
-    renderCustomChineseArticle();
-  } catch(e) { alert("识别失败：" + e.message); } finally { notice.style.display = "none"; }
+    await updateReaderModeSelectUI();
+    await renderCustomChineseArticle();
+  } catch(e) {
+    alert("识别失败：" + e.message);
+  } finally {
+    notice.style.display = "none";
+    if (btn) { btn.disabled = false; btn.textContent = "🚀 开始完整扫描并收录"; }
+  }
 }
 
 async function updateReaderModeSelectUI() {
@@ -2396,7 +2677,7 @@ async function updateReaderModeSelectUI() {
     const list = await dbGetAll(STORE_ARTICLES);
     if (!list.length) { select.innerHTML = `<option value="">📭 暂无文章 (请导入)</option>`; currentReadingArticleId = null; }
     else {
-      select.innerHTML = list.map(a => `<option value="${a.id}" ${a.id===currentReadingArticleId?'selected':''}>${a.progressPct>=100?'✅':'📖'} ${a.title.slice(0, 16)}</option>`).join('');
+      select.innerHTML = list.map(a => `<option value="${a.id}" ${a.id===currentReadingArticleId?'selected':''}>${a.progressPct>=100?'✅':'📖'} ${escapeHtml(a.title.slice(0, 16))}</option>`).join('');
       if (!currentReadingArticleId || !list.find(a => a.id === currentReadingArticleId)) currentReadingArticleId = list[0].id;
     }
   } else {
@@ -2409,9 +2690,9 @@ async function updateReaderModeSelectUI() {
 
 function onReaderModeChanged() {
   const val = document.getElementById("readerModeSelect").value;
-  if (activeReaderLang === "chinese") { 
-    currentReadingArticleId = Number(val); 
-    renderCustomChineseArticle(); 
+  if (activeReaderLang === "chinese") {
+    currentReadingArticleId = Number(val);
+    renderCustomChineseArticle();
   } else {
     localStorage.setItem("READER_ENG_MODE_V10", val);
     fetchAndGenerateEnglishReading(false);
@@ -2428,9 +2709,9 @@ function openDailyReadingModal() {
   performCheckin(1, true);
 }
 
-function closeDailyReadingModal() { 
+function closeDailyReadingModal() {
   stopSpeechReading();
-  document.getElementById("dailyReadingView").style.display = "none"; 
+  document.getElementById("dailyReadingView").style.display = "none";
   hideQuickCollectBubble();
 }
 
@@ -2443,6 +2724,17 @@ function switchReaderLanguage(lang) {
     if (lang === "chinese") renderCustomChineseArticle();
     else fetchAndGenerateEnglishReading(false);
   });
+}
+
+function cleanExpiredReadingCaches(today) {
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("ENG_READING_V10_") && !k.endsWith("_" + today)) {
+        localStorage.removeItem(k);
+      }
+    }
+  } catch(e) {}
 }
 
 async function fetchAndGenerateEnglishReading(forceNew = false) {
@@ -2485,20 +2777,20 @@ JSON Format:
 {"title":"Story Title","paragraphs":["Paragraph 1 with bold **word**..."],"keywords":[{"word":"w","phonetic":"/.../","meaning":"精简中文释义"}],"question":"Question?","answer":"Answer."}`;
 
   try {
-    const raw = await queryGemini(prompt, [], 2000, 0.7);
-    const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/i, '');
+    const raw = await queryGemini(prompt, [], 2000, 0.7, true);
+    const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
     const match = cleaned.match(/\{[\s\S]*\}/);
     if (!match) throw new Error("返回格式不匹配");
-    
+
     const res = JSON.parse(match[0]);
     currentEnglishKeywordsCache = res.keywords || [];
 
-    const formattedParagraphs = res.paragraphs.map(p => {
-      return p.replace(/\*\*(.*?)\*\*/g, '<b style="color:#059669; background:#dcfce7; padding:1px 6px; border-radius:4px;">$1</b>');
+    const formattedParagraphs = (res.paragraphs || []).map(p => {
+      return escapeHtml(p).replace(/\*\*(.*?)\*\*/g, '<b style="color:#059669; background:#dcfce7; padding:1px 6px; border-radius:4px;">$1</b>');
     });
 
     const fullHtml = `
-      <h1 style="font-size:1.6rem; color:#0f172a; margin-bottom:10px; font-weight:800;">${res.title}</h1>
+      <h1 style="font-size:1.6rem; color:#0f172a; margin-bottom:10px; font-weight:800;">${escapeHtml(res.title)}</h1>
       <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:18px;">
         <span style="background:#ecfdf5; color:#065f46; padding:3px 10px; border-radius:12px; font-size:0.8rem; font-weight:bold;">${selMode.name}</span>
         <span style="font-size:0.82rem; color:#64748b; font-weight:600;">🎯 适合四年级轻松精读 (Lexile ~400L)</span>
@@ -2517,9 +2809,9 @@ JSON Format:
           ${currentEnglishKeywordsCache.map((k, idx) => `
             <div class="vocab-chip-item">
               <div>
-                <b style="font-size:1.1rem; color:#0f172a;">${k.word}</b> 
-                <span style="font-size:0.82rem; color:#64748b; margin-left:6px; font-family:monospace;">${k.phonetic || ''}</span>
-                <div style="font-size:0.88rem; color:#334155; margin-top:2px;"><b>释义：</b>${k.meaning}</div>
+                <b style="font-size:1.1rem; color:#0f172a;">${escapeHtml(k.word)}</b>
+                <span style="font-size:0.82rem; color:#64748b; margin-left:6px; font-family:monospace;">${escapeHtml(k.phonetic || '')}</span>
+                <div style="font-size:0.88rem; color:#334155; margin-top:2px;"><b>释义：</b>${escapeHtml(k.meaning)}</div>
               </div>
               <button class="btn btn-outline" style="border-color:#86efac; color:#15803d; font-size:0.8rem; font-weight:bold;" onclick="saveEnglishKeywordDirect(${idx}, this)">＋ 存入生词本</button>
             </div>
@@ -2529,18 +2821,19 @@ JSON Format:
 
       <div class="comprehension-box" style="background:#eff6ff; border-left:4px solid #2563eb; margin-top:18px;">
         <b>💡 Comprehension Question:</b>
-        <div style="margin:4px 0 8px; color:#1e3a8a;">${res.question}</div>
+        <div style="margin:4px 0 8px; color:#1e3a8a;">${escapeHtml(res.question)}</div>
         <button class="btn btn-outline" style="background:white; font-size:0.8rem; border-color:#bfdbfe;" onclick="document.getElementById('engAnsDrawer').style.display = document.getElementById('engAnsDrawer').style.display==='none'?'block':'none'">👁️ View Answer</button>
         <div id="engAnsDrawer" style="display:none; margin-top:10px; background:white; padding:10px 14px; border-radius:8px; color:#15803d; font-weight:600; font-size:0.9rem; line-height:1.6; border:1px solid #bbf7d0;">
-          ${res.answer}
+          ${escapeHtml(res.answer)}
         </div>
       </div>
     `;
 
-    localStorage.setItem(cacheKey, JSON.stringify({ html: fullHtml, keywords: currentEnglishKeywordsCache }));
+    cleanExpiredReadingCaches(today);
+    try { localStorage.setItem(cacheKey, JSON.stringify({ html: fullHtml, keywords: currentEnglishKeywordsCache })); } catch(_) {}
     container.innerHTML = fullHtml;
   } catch(e) {
-    container.innerHTML = `<div style="text-align:center; padding:40px; color:#dc2626;"><h3>⚠️ 获取失败：${e.message}</h3><button class="btn btn-primary" style="margin-top:12px;" onclick="fetchAndGenerateEnglishReading(true)">🔄 重新获取</button></div>`;
+    container.innerHTML = `<div style="text-align:center; padding:40px; color:#dc2626;"><h3>⚠️ 获取失败：${escapeHtml(e.message)}</h3><button class="btn btn-primary" style="margin-top:12px;" onclick="fetchAndGenerateEnglishReading(true)">🔄 重新获取</button></div>`;
   }
 }
 
@@ -2584,12 +2877,12 @@ async function renderCustomChineseArticle() {
       </div>
       <div style="display:flex; gap:6px;">
         <button class="btn btn-outline" style="background:white; font-size:0.78rem;" onclick="promptRenameArticle(${art.id})">✏️ 重命名</button>
-        <button class="btn btn-success" style="padding:4px 10px; font-size:0.78rem;" onclick="saveArticleProgress(${art.id}, 100); renderCustomChineseArticle();">🎯 标记读完(100%)</button>
+        <button class="btn btn-success" style="padding:4px 10px; font-size:0.78rem;" onclick="markArticleComplete(${art.id})">🎯 标记读完(100%)</button>
       </div>
     </div>
 
-    <h1 style="font-size:1.65rem; color:#0f172a; margin-bottom:10px; font-weight:800;">${art.title}</h1>
-    <div style="font-size:0.82rem; color:#78716c; margin-bottom:16px;">来源: <b>${art.source}</b></div>
+    <h1 style="font-size:1.65rem; color:#0f172a; margin-bottom:10px; font-weight:800;">${escapeHtml(art.title)}</h1>
+    <div style="font-size:0.82rem; color:#78716c; margin-bottom:16px;">来源: <b>${escapeHtml(art.source)}</b></div>
 
     ${images.length ? `
       <div style="background:#f1f5f9; border-radius:12px; padding:12px; margin-bottom:18px;">
@@ -2606,25 +2899,31 @@ async function renderCustomChineseArticle() {
     ` : ''}
 
     <div style="font-size:1.15rem; line-height:2.0; color:#292524;" id="readingParagraphsContent">
-      ${art.paragraphs.map(p => `<p style="margin-bottom:16px; text-indent:2em;">${p}</p>`).join('')}
+      ${(art.paragraphs || []).map(p => `<p style="margin-bottom:16px; text-indent:2em;">${escapeHtml(p)}</p>`).join('')}
     </div>
 
     <div class="comprehension-box">
       <div style="font-size:1.05rem; font-weight:bold; color:#b45309; margin-bottom:12px;">💎 佳词好句深度赏析与练笔指引</div>
       <div style="display:flex; flex-direction:column; gap:12px;">
         ${(art.gems || []).map((g, idx) => `
-          <div style="background:white; border-radius:8px; padding:12px 14px; border:1px solid #fed7aa; display:flex; justify-content:space-between; align-items:flex-start;">
+          <div style="background:white; border-radius:8px; padding:12px 14px; border:1px solid #fed7aa; display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
             <div>
-              <div style="font-weight:bold; font-size:1.05rem; color:#9a3412;">【${g.word}】</div>
-              <div style="font-size:0.88rem; color:#475569; margin:4px 0;"><b>释义：</b>${g.meaning}</div>
-              <div style="font-size:0.88rem; color:#15803d;">✍️ <b>小练笔：</b>${g.usage}</div>
+              <div style="font-weight:bold; font-size:1.05rem; color:#9a3412;">【${escapeHtml(g.word)}】</div>
+              <div style="font-size:0.88rem; color:#475569; margin:4px 0;"><b>释义：</b>${escapeHtml(g.meaning)}</div>
+              <div style="font-size:0.88rem; color:#15803d;">✍️ <b>小练笔：</b>${escapeHtml(g.usage)}</div>
             </div>
-            <button class="btn btn-outline" style="border-color:#f97316; color:#c2410c; padding:3px 8px; font-size:0.75rem;" onclick="collectGemToVocabBook(${art.id}, ${idx}, this)">＋ 存入好词本</button>
+            <button class="btn btn-outline" style="border-color:#f97316; color:#c2410c; padding:3px 8px; font-size:0.75rem; flex-shrink:0;" onclick="collectGemToVocabBook(${art.id}, ${idx}, this)">＋ 存入好词本</button>
           </div>
         `).join('')}
       </div>
     </div>
   `;
+}
+
+async function markArticleComplete(id) {
+  await saveArticleProgress(id, 100);
+  await updateReaderModeSelectUI();
+  await renderCustomChineseArticle();
 }
 
 async function saveArticleProgress(id, val) {
@@ -2635,6 +2934,7 @@ async function saveArticleProgress(id, val) {
     if (art.progressPct >= 100) { playKilledVictorySound(); performCheckin(1, true); }
   }
 }
+
 async function collectGemToVocabBook(artId, gemIdx, btn) {
   const art = (await dbGetAll(STORE_ARTICLES)).find(x => x.id === artId);
   if (!art || !art.gems || !art.gems[gemIdx]) return;
@@ -2652,7 +2952,7 @@ async function openArticleManageModal() {
   const list = await dbGetAll(STORE_ARTICLES);
   document.getElementById("articleManageList").innerHTML = list.length ? list.map(art => `
     <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center;">
-      <div><b>${art.title}</b><div style="font-size:0.8rem; color:#64748b;">进度: ${art.progressPct || 0}%</div></div>
+      <div><b>${escapeHtml(art.title)}</b><div style="font-size:0.8rem; color:#64748b;">进度: ${art.progressPct || 0}%</div></div>
       <div style="display:flex; gap:6px;">
         <button class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="promptRenameArticle(${art.id})">✏️ 改名</button>
         <button class="btn btn-danger" style="padding:3px 8px; font-size:0.75rem;" onclick="deleteCustomArticle(${art.id})">删除</button>
@@ -2668,9 +2968,9 @@ async function promptRenameArticle(id) {
   if (n && n.trim()) {
     art.title = n.trim();
     await dbAdd(STORE_ARTICLES, art);
-    openArticleManageModal();
-    updateReaderModeSelectUI();
-    renderCustomChineseArticle();
+    if (document.getElementById("articleManageModal").classList.contains("active")) openArticleManageModal();
+    await updateReaderModeSelectUI();
+    await renderCustomChineseArticle();
   }
 }
 
@@ -2680,37 +2980,51 @@ async function deleteCustomArticle(id) {
     openArticleManageModal();
     const rest = await dbGetAll(STORE_ARTICLES);
     currentReadingArticleId = rest.length ? rest[0].id : null;
-    updateReaderModeSelectUI();
-    renderCustomChineseArticle();
+    await updateReaderModeSelectUI();
+    await renderCustomChineseArticle();
   }
 }
 
-// 划选生词收藏逻辑（含 iPad 滚动及空白点击自动隐藏防残留）
-let currentSelectedWord = "";
+// 划选生词收藏逻辑（兼容 iPad selectionchange 拖拽蓝点选词）
+let currentSelectedWord = "", readerLookupBound = false, selectionDebounceTimer = null;
 function initReaderWordLookupListener() {
   const view = document.getElementById("dailyReadingView");
   const bodyEl = view.querySelector(".reader-content-body");
-  if (bodyEl) {
-    bodyEl.onscroll = () => hideQuickCollectBubble();
-  }
-  view.onmouseup = view.ontouchend = (e) => {
-    if (e.target && e.target.id === "quickCollectBubble") return;
-    setTimeout(() => {
-      const selection = window.getSelection();
-      const text = selection ? selection.toString().trim() : "";
-      if (text && text.length >= 1 && text.length <= 40) {
+
+  const evaluateSelection = () => {
+    if (view.style.display !== "flex") return;
+    const selection = window.getSelection();
+    const text = selection ? selection.toString().trim() : "";
+    if (text && text.length >= 1 && text.length <= 40 && selection.rangeCount > 0) {
+      const anchorNode = selection.anchorNode;
+      if (anchorNode && view.contains(anchorNode)) {
         currentSelectedWord = text;
         const rect = selection.getRangeAt(0).getBoundingClientRect();
         const b = document.getElementById("quickCollectBubble");
         b.textContent = `⭐ 收藏 "${text.slice(0, 8)}" 到生词本`;
         b.style.display = "block";
-        b.style.left = Math.min(Math.max(10, rect.left), window.innerWidth - 180) + "px";
-        b.style.top = Math.max(70, rect.top - 40) + "px";
-      } else {
-        hideQuickCollectBubble();
+        b.style.left = Math.min(Math.max(10, rect.left), window.innerWidth - 190) + "px";
+        b.style.top = Math.max(70, rect.top - 42) + "px";
+        return;
       }
-    }, 150);
+    }
+    hideQuickCollectBubble();
   };
+
+  if (bodyEl) bodyEl.onscroll = () => hideQuickCollectBubble();
+  view.onmouseup = view.ontouchend = e => {
+    if (e.target && e.target.id === "quickCollectBubble") return;
+    setTimeout(evaluateSelection, 160);
+  };
+
+  if (!readerLookupBound) {
+    readerLookupBound = true;
+    document.addEventListener("selectionchange", () => {
+      if (view.style.display !== "flex") return;
+      clearTimeout(selectionDebounceTimer);
+      selectionDebounceTimer = setTimeout(evaluateSelection, 260);
+    });
+  }
 }
 
 function hideQuickCollectBubble() {
@@ -2738,27 +3052,49 @@ async function quickCollectCurrentSelection() {
   alert(`⭐ 已收藏【${currentSelectedWord}】到生词好句本！`);
 }
 
-let synth = window.speechSynthesis, isSpeaking = false;
+// 分段朗读，解决 iPad Safari 长文朗读超过 15 秒中断问题
+let synth = window.speechSynthesis, isSpeaking = false, speechChunks = [], speechChunkIdx = 0;
 function toggleSpeechReading() {
   if (!synth) { alert("当前设备暂不支持语音朗读！"); return; }
   if (synth.speaking || isSpeaking) { stopSpeechReading(); return; }
 
   const textEl = document.getElementById("readingParagraphsContent");
   const text = textEl ? textEl.innerText : document.getElementById("readingArticleContainer").innerText;
-  if (!text) return;
+  if (!text || !text.trim()) return;
 
-  const utter = new SpeechSynthesisUtterance(text);
-  utter.lang = activeReaderLang === "chinese" ? "zh-CN" : "en-US";
-  utter.rate = activeReaderLang === "chinese" ? 0.95 : 0.85;
-  utter.onend = utter.onerror = () => stopSpeechReading();
-  synth.speak(utter);
+  speechChunks = text
+    .split(/(?<=[。！？.!?\n])\s*/)
+    .map(s => s.trim())
+    .filter(s => s.length > 0);
+  if (!speechChunks.length) speechChunks = [text];
+
+  speechChunkIdx = 0;
   isSpeaking = true;
   document.getElementById("btnSpeechRead").innerHTML = "⏹ 停止朗读";
+  speakNextChunk();
+}
+
+function speakNextChunk() {
+  if (!isSpeaking || speechChunkIdx >= speechChunks.length) {
+    stopSpeechReading();
+    return;
+  }
+  const utter = new SpeechSynthesisUtterance(speechChunks[speechChunkIdx]);
+  utter.lang = activeReaderLang === "chinese" ? "zh-CN" : "en-US";
+  utter.rate = activeReaderLang === "chinese" ? 0.95 : 0.85;
+  utter.onend = () => {
+    if (!isSpeaking) return;
+    speechChunkIdx++;
+    speakNextChunk();
+  };
+  utter.onerror = () => stopSpeechReading();
+  synth.speak(utter);
 }
 
 function stopSpeechReading() {
-  if (synth) synth.cancel();
   isSpeaking = false;
+  speechChunks = [];
+  if (synth) synth.cancel();
   const b = document.getElementById("btnSpeechRead");
   if (b) b.innerHTML = "🔊 朗读本文";
 }
@@ -2801,21 +3137,21 @@ async function renderVocabGrid() {
   container.innerHTML = filtered.map(v => {
     const isChi = v.type === "chinese";
     return `
-      <div class="q-card" style="border-top:4px solid ${isChi ? 'var(--chinese)' : 'var(--english)'};">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div class="q-card" style="cursor:default; border-top:4px solid ${isChi ? 'var(--chinese)' : 'var(--english)'};">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
           <div>
-            <span style="font-size:1.35rem; font-weight:800; color:${isChi ? 'var(--chinese)' : 'var(--english)'}; cursor:pointer;" onclick="deepAnalyzeVocab(${v.id})" title="点击查看深度思路">${v.text}</span>
-            <span style="font-size:0.85rem; color:#64748b; margin-left:8px;">${v.phoneticOrPinyin || ''}</span>
-            ${v.folder ? `<span style="font-size:0.75rem; background:#ecfdf5; color:#065f46; padding:2px 8px; border-radius:10px; margin-left:6px;">📁 ${v.folder}</span>` : ''}
+            <span style="font-size:1.35rem; font-weight:800; color:${isChi ? 'var(--chinese)' : 'var(--english)'}; cursor:pointer;" onclick="deepAnalyzeVocab(${v.id})" title="点击查看深度思路">${escapeHtml(v.text)}</span>
+            <span style="font-size:0.85rem; color:#64748b; margin-left:8px;">${escapeHtml(v.phoneticOrPinyin || '')}</span>
+            ${v.folder ? `<span style="font-size:0.75rem; background:#ecfdf5; color:#065f46; padding:2px 8px; border-radius:10px; margin-left:6px;">📁 ${escapeHtml(v.folder)}</span>` : ''}
           </div>
-          <div>
-            <span style="cursor:pointer; font-size:0.8rem; font-weight:bold;" onclick="cycleVocabStatus(${v.id}, '${v.status}')">${v.status || '🔴 待记住'} ⟳</span>
+          <div style="flex-shrink:0;">
+            <span style="cursor:pointer; font-size:0.8rem; font-weight:bold;" onclick="cycleVocabStatus(${v.id})">${escapeHtml(v.status || '🔴 待记住')} ⟳</span>
             <button class="btn btn-danger" style="padding:2px 6px; font-size:0.75rem; margin-left:6px;" onclick="deleteVocabItem(${v.id})">删</button>
           </div>
         </div>
         <div style="margin:10px 0; font-size:0.88rem; line-height:1.5;">
-          <div><b>释义：</b>${v.meaning || '暂无释义'}</div>
-          ${v.sentence ? `<div style="margin-top:4px; color:#15803d;"><b>${isChi ? '小练笔' : '例句'}：</b>${v.sentence}</div>` : ''}
+          <div><b>释义：</b>${escapeHtml(v.meaning || '暂无释义')}</div>
+          ${v.sentence ? `<div style="margin-top:4px; color:#15803d;"><b>${isChi ? '小练笔' : '例句'}：</b>${escapeHtml(v.sentence)}</div>` : ''}
         </div>
         <div style="display:flex; gap:6px; margin-top:auto; padding-top:8px; border-top:1px solid #e2e8f0;">
           <button class="btn" style="flex:1; justify-content:center; background:#e0f2fe; color:#0369a1; font-size:0.78rem;" onclick="autoCompleteVocabWithGemini(${v.id}, this)">💡 AI释义与造句</button>
@@ -2825,9 +3161,10 @@ async function renderVocabGrid() {
   }).join('');
 }
 
-async function cycleVocabStatus(id, cur) {
+async function cycleVocabStatus(id) {
   const v = (await dbGetAll(STORE_VOCAB)).find(x => x.id === id);
   if (!v) return;
+  const cur = v.status || "";
   if (!cur || cur.includes("待记住")) {
     v.status = "🟡 巩固中";
     playConsolidatingSound();
@@ -2860,22 +3197,27 @@ function openAddVocabModal() {
 async function fetchAiDefinitionForNewVocab() {
   const word = document.getElementById("newVocabText").value.trim();
   if (!word) { alert("请先在上方输入生词或词句！"); return; }
+  const btn = document.getElementById("btnFetchNewVocabAi");
   const isChi = document.getElementById("newVocabType").value === "chinese";
   const grade = document.getElementById("newVocabGrade").value;
   const prompt = isChi
     ? `【指令：严禁任何客套话，直接输出严格 JSON】针对小学【${grade}】语文生词【${word}】，提供精炼拼音、通俗释义与1个简短练笔造句，返回JSON：{"pinyin":"拼音","meaning":"释义","sentence":"例句"}`
     : `【指令：严禁任何客套话，直接输出严格 JSON】针对小学【${grade}】英语【${word}】，提供音标、中文释义与1个英文短例句，返回JSON：{"pinyin":"音标","meaning":"释义","sentence":"例句"}`;
 
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ 生成中..."; }
   try {
-    const raw = await queryGemini(prompt, [], 500);
+    const raw = await queryGemini(prompt, [], 500, 0.2, true);
     const match = raw.match(/\{[\s\S]*\}/);
-    if (match) {
-      const p = JSON.parse(match[0]);
-      document.getElementById("newVocabPhonetic").value = p.pinyin || "";
-      document.getElementById("newVocabMeaning").value = p.meaning || "";
-      document.getElementById("newVocabSentence").value = p.sentence || "";
-    }
-  } catch(e) { alert("AI 解析失败：" + e.message); }
+    if (!match) throw new Error("未识别到有效 JSON");
+    const p = JSON.parse(match[0]);
+    document.getElementById("newVocabPhonetic").value = p.pinyin || "";
+    document.getElementById("newVocabMeaning").value = p.meaning || "";
+    document.getElementById("newVocabSentence").value = p.sentence || "";
+  } catch(e) {
+    alert("AI 解析失败：" + e.message);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "🤖 AI 自动生成释义与造句"; }
+  }
 }
 
 async function saveNewVocabItem() {
@@ -2913,10 +3255,10 @@ async function deepAnalyzeVocab(id) {
   const prompt = `【指令：严禁任何客套话，直接输出结果！】
 为小学【${v.type === 'chinese' ? '语文' : '英语'}】词汇【${v.text}】提供破题拆解、字形字音要点与精妙造句指引：`;
   try {
-    const text = await queryGemini(prompt, [], 1000);
+    const text = await queryGemini(prompt, [], 1000, 0.2, true);
     renderRichContent(box, text);
   } catch(e) {
-    box.innerHTML = `<span style="color:#dc2626;">解析失败：${e.message}</span>`;
+    box.innerHTML = `<span style="color:#dc2626;">解析失败：${escapeHtml(e.message)}</span>`;
   }
 }
 
@@ -2930,38 +3272,55 @@ async function autoCompleteVocabWithGemini(id, btn) {
     : `【指令：严禁任何客套话，直接输出严格 JSON】为单词【${v.text}】提供音标、中文释义与1个英文短例句，返回JSON：{"pinyin":"音标","meaning":"释义","sentence":"例句"}`;
 
   try {
-    const raw = await queryGemini(prompt, [], 500);
+    const raw = await queryGemini(prompt, [], 500, 0.2, true);
     const match = raw.match(/\{[\s\S]*\}/);
-    if (match) {
-      const p = JSON.parse(match[0]);
-      v.phoneticOrPinyin = p.pinyin || "";
-      v.meaning = p.meaning || "";
-      v.sentence = p.sentence || "";
-      await dbAdd(STORE_VOCAB, v);
-      performCheckin(1, true);
-      playConsolidatingSound();
-      await renderVocabGrid();
-      alert(`🎉 已补全【${v.text}】释义！`);
-    }
+    if (!match) throw new Error("AI 返回格式异常");
+    const p = JSON.parse(match[0]);
+    v.phoneticOrPinyin = p.pinyin || "";
+    v.meaning = p.meaning || "";
+    v.sentence = p.sentence || "";
+    await dbAdd(STORE_VOCAB, v);
+    performCheckin(1, true);
+    playConsolidatingSound();
+    await renderVocabGrid();
+    alert(`🎉 已补全【${v.text}】释义！`);
   } catch(e) {
-    alert("AI 繁忙：" + e.message);
-    if (btn) { btn.disabled = false; btn.textContent = "💡 AI释义与造句"; }
+    alert("AI 繁忙或解析失败：" + e.message);
+  } finally {
+    if (btn && document.body.contains(btn)) {
+      btn.disabled = false;
+      btn.textContent = "💡 AI释义与造句";
+    }
   }
 }
 
-// ================= 数据备份与恢复 =================
+// ================= 全量数据备份与安全恢复 =================
+function collectLocalStorageBackup() {
+  const keepPrefixes = ["CHECKIN_STREAK", "LAST_CHECKIN_DATE", "COUNTDOWN_GOALS", "TODAY_MINUTES_", "TODAY_SECS_", "CUSTOM_FOLDERS_", "LAST_GRADE_TAG", "LAST_MODULE_", "READER_ENG_MODE_V10"];
+  const prefs = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && keepPrefixes.some(p => k === p || k.startsWith(p))) {
+      prefs[k] = localStorage.getItem(k);
+    }
+  }
+  return prefs;
+}
+
 async function exportData() {
   const blob = new Blob([JSON.stringify({
-    version: 11.0,
+    version: 11.2,
     questions: await dbGetAll(STORE_QUESTIONS),
     exams: await dbGetAll(STORE_EXAMS),
     vocab: await dbGetAll(STORE_VOCAB),
-    articles: await dbGetAll(STORE_ARTICLES)
+    articles: await dbGetAll(STORE_ARTICLES),
+    localPrefs: collectLocalStorageBackup()
   }, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = `智学多学科备份_${new Date().getMonth() + 1}月${new Date().getDate()}日.json`;
   a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
 function importData() {
@@ -2975,12 +3334,44 @@ function importData() {
     r.onload = async evt => {
       try {
         const d = JSON.parse(evt.target.result);
-        if (d.questions) for (let q of d.questions) await dbAdd(STORE_QUESTIONS, q);
-        if (d.exams) for (let ex of d.exams) await dbAdd(STORE_EXAMS, ex);
-        if (d.vocab) for (let v of d.vocab) await dbAdd(STORE_VOCAB, v);
-        if (d.articles) for (let a of d.articles) await dbAdd(STORE_ARTICLES, a);
+        const replaceAll = confirm(
+          "请选择恢复方式：\n\n• 点击【确定】：清空本机旧数据并完全替换为备份内容（推荐换机恢复）\n• 点击【取消】：保留本机现有数据，将备份数据安全追加合并"
+        );
+
+        if (replaceAll) {
+          await Promise.all([
+            dbClearStore(STORE_QUESTIONS),
+            dbClearStore(STORE_EXAMS),
+            dbClearStore(STORE_VOCAB),
+            dbClearStore(STORE_ARTICLES)
+          ]);
+        }
+
+        const writeItems = async (store, list) => {
+          if (!Array.isArray(list)) return;
+          for (const item of list) {
+            const copy = { ...item };
+            if (!replaceAll) delete copy.id; // 追加模式去掉旧 id，避免覆盖冲突
+            await dbAdd(store, copy);
+          }
+        };
+
+        await writeItems(STORE_QUESTIONS, d.questions);
+        await writeItems(STORE_EXAMS, d.exams);
+        await writeItems(STORE_VOCAB, d.vocab);
+        await writeItems(STORE_ARTICLES, d.articles);
+
+        if (d.localPrefs && typeof d.localPrefs === "object") {
+          Object.entries(d.localPrefs).forEach(([k, val]) => {
+            if (typeof val === "string") localStorage.setItem(k, val);
+          });
+        }
+
         alert("🎉 恢复成功！");
+        vaultSelectedIdsInOrder = [];
+        document.getElementById("btnVaultReviewSelected").textContent = "⚡ 复习所选题 (0)";
         renderDashboard();
+        if (document.getElementById("viewVault").style.display === "block") renderVault();
       } catch(err) {
         alert("恢复失败：" + err.message);
       }
