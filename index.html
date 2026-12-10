@@ -58,7 +58,11 @@
 
   .q-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
   .q-card { background: white; border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; position: relative; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
-  #qList.swipe-select-active { touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+  #qList.swipe-select-active, #qList.swipe-select-active * {
+    touch-action: none; user-select: none; -webkit-user-select: none;
+    -webkit-user-drag: none; -webkit-touch-callout: none;
+  }
+  #qList.swipe-select-active { cursor: crosshair; }
   #qList.swipe-select-active .q-card { user-select: none; -webkit-user-select: none; }
   .q-card.swipe-preview-hit { box-shadow: 0 0 0 3px #7c3aed !important; background: #f5f3ff !important; }
   #vaultSwipeHint { display: none; background: #f5f3ff; border: 1.5px solid #c4b5fd; color: #5b21b6; padding: 8px 14px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; margin-bottom: 12px; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
@@ -252,7 +256,6 @@
     <button class="btn btn-outline" style="padding:3px 10px; font-size:0.75rem;" onclick="toggleSwipeSelectMode(false)">退出框选并恢复滚动</button>
   </div>
   <div id="vaultMarqueeBox"></div>
-  <div class="q-grid" id="qList"></div>
   <div class="q-grid" id="qList"></div>
 </div>
 
@@ -1941,6 +1944,9 @@ function initVaultSwipeSelect() {
       e.stopPropagation();
     }
   }, true);
+  qList.addEventListener("dragstart", e => {
+    if (isVaultSwipeSelectMode) e.preventDefault();
+  });
 }
 
 // ================= 错题列表与批量功能 =================
@@ -2043,6 +2049,7 @@ async function deleteSingleQuestion(id) {
     vaultSelectedIdsInOrder = vaultSelectedIdsInOrder.filter(x => x !== id);
     document.getElementById("btnVaultReviewSelected").textContent = `⚡ 复习所选题 (${vaultSelectedIdsInOrder.length})`;
     renderVault(); renderDashboard();
+    if (document.getElementById("viewSubjectPortal").style.display === "block") renderSubjectPortal();
   }
 }
 
@@ -2097,6 +2104,7 @@ async function saveCurrentEditingQuestion() {
   await dbAdd(STORE_QUESTIONS, q); 
   closeAllModals();
   renderVault(); renderDashboard();
+  if (document.getElementById("viewSubjectPortal").style.display === "block") renderSubjectPortal();
 }
 
 async function deleteCurrentEditingQuestion() {
@@ -2106,6 +2114,7 @@ async function deleteCurrentEditingQuestion() {
     document.getElementById("btnVaultReviewSelected").textContent = `⚡ 复习所选题 (${vaultSelectedIdsInOrder.length})`;
     closeAllModals();
     renderVault(); renderDashboard();
+    if (document.getElementById("viewSubjectPortal").style.display === "block") renderSubjectPortal();
   }
 }
 
