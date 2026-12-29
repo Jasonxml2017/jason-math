@@ -12,6 +12,7 @@
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer onload="if(typeof initGdriveTokenClient==='function') initGdriveTokenClient()"></script>
 
 <style>
   :root {
@@ -25,7 +26,26 @@
   .nav-tabs { display: flex; gap: 6px; }
   .nav-tab { padding: 6px 14px; border-radius: 20px; font-size: 0.88rem; font-weight: 700; cursor: pointer; color: #64748b; transition: 0.2s; }
   .nav-tab.active { background: #0f172a; color: white; }
-  .header-actions { display: flex; gap: 6px; align-items: center; }
+  .header-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .cloud-sync-group { display: inline-flex; align-items: center; gap: 5px; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 2px 6px 2px 2px; }
+  .btn-cloud-sync { background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%); color: white; border: none; padding: 5px 10px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: 0.2s; }
+  .btn-cloud-sync:hover { filter: brightness(1.06); }
+  .btn-cloud-sync:active { transform: scale(0.97); }
+  .btn-cloud-sync:disabled { opacity: 0.65; cursor: not-allowed; }
+  .sync-status-pill { font-size: 0.74rem; font-weight: 700; padding: 3px 8px; border-radius: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; transition: 0.2s; }
+  .sync-status-pill.status-idle { background: #f1f5f9; color: #64748b; }
+  .sync-status-pill.status-syncing { background: #dbeafe; color: #1d4ed8; }
+  .sync-status-pill.status-synced { background: #dcfce7; color: #15803d; }
+  .sync-status-pill.status-error { background: #fee2e2; color: #b91c1c; }
+  .sync-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; flex-shrink: 0; }
+  .sync-status-pill.status-syncing .sync-dot { animation: syncPulse 1s infinite ease-in-out; }
+  @keyframes syncPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.75); } }
+  .gsi-material-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; background: white; color: #1f2937; border: 1px solid #cbd5e1; border-radius: 10px; padding: 9px 16px; font-size: 0.88rem; font-weight: 700; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.06); transition: 0.2s; }
+  .gsi-material-button:hover { background: #f8fafc; border-color: #94a3b8; }
+  .gsi-material-button:disabled { opacity: 0.6; cursor: not-allowed; }
+  .sync-alert-box { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 10px; padding: 12px 14px; font-size: 0.84rem; line-height: 1.55; margin: 12px 0; }
+  .sync-info-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font-size: 0.84rem; color: #334155; line-height: 1.6; margin: 10px 0; }
+  .sync-progress-box { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; border-radius: 10px; padding: 10px 14px; font-size: 0.84rem; font-weight: 600; margin: 10px 0; display: none; }
   .btn { border: none; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: 0.2s; }
   .btn:active { transform: scale(0.97); }
   .btn:disabled { opacity: 0.6; cursor: not-allowed; }
@@ -148,7 +168,7 @@
 <header>
   <div class="brand" onclick="switchNav('dashboard')">
     <span>🍎 智学多学科管家</span>
-    <span style="font-size:0.7rem; font-weight:bold; background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:12px;">v11.2 精简直选版</span>
+    <span style="font-size:0.7rem; font-weight:bold; background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:12px;">v11.3 云同步版</span>
   </div>
   <div class="nav-tabs">
     <div class="nav-tab active" id="tabNavDashboard" onclick="switchNav('dashboard')">🏠 首页工作台</div>
@@ -156,6 +176,10 @@
     <div class="nav-tab" id="tabNavVocab" onclick="openVocabFullScreenView()">📖 生词好句本</div>
   </div>
   <div class="header-actions">
+    <div class="cloud-sync-group">
+      <button class="btn-cloud-sync" id="btnCloudSync" onclick="onCloudSyncButtonClick()" title="Google Drive 增量双向云同步">☁️ 云同步</button>
+      <span class="sync-status-pill status-idle" id="cloudSyncStatusBadge" onclick="openCloudSyncModal()" title="点击查看云同步状态、日志或切换 Google 账号"><span class="sync-dot"></span><span id="cloudSyncStatusText">未登录</span></span>
+    </div>
     <button class="btn btn-outline" onclick="exportData()" title="备份全科数据">💾 备份</button>
     <button class="btn btn-outline" onclick="importData()" title="恢复数据">📂 恢复</button>
     <button class="btn btn-outline" onclick="openKeyModal()">🔑 Key</button>
@@ -647,6 +671,53 @@
   </div>
 </div>
 
+<!-- 11. Google Drive 云同步弹窗 -->
+<div class="modal-overlay" id="cloudSyncModal" role="dialog" aria-modal="true" aria-labelledby="cloudSyncModalTitle">
+  <div class="modal" style="max-width:520px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+      <h3 id="cloudSyncModalTitle" style="font-size:1.15rem; color:#0f172a;">☁️ Google Drive 云同步</h3>
+      <span id="cloudSyncModalBadge" class="sync-status-pill status-idle" style="cursor:default;"><span class="sync-dot"></span><span id="cloudSyncModalBadgeText">未登录</span></span>
+    </div>
+    <p style="font-size:0.82rem; color:#64748b; line-height:1.5;">
+      离线优先架构：本机 IndexedDB 始终为主库，离线或未开代理时一切本地功能照常使用。云端数据仅存于您个人 Google Drive 的 <b>Jason智学管家数据</b> 目录中，图片按内容哈希去重，绝不重复上传（Gemini API Key 仅存本机，不上传云端）。
+    </p>
+
+    <div class="sync-info-card" id="cloudSyncMetaBox">
+      <div>📁 云端目录：<b>Jason智学管家数据/</b>（<code>core-sync.json</code> + <code>media/</code>）</div>
+      <div>🕒 最近同步：<span id="cloudSyncLastTimeText">尚未同步</span></div>
+      <div id="cloudSyncSummaryLine" style="display:none; margin-top:4px; color:#15803d; font-weight:600;"></div>
+    </div>
+
+    <div class="sync-progress-box" id="cloudSyncProgressBox">⏳ 正在准备同步...</div>
+
+    <div class="sync-alert-box" id="cloudSyncErrorBox" role="alert" style="display:none;">
+      <div style="font-weight:800; margin-bottom:4px;">⚠️ 云同步未完成</div>
+      <div id="cloudSyncErrorMsg"></div>
+      <div style="font-size:0.78rem; color:#7f1d1d; margin-top:6px;">本地数据已安全保留。若未开代理请先检查网络，若授权过期请点击下方按钮重新选择 Google 账号授权。</div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:10px; margin-top:14px;">
+      <button type="button" class="btn btn-primary" id="btnModalSyncNow" style="display:none; justify-content:center; padding:10px 16px; font-size:0.9rem; font-weight:700;" onclick="runCloudSyncNow()">☁️ 立即双向增量同步</button>
+
+      <button type="button" class="gsi-material-button" id="btnModalGoogleAuth" onclick="authorizeAndSyncGoogleDrive('select_account')">
+        <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" style="width:18px; height:18px; flex-shrink:0;" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+        </svg>
+        <span id="btnModalGoogleAuthLabel">使用 Google 账号授权并同步</span>
+      </button>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:4px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline" id="btnModalSignOut" style="display:none; color:#b91c1c; border-color:#fecaca;" onclick="signOutGoogleDrive()">退出云端登录</button>
+        <span style="font-size:0.76rem; color:#94a3b8;">顶部「💾 备份 / 📂 恢复」始终保留作本地兜底</span>
+        <button type="button" class="btn btn-outline" onclick="closeCloudSyncModal()">关闭</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 const GEMINI_MODELS = [
   "gemini-3.8-flash",
@@ -870,7 +941,29 @@ function renderRichContent(el, text) {
   });
 }
 
-// ================= 数据库 =================
+// ================= 数据库与同步元数据 =================
+const SYNC_STORES = [STORE_QUESTIONS, STORE_EXAMS, STORE_VOCAB, STORE_ARTICLES];
+
+function generateSyncId() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  const rnd = () => Math.floor((1 + Math.random()) * 0x10000000).toString(16).slice(1);
+  return `sync_${Date.now().toString(36)}_${rnd()}${rnd()}`;
+}
+
+function inferLegacyTimestamp(item) {
+  if (item && item.updatedAt && !isNaN(Date.parse(item.updatedAt))) return item.updatedAt;
+  if (item && item.killedReviewAt && !isNaN(Date.parse(item.killedReviewAt))) return item.killedReviewAt;
+  if (item && item.killedAt && !isNaN(Date.parse(item.killedAt))) return item.killedAt;
+  if (item && item.createdAt && !isNaN(Date.parse(item.createdAt))) return item.createdAt;
+  if (item && item.createDate) {
+    const dt = new Date(item.createDate + "T00:00:00");
+    if (!isNaN(dt.getTime())) return dt.toISOString();
+  }
+  return new Date().toISOString();
+}
+
 function initDB() {
   return new Promise(resolve => {
     const req = indexedDB.open(DB_NAME, 24);
@@ -884,6 +977,7 @@ function initDB() {
     req.onsuccess = async e => {
       db = e.target.result;
       await purgeAllWmoDefaultExams();
+      await ensureAllLocalSyncMetadata();
       resolve(db);
     };
     req.onerror = () => resolve(null);
@@ -899,24 +993,82 @@ async function purgeAllWmoDefaultExams() {
   }
 }
 
-function dbAdd(s, item) {
+function dbAdd(s, item, options = {}) {
   return new Promise((res, rej) => {
     if (!db) return res();
     const tx = db.transaction(s, "readwrite");
-    const req = tx.objectStore(s).put(item);
-    req.onsuccess = e => res(e.target.result);
-    req.onerror = e => rej(e.target.error || new Error("写入数据库失败"));
+    const store = tx.objectStore(s);
+    const finalizeAndPut = (existing) => {
+      const nowIso = new Date().toISOString();
+      const record = { ...item };
+      if (!record.syncId) {
+        record.syncId = (existing && existing.syncId) ? existing.syncId : generateSyncId();
+      }
+      if (!record.createdAt) {
+        record.createdAt = (existing && existing.createdAt) ? existing.createdAt : (record.updatedAt || nowIso);
+      }
+      if (!options.preserveTimestamps) {
+        record.updatedAt = nowIso;
+      } else if (!record.updatedAt) {
+        record.updatedAt = inferLegacyTimestamp(record);
+      }
+      if (typeof record.deleted !== "boolean") {
+        record.deleted = false;
+      }
+      const req = store.put(record);
+      req.onsuccess = e => res(e.target.result);
+      req.onerror = e => rej(e.target.error || new Error("写入数据库失败"));
+    };
+
     tx.onerror = e => rej(e.target.error || new Error("事务写入失败"));
+    if (item && item.id !== undefined && item.id !== null && (!item.syncId || !item.createdAt)) {
+      const getReq = store.get(item.id);
+      getReq.onsuccess = e => finalizeAndPut(e.target.result || null);
+      getReq.onerror = () => finalizeAndPut(null);
+    } else {
+      finalizeAndPut(null);
+    }
   });
 }
 
-function dbGetAll(s) {
+function dbGetAllRaw(s) {
   return new Promise(res => {
     if (!db) return res([]);
     const tx = db.transaction(s, "readonly");
     const req = tx.objectStore(s).getAll();
     req.onsuccess = e => res(e.target.result || []);
     req.onerror = () => res([]);
+  });
+}
+
+async function dbGetAll(s) {
+  const rows = await dbGetAllRaw(s);
+  return rows.filter(item => !item || item.deleted !== true);
+}
+
+function dbSoftDelete(s, id) {
+  return new Promise((res, rej) => {
+    if (!db) return res();
+    const tx = db.transaction(s, "readwrite");
+    const store = tx.objectStore(s);
+    const getReq = store.get(id);
+    getReq.onsuccess = e => {
+      const existing = e.target.result;
+      if (!existing) return res();
+      const nowIso = new Date().toISOString();
+      const tombstone = {
+        id: existing.id,
+        syncId: existing.syncId || generateSyncId(),
+        createdAt: existing.createdAt || nowIso,
+        updatedAt: nowIso,
+        deleted: true
+      };
+      const putReq = store.put(tombstone);
+      putReq.onsuccess = () => res();
+      putReq.onerror = err => rej(err.target.error || new Error("软删除失败"));
+    };
+    getReq.onerror = e => rej(e.target.error || new Error("读取待删除记录失败"));
+    tx.onerror = e => rej(e.target.error || new Error("软删除事务失败"));
   });
 }
 
@@ -938,6 +1090,31 @@ function dbClearStore(s) {
     req.onsuccess = () => res();
     req.onerror = e => rej(e.target.error || new Error("清空失败"));
   });
+}
+
+async function ensureAllLocalSyncMetadata() {
+  if (!db) return 0;
+  let patchedCount = 0;
+  for (const storeName of SYNC_STORES) {
+    const rows = await dbGetAllRaw(storeName);
+    for (const row of rows) {
+      if (!row) continue;
+      let changed = false;
+      const next = { ...row };
+      if (!next.syncId) { next.syncId = generateSyncId(); changed = true; }
+      if (!next.updatedAt || isNaN(Date.parse(next.updatedAt))) {
+        next.updatedAt = inferLegacyTimestamp(next);
+        changed = true;
+      }
+      if (!next.createdAt) { next.createdAt = next.updatedAt; changed = true; }
+      if (typeof next.deleted !== "boolean") { next.deleted = false; changed = true; }
+      if (changed) {
+        await dbAdd(storeName, next, { preserveTimestamps: true });
+        patchedCount++;
+      }
+    }
+  }
+  return patchedCount;
 }
 
 function switchNav(v) {
@@ -978,6 +1155,56 @@ function getTodayDateStr() {
   const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+function formatDateYmd(dateObj) {
+  return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
+}
+
+function shiftDateYmd(ymd, deltaDays) {
+  const parts = String(ymd || "").split("-").map(Number);
+  if (parts.length !== 3 || parts.some(isNaN)) return "";
+  const dt = new Date(parts[0], parts[1] - 1, parts[2] + deltaDays);
+  return formatDateYmd(dt);
+}
+
+function seedCheckinDatesFromLegacy(rawDates, lastDate, streakNum) {
+  const set = new Set((Array.isArray(rawDates) ? rawDates : []).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)));
+  if (lastDate && /^\d{4}-\d{2}-\d{2}$/.test(lastDate)) {
+    set.add(lastDate);
+    const n = Math.min(Math.max(Number(streakNum) || 0, 1), 3650);
+    for (let i = 1; i < n; i++) {
+      const prev = shiftDateYmd(lastDate, -i);
+      if (prev) set.add(prev);
+    }
+  }
+  return Array.from(set).sort();
+}
+
+function getCheckinDatesList() {
+  let raw = [];
+  try { raw = JSON.parse(localStorage.getItem("CHECKIN_DATES") || "[]"); } catch(e) { raw = []; }
+  const last = localStorage.getItem("LAST_CHECKIN_DATE") || "";
+  const streak = Number(localStorage.getItem("CHECKIN_STREAK") || 0);
+  return seedCheckinDatesFromLegacy(raw, last, streak);
+}
+
+function computeConsecutiveStreakFromDates(sortedDates) {
+  if (!Array.isArray(sortedDates) || !sortedDates.length) return 0;
+  const set = new Set(sortedDates);
+  const latest = sortedDates[sortedDates.length - 1];
+  let streak = 1;
+  let cursor = latest;
+  while (true) {
+    const prev = shiftDateYmd(cursor, -1);
+    if (prev && set.has(prev)) {
+      streak++;
+      cursor = prev;
+    } else {
+      break;
+    }
+  }
+  return streak;
+}
+
 function getThisWeekTotalMinutes() {
   const now = new Date();
   const dayOfWeek = now.getDay() === 0 ? 7 : now.getDay();
@@ -997,10 +1224,20 @@ function performCheckin(minutesToAdd = 0, forceCheckin = true) {
   const yd = new Date(); yd.setDate(yd.getDate() - 1);
   const yStr = `${yd.getFullYear()}-${String(yd.getMonth()+1).padStart(2,'0')}-${String(yd.getDate()).padStart(2,'0')}`;
 
-  if (forceCheckin && last !== today) {
-    streak = (last === yStr) ? streak + 1 : 1;
-    localStorage.setItem("CHECKIN_STREAK", streak);
-    localStorage.setItem("LAST_CHECKIN_DATE", today);
+  if (forceCheckin) {
+    const dates = getCheckinDatesList();
+    if (!dates.includes(today)) {
+      dates.push(today);
+      dates.sort();
+    }
+    localStorage.setItem("CHECKIN_DATES", JSON.stringify(dates));
+    if (last !== today) {
+      streak = (last === yStr) ? streak + 1 : 1;
+      const computed = computeConsecutiveStreakFromDates(dates);
+      streak = Math.max(streak, computed);
+      localStorage.setItem("CHECKIN_STREAK", streak);
+      localStorage.setItem("LAST_CHECKIN_DATE", today);
+    }
   }
   if (minutesToAdd > 0) {
     const prevM = Number(localStorage.getItem("TODAY_MINUTES_" + today) || 0);
@@ -1052,6 +1289,9 @@ function promptEditMinutes() {
 function getCountdownGoals() {
   try { const s = localStorage.getItem("COUNTDOWN_GOALS"); return s ? JSON.parse(s) : [{ id: 1, title: "希望杯冲刺", date: "2026-11-29", isDone: false }]; } catch(e) { return []; }
 }
+function getDeletedCountdownGoalsMap() {
+  try { const s = localStorage.getItem("COUNTDOWN_GOALS_DELETED"); return s ? JSON.parse(s) : {}; } catch(e) { return {}; }
+}
 function saveCountdownGoals(goals) { localStorage.setItem("COUNTDOWN_GOALS", JSON.stringify(goals)); renderCountdownBadges(); }
 
 function renderCountdownBadges() {
@@ -1102,17 +1342,20 @@ function closeCountdownManageModal() { document.getElementById("countdownManageM
 function markGoalDone(id) {
   const goals = getCountdownGoals();
   const t = goals.find(x => x.id === id);
-  if (t) { t.isDone = true; saveCountdownGoals(goals); openCountdownManageModal(); }
+  if (t) { t.isDone = true; t.updatedAt = new Date().toISOString(); saveCountdownGoals(goals); openCountdownManageModal(); }
 }
 
 function markGoalActive(id) {
   const goals = getCountdownGoals();
   const t = goals.find(x => x.id === id);
-  if (t) { t.isDone = false; saveCountdownGoals(goals); openCountdownManageModal(); }
+  if (t) { t.isDone = false; t.updatedAt = new Date().toISOString(); saveCountdownGoals(goals); openCountdownManageModal(); }
 }
 
 function removeCountdownGoal(id) {
   let goals = getCountdownGoals().filter(x => x.id !== id);
+  const delMap = getDeletedCountdownGoalsMap();
+  delMap[String(id)] = new Date().toISOString();
+  localStorage.setItem("COUNTDOWN_GOALS_DELETED", JSON.stringify(delMap));
   saveCountdownGoals(goals);
   openCountdownManageModal();
 }
@@ -1121,7 +1364,8 @@ function addNewCountdownGoal() {
   const t = document.getElementById("newGoalTitle").value.trim(), d = document.getElementById("newGoalDate").value;
   if (!t || !d) { alert("请输入目标名称与日期！"); return; }
   const goals = getCountdownGoals();
-  goals.push({ id: Date.now(), title: t, date: d, isDone: false });
+  const newId = Date.now();
+  goals.push({ id: newId, title: t, date: d, isDone: false, updatedAt: new Date().toISOString() });
   saveCountdownGoals(goals);
   openCountdownManageModal();
 }
@@ -1672,7 +1916,7 @@ async function saveNewExam() {
 }
 
 async function deleteExam(id) {
-  if (confirm("确定要删除这套试卷吗？")) { await dbDelete(STORE_EXAMS, id); renderSubjectPortal(); }
+  if (confirm("确定要删除这套试卷吗？")) { await dbSoftDelete(STORE_EXAMS, id); renderSubjectPortal(); }
 }
 
 // ================= 全屏考场做题 =================
@@ -2294,7 +2538,7 @@ function toggleSelectAllVault() {
 
 async function deleteSingleQuestion(id) {
   if (confirm("确定要删除此错题吗？")) {
-    await dbDelete(STORE_QUESTIONS, id);
+    await dbSoftDelete(STORE_QUESTIONS, id);
     vaultSelectedIdsInOrder = vaultSelectedIdsInOrder.filter(x => x !== id);
     document.getElementById("btnVaultReviewSelected").textContent = `⚡ 复习所选题 (${vaultSelectedIdsInOrder.length})`;
     renderVault(); renderDashboard();
@@ -2358,7 +2602,7 @@ async function saveCurrentEditingQuestion() {
 
 async function deleteCurrentEditingQuestion() {
   if (viewingQuestionId && confirm("确定要删除此错题吗？")) {
-    await dbDelete(STORE_QUESTIONS, viewingQuestionId);
+    await dbSoftDelete(STORE_QUESTIONS, viewingQuestionId);
     vaultSelectedIdsInOrder = vaultSelectedIdsInOrder.filter(x => x !== viewingQuestionId);
     document.getElementById("btnVaultReviewSelected").textContent = `⚡ 复习所选题 (${vaultSelectedIdsInOrder.length})`;
     closeAllModals();
@@ -2976,7 +3220,7 @@ async function promptRenameArticle(id) {
 
 async function deleteCustomArticle(id) {
   if (confirm("确定删除这篇文章吗？")) {
-    await dbDelete(STORE_ARTICLES, id);
+    await dbSoftDelete(STORE_ARTICLES, id);
     openArticleManageModal();
     const rest = await dbGetAll(STORE_ARTICLES);
     currentReadingArticleId = rest.length ? rest[0].id : null;
@@ -3181,7 +3425,7 @@ async function cycleVocabStatus(id) {
 
 async function deleteVocabItem(id) {
   if (confirm("确定要删除这条生词好句吗？")) {
-    await dbDelete(STORE_VOCAB, id);
+    await dbSoftDelete(STORE_VOCAB, id);
     renderVocabGrid();
   }
 }
@@ -3296,7 +3540,7 @@ async function autoCompleteVocabWithGemini(id, btn) {
 
 // ================= 全量数据备份与安全恢复 =================
 function collectLocalStorageBackup() {
-  const keepPrefixes = ["CHECKIN_STREAK", "LAST_CHECKIN_DATE", "COUNTDOWN_GOALS", "TODAY_MINUTES_", "TODAY_SECS_", "CUSTOM_FOLDERS_", "LAST_GRADE_TAG", "LAST_MODULE_", "READER_ENG_MODE_V10"];
+  const keepPrefixes = ["CHECKIN_STREAK", "LAST_CHECKIN_DATE", "CHECKIN_DATES", "COUNTDOWN_GOALS", "TODAY_MINUTES_", "TODAY_SECS_", "CUSTOM_FOLDERS_", "LAST_GRADE_TAG", "LAST_MODULE_", "READER_ENG_MODE_V10", "LOCAL_PREFS_UPDATED_AT"];
   const prefs = {};
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
@@ -3304,12 +3548,16 @@ function collectLocalStorageBackup() {
       prefs[k] = localStorage.getItem(k);
     }
   }
+  const seededDates = getCheckinDatesList();
+  if (seededDates.length) {
+    prefs.CHECKIN_DATES = JSON.stringify(seededDates);
+  }
   return prefs;
 }
 
 async function exportData() {
   const blob = new Blob([JSON.stringify({
-    version: 11.2,
+    version: 11.3,
     questions: await dbGetAll(STORE_QUESTIONS),
     exams: await dbGetAll(STORE_EXAMS),
     vocab: await dbGetAll(STORE_VOCAB),
@@ -3349,10 +3597,21 @@ function importData() {
 
         const writeItems = async (store, list) => {
           if (!Array.isArray(list)) return;
+          const existingBySyncId = new Map();
+          if (!replaceAll) {
+            const cur = await dbGetAllRaw(store);
+            cur.forEach(item => { if (item && item.syncId) existingBySyncId.set(item.syncId, item); });
+          }
           for (const item of list) {
             const copy = { ...item };
-            if (!replaceAll) delete copy.id; // 追加模式去掉旧 id，避免覆盖冲突
-            await dbAdd(store, copy);
+            if (!replaceAll) {
+              delete copy.id;
+              if (copy.syncId && existingBySyncId.has(copy.syncId)) {
+                const existing = existingBySyncId.get(copy.syncId);
+                copy.id = existing.id;
+              }
+            }
+            await dbAdd(store, copy, { preserveTimestamps: Boolean(copy.updatedAt) });
           }
         };
 
@@ -3367,6 +3626,7 @@ function importData() {
           });
         }
 
+        await ensureAllLocalSyncMetadata();
         alert("🎉 恢复成功！");
         vaultSelectedIdsInOrder = [];
         document.getElementById("btnVaultReviewSelected").textContent = "⚡ 复习所选题 (0)";
@@ -3379,6 +3639,1176 @@ function importData() {
     r.readAsText(file);
   };
   inp.click();
+}
+
+// ================= Google Drive 离线优先增量云同步引擎 =================
+const GDRIVE_CLIENT_ID = "944172506139-ddohrfghh0l4vlkqk74k0b8onvcd2e22.apps.googleusercontent.com";
+const GDRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
+const GDRIVE_ROOT_FOLDER_NAME = "Jason智学管家数据";
+const GDRIVE_MEDIA_FOLDER_NAME = "media";
+const GDRIVE_CORE_FILE_NAME = "core-sync.json";
+const GDRIVE_MEDIA_PREFIX = "gdrive-media://";
+const GDRIVE_API_BASE = "https://www.googleapis.com/drive/v3";
+const GDRIVE_UPLOAD_BASE = "https://www.googleapis.com/upload/drive/v3";
+
+// Access Token 仅存内存，严禁写入 localStorage / sessionStorage / IndexedDB
+let gdriveTokenClient = null;
+let gdriveAccessToken = null;
+let gdriveTokenExpiry = 0;
+let gdriveInFlightAuth = null;
+let gdrivePendingResolve = null;
+let gdrivePendingReject = null;
+let gdriveFolderCache = { rootId: null, mediaId: null, coreFileId: null };
+let gdriveDataUrlHashMemo = new Map();
+let isCloudSyncing = false;
+let isCloudAuthorizing = false;
+
+const cloudSyncState = {
+  status: "idle", // idle | syncing | synced | error
+  lastSyncAt: localStorage.getItem("GDRIVE_LAST_SYNC_AT") || "",
+  lastError: "",
+  lastSummary: "",
+  progressText: ""
+};
+
+class GdriveSyncError extends Error {
+  constructor(code, message) {
+    super(message);
+    this.name = "GdriveSyncError";
+    this.code = code;
+  }
+}
+
+function formatTimeHHMM(isoStr) {
+  if (!isoStr) return "";
+  const d = new Date(isoStr);
+  if (isNaN(d.getTime())) return "";
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+function formatFullDateTime(isoStr) {
+  if (!isoStr) return "尚未同步";
+  const d = new Date(isoStr);
+  if (isNaN(d.getTime())) return "尚未同步";
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}:${String(d.getSeconds()).padStart(2, "0")}`;
+}
+
+function hasValidGdriveToken() {
+  return Boolean(gdriveAccessToken && gdriveTokenExpiry && Date.now() < gdriveTokenExpiry);
+}
+
+function clearGdriveToken(reason = "") {
+  gdriveAccessToken = null;
+  gdriveTokenExpiry = 0;
+  gdriveFolderCache = { rootId: null, mediaId: null, coreFileId: null };
+  const reject = gdrivePendingReject;
+  gdrivePendingResolve = null;
+  gdrivePendingReject = null;
+  gdriveInFlightAuth = null;
+  if (reject && reason) reject(new GdriveSyncError("AUTH_CLEARED", reason));
+}
+
+function initGdriveTokenClient() {
+  if (gdriveTokenClient || !window.google?.accounts?.oauth2) return Boolean(gdriveTokenClient);
+  try {
+    gdriveTokenClient = window.google.accounts.oauth2.initTokenClient({
+      client_id: GDRIVE_CLIENT_ID,
+      scope: GDRIVE_SCOPE,
+      callback: (res) => {
+        const resolve = gdrivePendingResolve;
+        const reject = gdrivePendingReject;
+        gdrivePendingResolve = null;
+        gdrivePendingReject = null;
+        if (res && res.error) {
+          const code = res.error === "access_denied" ? "ACCESS_DENIED" : "AUTH_ERROR";
+          const msg = res.error === "access_denied"
+            ? "您取消了 Google Drive 授权，或当前账号尚未加入 OAuth 测试用户列表。"
+            : `Google 授权失败（${res.error_description || res.error}）。`;
+          if (reject) reject(new GdriveSyncError(code, msg));
+          return;
+        }
+        if (!res || !res.access_token) {
+          if (reject) reject(new GdriveSyncError("AUTH_ERROR", "Google 登录未返回有效的 Access Token，请重试。"));
+          return;
+        }
+        const expiresIn = Math.max(360, Number(res.expires_in) || 3599);
+        gdriveAccessToken = res.access_token;
+        gdriveTokenExpiry = Date.now() + (expiresIn - 300) * 1000;
+        if (resolve) resolve(gdriveAccessToken);
+      },
+      error_callback: (err) => {
+        const reject = gdrivePendingReject;
+        gdrivePendingResolve = null;
+        gdrivePendingReject = null;
+        const errType = err?.type || "popup_error";
+        let msg = "Google 授权弹窗未能完成，请重试。";
+        if (errType === "popup_closed") msg = "您关闭了 Google 账号授权窗口，未完成登录。";
+        else if (errType === "popup_failed_to_open") msg = "浏览器拦截了 Google 登录弹窗，请允许弹窗后再次点击下方授权按钮。";
+        if (reject) reject(new GdriveSyncError("POPUP_ERROR", msg));
+      }
+    });
+    return true;
+  } catch(e) {
+    return false;
+  }
+}
+
+function ensureGsiScriptLoaded(timeoutMs = 7000) {
+  if (window.google?.accounts?.oauth2) {
+    initGdriveTokenClient();
+    return Promise.resolve();
+  }
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const finish = (ok, errMsg) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      clearInterval(poller);
+      if (ok) {
+        initGdriveTokenClient();
+        resolve();
+      } else {
+        reject(new GdriveSyncError("NETWORK", errMsg));
+      }
+    };
+
+    const timer = setTimeout(() => {
+      finish(false, "无法连接 Google 登录服务（accounts.google.com），可能未开启代理或网络受限。本地离线功能完全正常。");
+    }, timeoutMs);
+
+    const poller = setInterval(() => {
+      if (window.google?.accounts?.oauth2) finish(true);
+    }, 150);
+
+    const script = document.createElement("script");
+    script.src = "https://accounts.google.com/gsi/client";
+    script.async = true;
+    script.defer = true;
+    script.onload = () => {
+      if (window.google?.accounts?.oauth2) finish(true);
+      else finish(false, "Google 登录组件加载不完整，请检查网络代理后重试。");
+    };
+    script.onerror = () => {
+      finish(false, "无法加载 Google 登录脚本（请检查网络或代理设置）。离线模式下所有本地功能仍可正常使用。");
+    };
+    document.head.appendChild(script);
+  });
+}
+
+function requestGdriveAccessToken(options = {}) {
+  const { forceInteractive = false, prompt = "" } = options;
+  if (!forceInteractive && hasValidGdriveToken()) {
+    return Promise.resolve(gdriveAccessToken);
+  }
+  if (!gdriveTokenClient) initGdriveTokenClient();
+  if (!gdriveTokenClient) {
+    return Promise.reject(new GdriveSyncError("NETWORK", "Google 登录服务尚未就绪，请检查网络或代理设置后重试。"));
+  }
+  if (gdriveInFlightAuth) return gdriveInFlightAuth;
+
+  gdriveInFlightAuth = new Promise((resolve, reject) => {
+    const authTimer = setTimeout(() => {
+      if (!gdrivePendingReject) return;
+      gdrivePendingResolve = null;
+      gdrivePendingReject = null;
+      gdriveInFlightAuth = null;
+      reject(new GdriveSyncError("AUTH_TIMEOUT", "Google 账号授权超时（超过 60 秒），请重新点击授权按钮。"));
+    }, 60000);
+
+    gdrivePendingResolve = (token) => {
+      clearTimeout(authTimer);
+      gdriveInFlightAuth = null;
+      resolve(token);
+    };
+    gdrivePendingReject = (err) => {
+      clearTimeout(authTimer);
+      gdriveInFlightAuth = null;
+      reject(err);
+    };
+
+    try {
+      const reqCfg = {};
+      if (prompt) reqCfg.prompt = prompt;
+      gdriveTokenClient.requestAccessToken(reqCfg);
+    } catch(err) {
+      clearTimeout(authTimer);
+      gdrivePendingResolve = null;
+      gdrivePendingReject = null;
+      gdriveInFlightAuth = null;
+      reject(new GdriveSyncError("AUTH_ERROR", "拉起 Google 授权窗口失败：" + (err?.message || String(err))));
+    }
+  });
+
+  return gdriveInFlightAuth;
+}
+
+// 纯 JS SHA-256 兜底实现（确保 file:// 或非 HTTPS 环境下与 crypto.subtle 哈希完全一致）
+function sha256FallbackBytes(data) {
+  const K = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ];
+  const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const len = data.length;
+  const bitLenHi = Math.floor((len * 8) / 0x100000000);
+  const bitLenLo = (len * 8) >>> 0;
+  const paddedLen = Math.ceil((len + 9) / 64) * 64;
+  const buf = new Uint8Array(paddedLen);
+  buf.set(data);
+  buf[len] = 0x80;
+  const view = new DataView(buf.buffer);
+  view.setUint32(paddedLen - 8, bitLenHi, false);
+  view.setUint32(paddedLen - 4, bitLenLo, false);
+
+  const w = new Uint32Array(64);
+  const rotr = (n, x) => (x >>> n) | (x << (32 - n));
+  for (let offset = 0; offset < paddedLen; offset += 64) {
+    for (let i = 0; i < 16; i++) w[i] = view.getUint32(offset + i * 4, false);
+    for (let i = 16; i < 64; i++) {
+      const s0 = rotr(7, w[i - 15]) ^ rotr(18, w[i - 15]) ^ (w[i - 15] >>> 3);
+      const s1 = rotr(17, w[i - 2]) ^ rotr(19, w[i - 2]) ^ (w[i - 2] >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+      const S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0;
+      d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+    H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+  }
+  return H.map(x => x.toString(16).padStart(8, "0")).join("");
+}
+
+async function computeSha256Hex(uint8Array) {
+  if (typeof crypto !== "undefined" && crypto.subtle && typeof crypto.subtle.digest === "function") {
+    try {
+      const digest = await crypto.subtle.digest("SHA-256", uint8Array);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+    } catch(_) {}
+  }
+  return sha256FallbackBytes(uint8Array);
+}
+
+function mimeToExt(mimeType) {
+  const m = String(mimeType || "").toLowerCase();
+  if (m === "image/jpeg" || m === "image/jpg") return "jpg";
+  if (m === "image/png") return "png";
+  if (m === "image/webp") return "webp";
+  if (m === "image/gif") return "gif";
+  if (m === "image/svg+xml") return "svg";
+  return "bin";
+}
+
+function extToMime(filename) {
+  const ext = String(filename || "").split(".").pop().toLowerCase();
+  if (ext === "jpg" || ext === "jpeg") return "image/jpeg";
+  if (ext === "png") return "image/png";
+  if (ext === "webp") return "image/webp";
+  if (ext === "gif") return "image/gif";
+  if (ext === "svg") return "image/svg+xml";
+  return "image/jpeg";
+}
+
+function parseDataUrlToMedia(dataUrl) {
+  if (typeof dataUrl !== "string" || !dataUrl.startsWith("data:")) return null;
+  const commaIdx = dataUrl.indexOf(",");
+  if (commaIdx < 0) return null;
+  const header = dataUrl.slice(5, commaIdx);
+  if (!/;base64$/i.test(header)) return null;
+  const mimeType = header.split(";")[0] || "image/jpeg";
+  const b64 = dataUrl.slice(commaIdx + 1);
+  const binStr = atob(b64);
+  const bytes = new Uint8Array(binStr.length);
+  for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+  return { mimeType, ext: mimeToExt(mimeType), bytes, blob: new Blob([bytes], { type: mimeType }) };
+}
+
+function blobToDataUrl(blob, fallbackMime = "image/jpeg") {
+  return new Promise((resolve, reject) => {
+    const typedBlob = (blob.type && blob.type !== "application/octet-stream") ? blob : new Blob([blob], { type: fallbackMime });
+    const reader = new FileReader();
+    reader.onload = e => resolve(e.target.result);
+    reader.onerror = () => reject(new Error("读取云端图片数据失败"));
+    reader.readAsDataURL(typedBlob);
+  });
+}
+
+async function getMediaInfoForDataUrl(dataUrl) {
+  const memoKey = `${dataUrl.length}:${dataUrl.slice(0, 64)}:${dataUrl.slice(-64)}`;
+  const cached = gdriveDataUrlHashMemo.get(memoKey);
+  if (cached) {
+    return { filename: cached.filename, mimeType: cached.mimeType, blob: null, dataUrl };
+  }
+  const parsed = parseDataUrlToMedia(dataUrl);
+  if (!parsed) return null;
+  const hash = await computeSha256Hex(parsed.bytes);
+  const filename = `${hash}.${parsed.ext}`;
+  if (gdriveDataUrlHashMemo.size > 600) gdriveDataUrlHashMemo.clear();
+  gdriveDataUrlHashMemo.set(memoKey, { filename, mimeType: parsed.mimeType });
+  return { filename, mimeType: parsed.mimeType, blob: parsed.blob, dataUrl };
+}
+
+async function collectLocalMediaCache(localByStore) {
+  const mediaCache = new Map();
+  const register = async (val) => {
+    if (typeof val !== "string" || !val.startsWith("data:image")) return;
+    const info = await getMediaInfoForDataUrl(val);
+    if (info && !mediaCache.has(info.filename)) mediaCache.set(info.filename, val);
+  };
+  for (const q of (localByStore[STORE_QUESTIONS] || [])) {
+    if (!q.deleted && q.img) await register(q.img);
+  }
+  for (const ex of (localByStore[STORE_EXAMS] || [])) {
+    if (ex.deleted) continue;
+    for (const p of (ex.pages || [])) await register(p);
+    for (const p of (ex.ansPages || [])) await register(p);
+  }
+  for (const art of (localByStore[STORE_ARTICLES] || [])) {
+    if (art.deleted) continue;
+    if (art.coverImg) await register(art.coverImg);
+    for (const img of (art.galleryImages || [])) await register(img);
+  }
+  return mediaCache;
+}
+
+async function dehydrateRecordMedia(storeName, record, mediaCollectorMap) {
+  if (record.deleted) {
+    return {
+      syncId: record.syncId,
+      createdAt: record.createdAt || record.updatedAt,
+      updatedAt: record.updatedAt,
+      deleted: true
+    };
+  }
+  const clean = { ...record };
+  delete clean.id;
+
+  const convertSingle = async (val) => {
+    if (typeof val !== "string" || !val.startsWith("data:image")) return val;
+    const info = await getMediaInfoForDataUrl(val);
+    if (!info) return val;
+    if (!mediaCollectorMap.has(info.filename)) {
+      mediaCollectorMap.set(info.filename, { filename: info.filename, mimeType: info.mimeType, dataUrl: val, blob: info.blob });
+    }
+    return GDRIVE_MEDIA_PREFIX + info.filename;
+  };
+
+  if (storeName === STORE_QUESTIONS) {
+    if (clean.img) clean.img = await convertSingle(clean.img);
+  } else if (storeName === STORE_EXAMS) {
+    if (Array.isArray(clean.pages)) {
+      const next = [];
+      for (const p of clean.pages) next.push(await convertSingle(p));
+      clean.pages = next;
+    }
+    if (Array.isArray(clean.ansPages)) {
+      const next = [];
+      for (const p of clean.ansPages) next.push(await convertSingle(p));
+      clean.ansPages = next;
+    }
+  } else if (storeName === STORE_ARTICLES) {
+    if (clean.coverImg) clean.coverImg = await convertSingle(clean.coverImg);
+    if (Array.isArray(clean.galleryImages)) {
+      const next = [];
+      for (const g of clean.galleryImages) next.push(await convertSingle(g));
+      clean.galleryImages = next;
+    }
+  }
+  return clean;
+}
+
+function collectMediaRefsFromRecord(storeName, record, refSet) {
+  if (!record || record.deleted) return;
+  const check = (val) => {
+    if (typeof val === "string" && val.startsWith(GDRIVE_MEDIA_PREFIX)) {
+      refSet.add(val.slice(GDRIVE_MEDIA_PREFIX.length));
+    }
+  };
+  if (storeName === STORE_QUESTIONS) check(record.img);
+  else if (storeName === STORE_EXAMS) {
+    (record.pages || []).forEach(check);
+    (record.ansPages || []).forEach(check);
+  } else if (storeName === STORE_ARTICLES) {
+    check(record.coverImg);
+    (record.galleryImages || []).forEach(check);
+  }
+}
+
+function hydrateRecordMedia(storeName, record, resolvedMediaMap, missingCounter) {
+  if (!record || record.deleted) return { ...record };
+  const out = { ...record };
+  const resolveOne = (val) => {
+    if (typeof val !== "string" || !val.startsWith(GDRIVE_MEDIA_PREFIX)) return val;
+    const filename = val.slice(GDRIVE_MEDIA_PREFIX.length);
+    if (resolvedMediaMap.has(filename)) return resolvedMediaMap.get(filename);
+    if (missingCounter) missingCounter.count++;
+    return "";
+  };
+
+  if (storeName === STORE_QUESTIONS) {
+    if (out.img) out.img = resolveOne(out.img);
+  } else if (storeName === STORE_EXAMS) {
+    if (Array.isArray(out.pages)) out.pages = out.pages.map(resolveOne).filter(Boolean);
+    if (Array.isArray(out.ansPages)) out.ansPages = out.ansPages.map(resolveOne).filter(Boolean);
+  } else if (storeName === STORE_ARTICLES) {
+    if (out.coverImg) out.coverImg = resolveOne(out.coverImg);
+    if (Array.isArray(out.galleryImages)) out.galleryImages = out.galleryImages.map(resolveOne).filter(Boolean);
+  }
+  return out;
+}
+
+function parseTimestampMs(ts) {
+  const ms = Date.parse(ts);
+  return isNaN(ms) ? 0 : ms;
+}
+
+function mergeStoreRecords(localRaw, remoteList) {
+  const localMap = new Map();
+  for (const item of (localRaw || [])) {
+    if (item && item.syncId) localMap.set(item.syncId, item);
+  }
+  const remoteMap = new Map();
+  for (const item of (Array.isArray(remoteList) ? remoteList : [])) {
+    if (item && item.syncId) remoteMap.set(item.syncId, item);
+  }
+
+  const allIds = new Set([...localMap.keys(), ...remoteMap.keys()]);
+  const merged = [];
+  const toApplyFromRemote = [];
+  let pulledNew = 0, pulledUpdated = 0, localWins = 0;
+
+  for (const syncId of allIds) {
+    const loc = localMap.get(syncId);
+    const rem = remoteMap.get(syncId);
+    if (loc && !rem) {
+      merged.push(loc);
+      localWins++;
+    } else if (!loc && rem) {
+      const normalized = {
+        ...rem,
+        syncId,
+        updatedAt: rem.updatedAt || new Date().toISOString(),
+        createdAt: rem.createdAt || rem.updatedAt || new Date().toISOString(),
+        deleted: Boolean(rem.deleted)
+      };
+      delete normalized.id;
+      merged.push(normalized);
+      toApplyFromRemote.push({ record: normalized, existingLocalId: null });
+      pulledNew++;
+    } else {
+      const locTs = parseTimestampMs(loc.updatedAt);
+      const remTs = parseTimestampMs(rem.updatedAt);
+      const remoteWins = (remTs > locTs) || (remTs === locTs && Boolean(rem.deleted) && !loc.deleted);
+      if (remoteWins) {
+        const normalized = {
+          ...rem,
+          id: loc.id,
+          syncId,
+          updatedAt: rem.updatedAt || loc.updatedAt,
+          createdAt: rem.createdAt || loc.createdAt || rem.updatedAt,
+          deleted: Boolean(rem.deleted)
+        };
+        merged.push(normalized);
+        toApplyFromRemote.push({ record: normalized, existingLocalId: loc.id });
+        pulledUpdated++;
+      } else {
+        merged.push(loc);
+        localWins++;
+      }
+    }
+  }
+
+  return { merged, toApplyFromRemote, stats: { pulledNew, pulledUpdated, localWins } };
+}
+
+function mergeLocalPrefs(localPrefs = {}, remotePrefs = {}) {
+  const merged = {};
+  const allKeys = new Set([...Object.keys(localPrefs), ...Object.keys(remotePrefs)]);
+
+  // 1. 学习时长：逐日取较大值（防止手机录题与 iPad 刷题时长互相覆盖）
+  const minuteDates = new Set();
+  for (const k of allKeys) {
+    if (k.startsWith("TODAY_MINUTES_")) minuteDates.add(k.slice("TODAY_MINUTES_".length));
+    if (k.startsWith("TODAY_SECS_")) minuteDates.add(k.slice("TODAY_SECS_".length));
+  }
+  for (const dateStr of minuteDates) {
+    const mKey = "TODAY_MINUTES_" + dateStr;
+    const sKey = "TODAY_SECS_" + dateStr;
+    const locM = Number(localPrefs[mKey] || 0);
+    const remM = Number(remotePrefs[mKey] || 0);
+    const locS = Number(localPrefs[sKey] || 0);
+    const remS = Number(remotePrefs[sKey] || 0);
+    const maxM = Math.max(locM, remM);
+    if (maxM > 0 || localPrefs[mKey] !== undefined || remotePrefs[mKey] !== undefined) {
+      merged[mKey] = String(maxM);
+    }
+    const chosenS = locM > remM ? locS : (remM > locM ? remS : Math.max(locS, remS));
+    if (chosenS > 0 || localPrefs[sKey] !== undefined || remotePrefs[sKey] !== undefined) {
+      merged[sKey] = String(chosenS);
+    }
+  }
+
+  // 2. 打卡记录：打卡日期取并集，连续天数取并集推算与较高值
+  const parseJsonSafe = (str, fallback) => { try { return str ? JSON.parse(str) : fallback; } catch(e) { return fallback; } };
+  const locDates = seedCheckinDatesFromLegacy(
+    parseJsonSafe(localPrefs.CHECKIN_DATES, []),
+    localPrefs.LAST_CHECKIN_DATE || "",
+    Number(localPrefs.CHECKIN_STREAK || 0)
+  );
+  const remDates = seedCheckinDatesFromLegacy(
+    parseJsonSafe(remotePrefs.CHECKIN_DATES, []),
+    remotePrefs.LAST_CHECKIN_DATE || "",
+    Number(remotePrefs.CHECKIN_STREAK || 0)
+  );
+  const mergedDates = Array.from(new Set([...locDates, ...remDates])).sort();
+  if (mergedDates.length) {
+    merged.CHECKIN_DATES = JSON.stringify(mergedDates);
+    const latestDate = mergedDates[mergedDates.length - 1];
+    merged.LAST_CHECKIN_DATE = latestDate;
+    let streak = computeConsecutiveStreakFromDates(mergedDates);
+    if (localPrefs.LAST_CHECKIN_DATE === latestDate) streak = Math.max(streak, Number(localPrefs.CHECKIN_STREAK || 0));
+    if (remotePrefs.LAST_CHECKIN_DATE === latestDate) streak = Math.max(streak, Number(remotePrefs.CHECKIN_STREAK || 0));
+    merged.CHECKIN_STREAK = String(streak);
+  } else {
+    const locLast = localPrefs.LAST_CHECKIN_DATE || "";
+    const remLast = remotePrefs.LAST_CHECKIN_DATE || "";
+    if (locLast || remLast) merged.LAST_CHECKIN_DATE = locLast >= remLast ? locLast : remLast;
+    const maxStreak = Math.max(Number(localPrefs.CHECKIN_STREAK || 0), Number(remotePrefs.CHECKIN_STREAK || 0));
+    if (maxStreak > 0) merged.CHECKIN_STREAK = String(maxStreak);
+  }
+
+  // 3. 学科分类文件夹：取并集
+  for (const k of allKeys) {
+    if (!k.startsWith("CUSTOM_FOLDERS_")) continue;
+    const locArr = parseJsonSafe(localPrefs[k], []);
+    const remArr = parseJsonSafe(remotePrefs[k], []);
+    const union = Array.from(new Set([
+      ...(Array.isArray(locArr) ? locArr : []),
+      ...(Array.isArray(remArr) ? remArr : [])
+    ].filter(Boolean)));
+    if (union.length) merged[k] = JSON.stringify(union);
+  }
+
+  // 4. 备考目标：按 id + updatedAt 合并并支持删除墓碑
+  const locDel = parseJsonSafe(localPrefs.COUNTDOWN_GOALS_DELETED, {});
+  const remDel = parseJsonSafe(remotePrefs.COUNTDOWN_GOALS_DELETED, {});
+  const mergedDel = { ...locDel };
+  for (const [gid, ts] of Object.entries(remDel)) {
+    if (!mergedDel[gid] || parseTimestampMs(ts) > parseTimestampMs(mergedDel[gid])) {
+      mergedDel[gid] = ts;
+    }
+  }
+  if (Object.keys(mergedDel).length) {
+    merged.COUNTDOWN_GOALS_DELETED = JSON.stringify(mergedDel);
+  }
+
+  const locGoals = parseJsonSafe(localPrefs.COUNTDOWN_GOALS, null);
+  const remGoals = parseJsonSafe(remotePrefs.COUNTDOWN_GOALS, null);
+  if (Array.isArray(locGoals) || Array.isArray(remGoals)) {
+    const goalMap = new Map();
+    const ingest = (list) => {
+      if (!Array.isArray(list)) return;
+      for (const g of list) {
+        if (!g || typeof g.id === "undefined") continue;
+        const key = String(g.id);
+        const delTs = mergedDel[key] ? parseTimestampMs(mergedDel[key]) : 0;
+        const gTs = parseTimestampMs(g.updatedAt);
+        if (delTs > 0 && delTs >= gTs) continue;
+        const prev = goalMap.get(key);
+        if (!prev) {
+          goalMap.set(key, { ...g });
+        } else {
+          const prevTs = parseTimestampMs(prev.updatedAt);
+          if (gTs > prevTs || (gTs === prevTs && g.isDone && !prev.isDone)) {
+            goalMap.set(key, { ...g });
+          }
+        }
+      }
+    };
+    ingest(locGoals);
+    ingest(remGoals);
+    merged.COUNTDOWN_GOALS = JSON.stringify(Array.from(goalMap.values()));
+  }
+
+  // 5. 其余轻量偏好（最近年级、最近模块、英文阅读主题）
+  const locPrefTs = parseTimestampMs(localPrefs.LOCAL_PREFS_UPDATED_AT);
+  const remPrefTs = parseTimestampMs(remotePrefs.LOCAL_PREFS_UPDATED_AT);
+  for (const k of allKeys) {
+    if (k === "LAST_GRADE_TAG" || k.startsWith("LAST_MODULE_") || k === "READER_ENG_MODE_V10") {
+      if (localPrefs[k] !== undefined && remotePrefs[k] !== undefined) {
+        merged[k] = remPrefTs > locPrefTs ? remotePrefs[k] : localPrefs[k];
+      } else {
+        merged[k] = localPrefs[k] !== undefined ? localPrefs[k] : remotePrefs[k];
+      }
+    }
+  }
+  merged.LOCAL_PREFS_UPDATED_AT = new Date(Math.max(locPrefTs, remPrefTs, Date.now())).toISOString();
+  return merged;
+}
+
+function applyMergedLocalPrefs(mergedPrefs) {
+  if (!mergedPrefs || typeof mergedPrefs !== "object") return;
+  for (const [k, val] of Object.entries(mergedPrefs)) {
+    if (k === "GEMINI_API_KEY") continue; // 严禁覆盖本地 API Key
+    if (typeof val === "string") localStorage.setItem(k, val);
+  }
+}
+
+function escapeDriveQueryValue(str) {
+  return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+}
+
+async function gdriveFetch(url, init = {}, timeoutMs = 25000) {
+  if (!hasValidGdriveToken()) {
+    throw new GdriveSyncError("AUTH_EXPIRED", "Google 授权已过期或未登录，请重新点选 Google 账号授权。");
+  }
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  const headers = new Headers(init.headers || {});
+  headers.set("Authorization", `Bearer ${gdriveAccessToken}`);
+
+  try {
+    const res = await fetch(url, { ...init, headers, signal: controller ? controller.signal : undefined });
+    if (res.status === 401) {
+      clearGdriveToken();
+      throw new GdriveSyncError("AUTH_EXPIRED", "Google 登录凭证（Token）已过期，请点击下方按钮重新选择账号授权。");
+    }
+    if (res.status === 403) {
+      let detail = "";
+      try { const j = await res.json(); detail = j?.error?.message || ""; } catch(_) {}
+      throw new GdriveSyncError("FORBIDDEN", `Google Drive 拒绝访问（403）${detail ? "：" + detail : "，请确认已开启 Drive API 且账号有权限"}。`);
+    }
+    if (res.status === 404) {
+      throw new GdriveSyncError("NOT_FOUND", "云端目标文件或目录不存在（404）。");
+    }
+    if (!res.ok) {
+      let detail = "";
+      try { detail = await res.text(); } catch(_) {}
+      throw new GdriveSyncError("HTTP_ERROR", `Google Drive 接口返回异常（HTTP ${res.status}）${detail ? "：" + detail.slice(0, 140) : ""}`);
+    }
+    return res;
+  } catch(err) {
+    if (err instanceof GdriveSyncError) throw err;
+    if (err && err.name === "AbortError") {
+      throw new GdriveSyncError("NETWORK", "连接 Google Drive 超时，请检查网络或代理是否通畅后重试。");
+    }
+    throw new GdriveSyncError("NETWORK", "无法连接 Google Drive（可能未开启代理或处于离线状态）。本地数据安全无损。");
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+function buildMultipartRelatedBody(metadataObj, contentBlob, contentType) {
+  const boundary = "jason_sync_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+  const metaPart = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadataObj)}\r\n`;
+  const dataHeader = `--${boundary}\r\nContent-Type: ${contentType}\r\n\r\n`;
+  const closing = `\r\n--${boundary}--`;
+  return {
+    contentType: `multipart/related; boundary=${boundary}`,
+    body: new Blob([metaPart, dataHeader, contentBlob, closing])
+  };
+}
+
+async function gdriveFindOrCreateFolder(folderName, parentId = "root") {
+  const q = `name = '${escapeDriveQueryValue(folderName)}' and mimeType = 'application/vnd.google-apps.folder' and '${escapeDriveQueryValue(parentId)}' in parents and trashed = false`;
+  const searchUrl = `${GDRIVE_API_BASE}/files?q=${encodeURIComponent(q)}&fields=files(id,name,createdTime)&orderBy=createdTime&pageSize=10&spaces=drive`;
+  const res = await gdriveFetch(searchUrl, { method: "GET" });
+  const data = await res.json();
+  if (Array.isArray(data.files) && data.files.length > 0) {
+    return data.files[0].id;
+  }
+  const createRes = await gdriveFetch(`${GDRIVE_API_BASE}/files?fields=id`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json; charset=UTF-8" },
+    body: JSON.stringify({
+      name: folderName,
+      mimeType: "application/vnd.google-apps.folder",
+      parents: [parentId]
+    })
+  });
+  const created = await createRes.json();
+  if (!created || !created.id) throw new GdriveSyncError("DRIVE_ERROR", `创建云端文件夹【${folderName}】失败。`);
+  return created.id;
+}
+
+async function gdriveFindFileInFolder(fileName, parentId) {
+  const q = `name = '${escapeDriveQueryValue(fileName)}' and '${escapeDriveQueryValue(parentId)}' in parents and trashed = false`;
+  const url = `${GDRIVE_API_BASE}/files?q=${encodeURIComponent(q)}&fields=files(id,name,modifiedTime,size)&orderBy=modifiedTime desc&pageSize=5&spaces=drive`;
+  const res = await gdriveFetch(url, { method: "GET" });
+  const data = await res.json();
+  return (Array.isArray(data.files) && data.files.length > 0) ? data.files[0] : null;
+}
+
+async function gdriveEnsureFolders() {
+  if (!gdriveFolderCache.rootId) {
+    gdriveFolderCache.rootId = await gdriveFindOrCreateFolder(GDRIVE_ROOT_FOLDER_NAME, "root");
+  }
+  if (!gdriveFolderCache.mediaId) {
+    gdriveFolderCache.mediaId = await gdriveFindOrCreateFolder(GDRIVE_MEDIA_FOLDER_NAME, gdriveFolderCache.rootId);
+  }
+  return { rootId: gdriveFolderCache.rootId, mediaId: gdriveFolderCache.mediaId };
+}
+
+async function gdriveListMediaFiles(mediaFolderId) {
+  const map = new Map();
+  let pageToken = "";
+  do {
+    const q = `'${escapeDriveQueryValue(mediaFolderId)}' in parents and trashed = false`;
+    const url = `${GDRIVE_API_BASE}/files?q=${encodeURIComponent(q)}&fields=nextPageToken,files(id,name,mimeType,size)&pageSize=1000&spaces=drive${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ""}`;
+    const res = await gdriveFetch(url, { method: "GET" });
+    const data = await res.json();
+    for (const f of (data.files || [])) {
+      if (f && f.name && !map.has(f.name)) map.set(f.name, f);
+    }
+    pageToken = data.nextPageToken || "";
+  } while (pageToken);
+  return map;
+}
+
+async function gdriveDownloadJson(fileId) {
+  const res = await gdriveFetch(`${GDRIVE_API_BASE}/files/${encodeURIComponent(fileId)}?alt=media`, { method: "GET" }, 30000);
+  const text = await res.text();
+  if (!text || !text.trim()) return null;
+  try {
+    return JSON.parse(text);
+  } catch(e) {
+    throw new GdriveSyncError("CORRUPT_REMOTE", "云端 core-sync.json 格式异常，为保护本机数据已中止覆盖。");
+  }
+}
+
+async function gdriveDownloadMediaDataUrl(fileId, filename) {
+  const res = await gdriveFetch(`${GDRIVE_API_BASE}/files/${encodeURIComponent(fileId)}?alt=media`, { method: "GET" }, 60000);
+  const blob = await res.blob();
+  return blobToDataUrl(blob, extToMime(filename));
+}
+
+async function gdriveUploadMediaFile(filename, mediaFolderId, blob, mimeType) {
+  const mp = buildMultipartRelatedBody(
+    { name: filename, parents: [mediaFolderId], mimeType },
+    blob,
+    mimeType
+  );
+  const res = await gdriveFetch(`${GDRIVE_UPLOAD_BASE}/files?uploadType=multipart&fields=id,name`, {
+    method: "POST",
+    headers: { "Content-Type": mp.contentType },
+    body: mp.body
+  }, 60000);
+  return res.json();
+}
+
+async function gdriveUploadCoreJson(rootFolderId, existingFileId, payload) {
+  const jsonStr = JSON.stringify(payload);
+  const jsonBlob = new Blob([jsonStr], { type: "application/json; charset=UTF-8" });
+  if (existingFileId) {
+    const res = await gdriveFetch(`${GDRIVE_UPLOAD_BASE}/files/${encodeURIComponent(existingFileId)}?uploadType=media&fields=id,modifiedTime`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json; charset=UTF-8" },
+      body: jsonBlob
+    }, 30000);
+    return res.json();
+  }
+  const mp = buildMultipartRelatedBody(
+    { name: GDRIVE_CORE_FILE_NAME, parents: [rootFolderId], mimeType: "application/json" },
+    jsonBlob,
+    "application/json; charset=UTF-8"
+  );
+  const res = await gdriveFetch(`${GDRIVE_UPLOAD_BASE}/files?uploadType=multipart&fields=id,modifiedTime`, {
+    method: "POST",
+    headers: { "Content-Type": mp.contentType },
+    body: mp.body
+  }, 30000);
+  return res.json();
+}
+
+async function runConcurrencyPool(items, concurrency, worker) {
+  let idx = 0;
+  const limit = Math.min(concurrency, items.length);
+  const runners = Array.from({ length: limit }, async () => {
+    while (idx < items.length) {
+      const current = idx++;
+      await worker(items[current], current);
+    }
+  });
+  await Promise.all(runners);
+}
+
+function setCloudSyncProgress(msg) {
+  cloudSyncState.progressText = msg || "";
+  const box = document.getElementById("cloudSyncProgressBox");
+  if (box) {
+    box.style.display = msg ? "block" : "none";
+    box.textContent = msg ? `⏳ ${msg}` : "";
+  }
+}
+
+function updateCloudSyncUI() {
+  const btn = document.getElementById("btnCloudSync");
+  const pill = document.getElementById("cloudSyncStatusBadge");
+  const textEl = document.getElementById("cloudSyncStatusText");
+  const modalBadge = document.getElementById("cloudSyncModalBadge");
+  const modalBadgeText = document.getElementById("cloudSyncModalBadgeText");
+  const lastTimeEl = document.getElementById("cloudSyncLastTimeText");
+  const summaryEl = document.getElementById("cloudSyncSummaryLine");
+  const errBox = document.getElementById("cloudSyncErrorBox");
+  const errMsg = document.getElementById("cloudSyncErrorMsg");
+  const btnSyncNow = document.getElementById("btnModalSyncNow");
+  const btnGoogleAuth = document.getElementById("btnModalGoogleAuth");
+  const btnGoogleAuthLabel = document.getElementById("btnModalGoogleAuthLabel");
+  const btnSignOut = document.getElementById("btnModalSignOut");
+
+  const loggedIn = hasValidGdriveToken();
+  const isBusy = isCloudSyncing || isCloudAuthorizing;
+  let pillClass = "status-idle";
+  let label = "未登录";
+
+  if (isBusy || cloudSyncState.status === "syncing") {
+    pillClass = "status-syncing";
+    label = "同步中";
+  } else if (cloudSyncState.status === "error") {
+    pillClass = "status-error";
+    label = "同步失败";
+  } else if (loggedIn && cloudSyncState.lastSyncAt) {
+    pillClass = "status-synced";
+    label = `已同步 ${formatTimeHHMM(cloudSyncState.lastSyncAt)}`;
+  } else if (loggedIn) {
+    pillClass = "status-synced";
+    label = "已登录";
+  }
+
+  if (btn) btn.disabled = isBusy;
+  if (pill) {
+    pill.className = `sync-status-pill ${pillClass}`;
+    pill.title = cloudSyncState.lastSyncAt
+      ? `最近同步：${formatFullDateTime(cloudSyncState.lastSyncAt)}（点击管理云同步）`
+      : "点击查看云同步状态或登录 Google 账号";
+  }
+  if (textEl) textEl.textContent = label;
+  if (modalBadge) modalBadge.className = `sync-status-pill ${pillClass}`;
+  if (modalBadgeText) modalBadgeText.textContent = label;
+
+  if (lastTimeEl) lastTimeEl.textContent = formatFullDateTime(cloudSyncState.lastSyncAt);
+  if (summaryEl) {
+    if (cloudSyncState.lastSummary) {
+      summaryEl.style.display = "block";
+      summaryEl.textContent = cloudSyncState.lastSummary;
+    } else {
+      summaryEl.style.display = "none";
+    }
+  }
+  if (errBox && errMsg) {
+    if (cloudSyncState.lastError) {
+      errBox.style.display = "block";
+      errMsg.textContent = cloudSyncState.lastError;
+    } else {
+      errBox.style.display = "none";
+      errMsg.textContent = "";
+    }
+  }
+
+  if (btnSyncNow) {
+    btnSyncNow.style.display = loggedIn ? "inline-flex" : "none";
+    btnSyncNow.disabled = isBusy;
+  }
+  if (btnGoogleAuth) {
+    btnGoogleAuth.disabled = isBusy;
+  }
+  if (btnGoogleAuthLabel) {
+    if (cloudSyncState.lastError) {
+      btnGoogleAuthLabel.textContent = "一键重新点选 Google 账号授权并同步";
+    } else if (loggedIn) {
+      btnGoogleAuthLabel.textContent = "切换 / 重新授权 Google 账号";
+    } else {
+      btnGoogleAuthLabel.textContent = "使用 Google 账号授权并同步";
+    }
+  }
+  if (btnSignOut) {
+    btnSignOut.style.display = loggedIn ? "inline-flex" : "none";
+    btnSignOut.disabled = isBusy;
+  }
+}
+
+function openCloudSyncModal() {
+  updateCloudSyncUI();
+  document.getElementById("cloudSyncModal").classList.add("active");
+}
+
+function closeCloudSyncModal() {
+  document.getElementById("cloudSyncModal").classList.remove("active");
+}
+
+function onCloudSyncButtonClick() {
+  if (isCloudSyncing || isCloudAuthorizing) {
+    openCloudSyncModal();
+    return;
+  }
+  if (hasValidGdriveToken()) {
+    syncWithGoogleDrive();
+  } else {
+    openCloudSyncModal();
+  }
+}
+
+function runCloudSyncNow() {
+  if (isCloudSyncing || isCloudAuthorizing) return;
+  if (hasValidGdriveToken()) {
+    syncWithGoogleDrive();
+  } else {
+    authorizeAndSyncGoogleDrive("select_account");
+  }
+}
+
+function authorizeAndSyncGoogleDrive(promptMode = "select_account") {
+  if (isCloudSyncing || isCloudAuthorizing) return;
+  isCloudAuthorizing = true;
+  cloudSyncState.lastError = "";
+
+  // 若 GSI 已就绪，在用户点击同步调用栈内直接拉起授权窗口，避免 iPad Safari 拦截弹窗
+  if (window.google?.accounts?.oauth2) {
+    initGdriveTokenClient();
+    cloudSyncState.status = "syncing";
+    setCloudSyncProgress("请在弹出的 Google 窗口中选择账号并授权...");
+    updateCloudSyncUI();
+    requestGdriveAccessToken({ forceInteractive: true, prompt: promptMode })
+      .then(() => {
+        isCloudAuthorizing = false;
+        return syncWithGoogleDrive();
+      })
+      .catch(err => handleCloudSyncFailure(err));
+    return;
+  }
+
+  // 页面最初离线打开、之后开启代理的场景：按需加载 GSI 后再请求授权
+  cloudSyncState.status = "syncing";
+  setCloudSyncProgress("正在连接 Google 登录服务...");
+  updateCloudSyncUI();
+  ensureGsiScriptLoaded(7000)
+    .then(() => {
+      setCloudSyncProgress("请在弹出的 Google 窗口中选择账号并授权...");
+      return requestGdriveAccessToken({ forceInteractive: true, prompt: promptMode });
+    })
+    .then(() => {
+      isCloudAuthorizing = false;
+      return syncWithGoogleDrive();
+    })
+    .catch(err => handleCloudSyncFailure(err));
+}
+
+function signOutGoogleDrive() {
+  const token = gdriveAccessToken;
+  isCloudAuthorizing = false;
+  clearGdriveToken();
+  if (token && window.google?.accounts?.oauth2) {
+    try { window.google.accounts.oauth2.revoke(token, () => {}); } catch(_) {}
+  }
+  cloudSyncState.status = "idle";
+  cloudSyncState.lastError = "";
+  setCloudSyncProgress("");
+  updateCloudSyncUI();
+}
+
+function handleCloudSyncFailure(err) {
+  isCloudSyncing = false;
+  isCloudAuthorizing = false;
+  cloudSyncState.status = "error";
+  cloudSyncState.lastError = (err && err.message) ? err.message : "同步发生未知错误，请重试。";
+  setCloudSyncProgress("");
+  updateCloudSyncUI();
+  document.getElementById("cloudSyncModal").classList.add("active");
+}
+
+async function refreshVisibleViewsAfterSync() {
+  const activeQuestions = await dbGetAll(STORE_QUESTIONS);
+  const validIds = new Set(activeQuestions.map(q => q.id));
+  vaultSelectedIdsInOrder = vaultSelectedIdsInOrder.filter(id => validIds.has(id));
+  const btnSelected = document.getElementById("btnVaultReviewSelected");
+  if (btnSelected) btnSelected.textContent = `⚡ 复习所选题 (${vaultSelectedIdsInOrder.length})`;
+
+  await renderDashboard();
+  if (document.getElementById("viewVault").style.display === "block") await renderVault();
+  if (document.getElementById("viewSubjectPortal").style.display === "block") await renderSubjectPortal();
+  if (document.getElementById("vocabFullView").style.display === "flex") await renderVocabGrid();
+  if (document.getElementById("dailyReadingView").style.display === "flex" && activeReaderLang === "chinese") {
+    await updateReaderModeSelectUI();
+    await renderCustomChineseArticle();
+  }
+}
+
+async function syncWithGoogleDrive(retryOnNotFound = true) {
+  if (isCloudSyncing) return;
+  if (!hasValidGdriveToken()) {
+    openCloudSyncModal();
+    return;
+  }
+
+  isCloudSyncing = true;
+  cloudSyncState.status = "syncing";
+  cloudSyncState.lastError = "";
+  updateCloudSyncUI();
+
+  try {
+    setCloudSyncProgress("1/6 正在校验本机 IndexedDB 同步标识...");
+    await ensureAllLocalSyncMetadata();
+
+    setCloudSyncProgress("2/6 正在连接 Google Drive 数据目录...");
+    const { rootId, mediaId } = await gdriveEnsureFolders();
+    const [coreFileMeta, remoteMediaMap] = await Promise.all([
+      gdriveFindFileInFolder(GDRIVE_CORE_FILE_NAME, rootId),
+      gdriveListMediaFiles(mediaId)
+    ]);
+    gdriveFolderCache.coreFileId = coreFileMeta ? coreFileMeta.id : null;
+
+    let remoteCore = null;
+    if (coreFileMeta && coreFileMeta.id) {
+      setCloudSyncProgress("3/6 正在拉取云端 core-sync.json...");
+      remoteCore = await gdriveDownloadJson(coreFileMeta.id);
+    }
+
+    setCloudSyncProgress("4/6 正在按 syncId 与 updatedAt 双向合并数据...");
+    const localByStore = {};
+    for (const s of SYNC_STORES) {
+      localByStore[s] = await dbGetAllRaw(s);
+    }
+    const localMediaCache = await collectLocalMediaCache(localByStore);
+
+    const mergeResults = {};
+    const remoteRecordsByStore = {
+      [STORE_QUESTIONS]: remoteCore?.questions || [],
+      [STORE_EXAMS]: remoteCore?.exams || [],
+      [STORE_VOCAB]: remoteCore?.vocab || [],
+      [STORE_ARTICLES]: remoteCore?.articles || []
+    };
+
+    const neededDownloadFiles = new Set();
+    for (const s of SYNC_STORES) {
+      const mr = mergeStoreRecords(localByStore[s], remoteRecordsByStore[s]);
+      mergeResults[s] = mr;
+      for (const entry of mr.toApplyFromRemote) {
+        collectMediaRefsFromRecord(s, entry.record, neededDownloadFiles);
+      }
+    }
+
+    // 仅下载本机缓存中尚不存在的云端图片
+    const toDownload = Array.from(neededDownloadFiles).filter(fname => !localMediaCache.has(fname) && remoteMediaMap.has(fname));
+    const resolvedMediaMap = new Map(localMediaCache);
+    let downloadedMediaCount = 0;
+    if (toDownload.length > 0) {
+      await runConcurrencyPool(toDownload, 3, async (fname) => {
+        const meta = remoteMediaMap.get(fname);
+        const dataUrl = await gdriveDownloadMediaDataUrl(meta.id, fname);
+        resolvedMediaMap.set(fname, dataUrl);
+        downloadedMediaCount++;
+        setCloudSyncProgress(`4/6 正在下载云端新图片 (${downloadedMediaCount}/${toDownload.length})...`);
+      });
+    }
+
+    // 将云端胜出/新增记录写回本机 IndexedDB
+    const missingMediaCounter = { count: 0 };
+    let pulledCount = 0;
+    for (const s of SYNC_STORES) {
+      const mr = mergeResults[s];
+      for (const entry of mr.toApplyFromRemote) {
+        const hydrated = hydrateRecordMedia(s, entry.record, resolvedMediaMap, missingMediaCounter);
+        if (entry.existingLocalId !== null) hydrated.id = entry.existingLocalId;
+        await dbAdd(s, hydrated, { preserveTimestamps: true });
+        pulledCount++;
+      }
+    }
+
+    // 合并并写回 localStorage（学习分钟取较大值、打卡日期与文件夹取并集）
+    const mergedPrefs = mergeLocalPrefs(collectLocalStorageBackup(), remoteCore?.localPrefs || {});
+    applyMergedLocalPrefs(mergedPrefs);
+
+    // 重新读取合并后的本机完整数据并提取图片引用，准备增量上传
+    const mediaToUploadCollector = new Map();
+    const dehydratedPayload = {
+      schemaVersion: 1,
+      appVersion: "11.3",
+      updatedAt: new Date().toISOString(),
+      questions: [],
+      exams: [],
+      vocab: [],
+      articles: [],
+      localPrefs: mergedPrefs
+    };
+
+    for (const s of SYNC_STORES) {
+      const latestRaw = await dbGetAllRaw(s);
+      for (const rec of latestRaw) {
+        if (!rec || !rec.syncId) continue;
+        dehydratedPayload[s].push(await dehydrateRecordMedia(s, rec, mediaToUploadCollector));
+      }
+    }
+
+    // 仅上传云端 media/ 中尚不存在的图片（内容哈希去重，绝不重复上传）
+    const pendingUploads = [];
+    let skippedExistingMediaCount = 0;
+    for (const mediaItem of mediaToUploadCollector.values()) {
+      if (remoteMediaMap.has(mediaItem.filename)) {
+        skippedExistingMediaCount++;
+      } else {
+        pendingUploads.push(mediaItem);
+      }
+    }
+
+    let uploadedMediaCount = 0;
+    if (pendingUploads.length > 0) {
+      await runConcurrencyPool(pendingUploads, 3, async (item) => {
+        const blob = item.blob || parseDataUrlToMedia(item.dataUrl)?.blob;
+        if (!blob) return;
+        const created = await gdriveUploadMediaFile(item.filename, mediaId, blob, item.mimeType);
+        remoteMediaMap.set(item.filename, created);
+        uploadedMediaCount++;
+        setCloudSyncProgress(`5/6 正在上传新增图片 (${uploadedMediaCount}/${pendingUploads.length})...`);
+      });
+    }
+
+    setCloudSyncProgress("6/6 正在写入云端 core-sync.json...");
+    const savedCore = await gdriveUploadCoreJson(rootId, gdriveFolderCache.coreFileId, dehydratedPayload);
+    if (savedCore && savedCore.id) gdriveFolderCache.coreFileId = savedCore.id;
+
+    const nowIso = new Date().toISOString();
+    cloudSyncState.lastSyncAt = nowIso;
+    localStorage.setItem("GDRIVE_LAST_SYNC_AT", nowIso);
+    cloudSyncState.status = "synced";
+    cloudSyncState.lastError = "";
+
+    const activeCount = (arr) => arr.filter(x => !x.deleted).length;
+    const summaryParts = [
+      `✅ 同步完成：错题 ${activeCount(dehydratedPayload.questions)} 条、试卷 ${activeCount(dehydratedPayload.exams)} 套、生词 ${activeCount(dehydratedPayload.vocab)} 条、精读 ${activeCount(dehydratedPayload.articles)} 篇`,
+      `拉取更新 ${pulledCount} 条 · 上传新图 ${uploadedMediaCount} 张（跳过云端已有 ${skippedExistingMediaCount} 张）· 下载新图 ${downloadedMediaCount} 张`
+    ];
+    if (missingMediaCounter.count > 0) {
+      summaryParts.push(`（提示：有 ${missingMediaCounter.count} 张历史图片在云端缺失）`);
+    }
+    cloudSyncState.lastSummary = summaryParts.join("｜");
+
+    isCloudSyncing = false;
+    setCloudSyncProgress("");
+    await refreshVisibleViewsAfterSync();
+    updateCloudSyncUI();
+  } catch(err) {
+    // 若用户手动删掉了云端缓存目录，清缓存自动重试一次
+    if (err instanceof GdriveSyncError && err.code === "NOT_FOUND" && retryOnNotFound) {
+      gdriveFolderCache = { rootId: null, mediaId: null, coreFileId: null };
+      isCloudSyncing = false;
+      return syncWithGoogleDrive(false);
+    }
+    handleCloudSyncFailure(err);
+  }
 }
 
 function openKeyModal() {
@@ -3402,6 +4832,8 @@ window.onload = async () => {
   renderDashboard();
   initActiveTimeTracker();
   initVaultSwipeSelect();
+  initGdriveTokenClient();
+  updateCloudSyncUI();
   document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', e => {
     if (e.target === o) o.classList.remove('active');
   }));
